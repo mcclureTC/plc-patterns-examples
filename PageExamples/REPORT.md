@@ -2,7 +2,7 @@
 
 Generated on 2026-12-16 from the site's pages: 27 projects, 577 objects, of which 25 were written for the projects and are in `Support` folders.
 
-Builds so far: 670 errors in the first one-project-per-page layout, then 172 in the first grouped layout. This is the third generation; it has not been compiled yet.
+All 27 projects compile on TwinCAT 3.1 build 4026 with 0 errors and 0 warnings (`tools/build_page_examples.ps1`, 2026-12-16). Compiling covers what is in the projects. It does not cover the blocks listed below as left out, the text files in `_OtherVersions` folders, or whether the tests pass: no test has been run.
 
 ## Rules the generator follows
 
@@ -73,5 +73,5 @@ The project uses the longest; the other is in `_OtherVersions` as text.
 
 ## Bottle filler
 
-- `DrainTankCommand` and `SimulatedValve` have the parentheses around the time subtraction that the pages show. Not compiled since.
+- `DrainTankCommand` and `SimulatedValve` have the parentheses around the time subtraction that the pages show. The bottle filler built without errors with them on 2026-12-16.
 - `ActuatorBase` in the bottle filler implements `I_Cyclic` and has `CyclicLogic`; the Template Method page lists it without `I_Cyclic` in its first line.
