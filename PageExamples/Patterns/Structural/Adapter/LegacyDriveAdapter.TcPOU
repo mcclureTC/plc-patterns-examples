@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="LegacyDriveAdapter" Id="{346b1aa5-478c-6bd4-8c37-8c1f67a042e8}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Adapter", section "Structured Text / 4. The vendor block
+    adapter".
+    https://mccluretc.github.io/DesignPatterns/patterns/adapter/
+
+    Role in the pattern: Adapter. Implements the Target by translating every
+    call into its Adaptee's language.
+
+    The vendor's library also defines ST_VDrvIo, the process image it expects.
+    To compile the example without that library, use the stand-in on the
+    Supporting code page.
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK LegacyDriveAdapter IMPLEMENTS I_SpeedDrive
+VAR
+    _Drive            : FB_VDrvSpeed;          // the adaptee: owned here, invisible everywhere else
+    _DriveIo          : REFERENCE TO ST_VDrvIo;
+    _MaxSpeedRpm      : INT;
+    _Name             : STRING(32);
+    _Speed            : REAL;                  // percent
+    _IsRunRequested   : BOOL;
+    _IsResetRequested : BOOL;
+    _IsConfigured     : BOOL;
+END_VAR
+(*
+    LegacyDriveAdapter
+
+    Makes the vendor's FB_VDrvSpeed block look like an I_SpeedDrive. Owns the
+    vendor block and calls it once per cycle; nothing else in the program
+    sees it.
+
+    Call CyclicLogic() once per cycle, after the code that uses the drive.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{7accd0aa-d83b-95e3-530b-534461b595dd}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);
+    MaxSpeedRpm  : INT;
+    DriveIo      : REFERENCE TO ST_VDrvIo;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+_MaxSpeedRpm := MaxSpeedRpm;
+_DriveIo REF= DriveIo;
+_IsConfigured := MaxSpeedRpm > 0 AND __ISVALIDREF(DriveIo);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{3f3eec02-cc0e-7bfe-90b8-33eaaa45d9e3}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT HasFault THEN
+    _IsRunRequested := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{4aeda2bd-be43-d0c3-2035-c760350655dc}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsRunRequested := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetSpeed" Id="{4a4dedf9-229d-c89e-8917-ce1cb8f6dd41}">
+      <Declaration><![CDATA[METHOD PUBLIC SetSpeed
+VAR_INPUT
+    Speed : REAL;                              // percent
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Speed := LIMIT(0.0, Speed, 100.0);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{c3f51d93-e298-ed33-02e5-9bfdbc93350a}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsResetRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{d8c05cb7-0673-0977-9bcc-6029cc746edd}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+
+IF _Drive.bError THEN
+    _IsRunRequested := FALSE;                  // a fault cancels the run request
+END_IF
+
+_Drive(bEnable   := TRUE,
+       bRun      := _IsRunRequested,
+       nSetRpm   := REAL_TO_INT(_Speed / 100.0 * INT_TO_REAL(_MaxSpeedRpm)),
+       bAckError := _IsResetRequested,         // one-cycle pulse: a rising edge per Reset()
+       stDrive   := _DriveIo);
+
+_IsResetRequested := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsRunning" Id="{6d024fd0-966a-2023-ed0e-900dfa4bb288}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
+      <Get Name="Get" Id="{0d57836d-ee8d-cd52-5e2e-dc08ebc936e1}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsRunning := _IsConfigured AND_THEN _Drive.bRunning;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="ActualSpeed" Id="{9bfb40bf-008f-6c31-6d39-5e97f842e9c0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ActualSpeed : REAL             // percent]]></Declaration>
+      <Get Name="Get" Id="{bb5a526f-71b9-2cf3-691e-fe1cd3b6300f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _IsConfigured THEN
+    ActualSpeed := INT_TO_REAL(_Drive.nActRpm) / INT_TO_REAL(_MaxSpeedRpm) * 100.0;
+ELSE
+    ActualSpeed := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{bedab9a6-e8eb-3be8-6edf-aaea82685360}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{31d73856-bcd2-97c0-6f65-640bc9deaa05}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsConfigured OR_ELSE _Drive.bError;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{3364248a-37e1-595a-ff04-0c556b83a229}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{aab386f9-37f0-f7d9-aa9c-55e37b9559ba}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF NOT _IsConfigured THEN
+    FaultText := 'Drive I/O not wired';
+ELSIF _Drive.bError THEN
+    FaultText := CONCAT('Drive error ', UDINT_TO_STRING(_Drive.nErrorId));
+ELSE
+    FaultText := '';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{aef081ef-3e20-6d21-c3c2-737f3e255c41}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{978f560b-1d33-aec1-d597-f15432e58013}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

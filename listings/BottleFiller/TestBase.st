@@ -9,6 +9,16 @@ END_VAR
 
     Shared bookkeeping for framework-free tests. A derived test implements
     Run() and calls Check() for everything it wants to verify.
+
+    Why it exists: these examples build with nothing but the standard
+    libraries, so their tests can't depend on a test framework. TestBase is
+    the least a test needs: a place to count checks and keep the last
+    failure. A program declares each test, calls Run() once, and reads
+    HasPassed, FailedCount and LastFailure.
+
+    On a real project, use a test framework instead, for example TF1140.
+    A test then extends the framework's base block, and Check() becomes
+    the framework's assertion.
 *)
 
 METHOD PUBLIC ABSTRACT Run

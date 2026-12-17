@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SpyActuator" Id="{8f2242af-f5bc-9f1a-985d-0b1529f153b2}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Template Method", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/template-method/
+
+    The template is tested once, through a spy: a derived block that the test
+    controls and that records which steps ran. A move timeout of T#0S makes a
+    timeout happen on the first cycle without waiting, because a TON with a
+    zero preset follows its input immediately.
+
+    Used here by: ActuatorBaseTest.
+*)
+FUNCTION_BLOCK SpyActuator EXTENDS ActuatorBase
+VAR
+    _IsAtPosition    : BOOL;
+    _LastDriveTarget : E_ActuatorTarget;
+    _DriveSafeCount  : INT;
+END_VAR
+(*
+    SpyActuator
+
+    Test double that completes ActuatorBase. The test decides when it has
+    arrived; the spy records what the template asked it to do.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{d74db2b0-745b-e9db-baf6-400c07adfdb6}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    MoveTimeout  : TIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Configure(Name := 'Spy', MoveTimeout := MoveTimeout);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsWired" Id="{4619bf22-9547-745d-3b11-f924b434017e}">
+      <Declaration><![CDATA[METHOD PROTECTED IsWired : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsWired := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DriveOutputs" Id="{ac1f4dbd-490d-cd51-074a-260231ab6168}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveOutputs
+VAR_INPUT
+    Target : E_ActuatorTarget;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_LastDriveTarget := Target;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsAtPosition" Id="{25887919-2cb9-dae4-3e1d-912b246d1a62}">
+      <Declaration><![CDATA[METHOD PROTECTED IsAtPosition : BOOL
+VAR_INPUT
+    Position : E_ActuatorTarget;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsAtPosition := _IsAtPosition AND Position <> E_ActuatorTarget.None;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DriveSafe" Id="{5ff0d99a-2c92-4e60-fc68-052d4561e8f7}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveSafe
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_DriveSafeCount := _DriveSafeCount + 1;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SimulateArrival" Id="{b4ea9cb6-ebce-f9a2-ddf9-ddffe2ea55e9}">
+      <Declaration><![CDATA[METHOD PUBLIC SimulateArrival
+VAR_INPUT
+    Value : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsAtPosition := Value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="LastDriveTarget" Id="{652b4ab3-d650-f54e-112b-a8fd2c2bc47a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC LastDriveTarget : E_ActuatorTarget]]></Declaration>
+      <Get Name="Get" Id="{4c037669-d05a-cfa1-9f33-4aa0dea74ce5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[LastDriveTarget := _LastDriveTarget;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="DriveSafeCount" Id="{cf8f6764-2deb-a423-0ff4-f830108ab46b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC DriveSafeCount : INT]]></Declaration>
+      <Get Name="Get" Id="{20822180-ef71-98b3-4984-67759a971d38}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[DriveSafeCount := _DriveSafeCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

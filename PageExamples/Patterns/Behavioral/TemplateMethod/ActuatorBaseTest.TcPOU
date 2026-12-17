@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="ActuatorBaseTest" Id="{6c275998-8c5d-afa7-28a5-407056348ccd}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Template Method", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/template-method/
+
+    The template is tested once, through a spy: a derived block that the test
+    controls and that records which steps ran. A move timeout of T#0S makes a
+    timeout happen on the first cycle without waiting, because a TON with a
+    zero preset follows its input immediately.
+
+    No program in this project runs this test. To run it, declare it in a test
+    program and call it there.
+*)
+FUNCTION_BLOCK ActuatorBaseTest EXTENDS TestBase
+VAR
+    _Normal      : SpyActuator(MoveTimeout := T#10S);
+    _Instant     : SpyActuator(MoveTimeout := T#0S);   // times out on its first cycle away from the target
+END_VAR
+(*
+    ActuatorBaseTest
+
+    Checks the template in ActuatorBase: it drives toward the target, reports
+    arrival, faults and goes safe on a timeout, and ignores moves while faulted.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Run" Id="{9bb288e0-e7de-12d0-be22-52c906c76dbe}">
+      <Declaration><![CDATA[METHOD PUBLIC Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// The template drives toward the target and reports arrival
+_Normal.Extend();
+_Normal.CyclicLogic();
+Check(_Normal.LastDriveTarget = E_ActuatorTarget.Extended, 'drives toward the target');
+Check(NOT _Normal.IsExtended, 'not extended before arrival');
+_Normal.SimulateArrival(Value := TRUE);
+_Normal.CyclicLogic();
+Check(_Normal.IsExtended, 'extended once in position');
+
+// A move that doesn't arrive faults and goes safe
+_Instant.Extend();
+_Instant.CyclicLogic();
+Check(_Instant.HasFault, 'timeout raises a fault');
+Check(_Instant.DriveSafeCount = 1, 'safe outputs on the fault');
+
+// While faulted, a new move is ignored until Reset()
+_Instant.Retract();
+_Instant.CyclicLogic();
+Check(_Instant.LastDriveTarget = E_ActuatorTarget.Extended, 'no new move while faulted');
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

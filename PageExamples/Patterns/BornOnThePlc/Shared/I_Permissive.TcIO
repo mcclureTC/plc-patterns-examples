@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Permissive" Id="{bca5d262-0165-70eb-0a25-b2d9cf83214b}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Chain of Responsibility", section "Structured Text / 1. The
+    answer and the interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/chain-of-responsibility/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Role in the pattern: Handler. Defines the request, Evaluate(), and holds
+    the successor: the next handler in the chain.
+
+    The answer is one struct, so Evaluate() returns one value and a caller
+    can't take the decision without its reason.
+
+    Used here by: LevelBelowPermissive, NoFaultPermissive, PermissiveLink,
+    SignalPermissive, ValveClosedPermissive.
+*)
+INTERFACE I_Permissive EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="Evaluate" Id="{63f29a85-01e2-5876-3f2d-8941307211e6}">
+      <Declaration><![CDATA[// Is the action allowed right now? If not, why not. Only reads: no side
+// effects, so it's safe to ask every scan.
+METHOD Evaluate : ST_Permission
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

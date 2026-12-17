@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_SpeedControlled" Id="{cea2cc86-193a-324c-c750-be0b47abb448}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "I: Interface Segregation", section "Applying it".
+    https://mccluretc.github.io/SOLID/interface-segregation/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Look at who calls the interface, and give each of them their own small
+    interface:
+
+    - Fill sequence: Open/close, or start/stop, and the confirmed state
+    - HMI faceplate and alarm list: A name, whether there is a fault, and the
+      fault text
+    - Fault reset button: A way to reset
+    - Maintenance screen: Operating hours
+    - Speed control: Set and read the speed
+
+    Used here by: I_SpeedDrive.
+*)
+INTERFACE I_SpeedControlled EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="SetSpeed" Id="{27e68d22-36b8-4934-5aac-b61e77b84eee}">
+      <Declaration><![CDATA[METHOD SetSpeed
+VAR_INPUT
+    Speed : REAL;                // percent
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="ActualSpeed" Id="{ecc157f9-4140-9a9b-0072-237a960e880c}">
+      <Declaration><![CDATA[PROPERTY ActualSpeed : REAL]]></Declaration>
+      <Get Name="Get" Id="{6303e7b2-8cb0-f78b-d607-640dfba02f12}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="ST_AlarmEvent" Id="{fd3aa48c-b19f-a347-29cf-d7a0d2b564b3}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Observer", section "Structured Text / 1. The event and the
+    listener interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/observer/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Used here by: EventFifo.
+*)
+TYPE ST_AlarmEvent :
+STRUCT
+    Source   : STRING(32);       // the device's Name
+    Text     : STRING(80);       // its FaultText when raised
+    Severity : E_Severity;
+    Change   : E_AlarmChange;
+    OccurredAt : LTIME;            // from the injected clock
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

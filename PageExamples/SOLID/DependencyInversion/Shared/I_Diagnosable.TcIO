@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Diagnosable" Id="{0153359c-0fb0-85c4-7248-3851f1e4d3e4}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Composite", section "Structured Text / 1. The component
+    interfaces".
+    https://mccluretc.github.io/DesignPatterns/patterns/composite/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Role in the pattern: Component. What callers use, whether they hold one
+    device or a whole machine.
+
+    Nothing new. These are the Interface Segregation page's interfaces,
+    unchanged:
+
+    Used here by: I_FillValve.
+*)
+INTERFACE I_Diagnosable EXTENDS __SYSTEM.IQueryInterface
+(*
+    I_Diagnosable
+
+    What an HMI faceplate or an alarm list needs from any device: its name,
+    whether it has a fault, and the fault as text. Every device implements it,
+    so one fault summary can treat all devices alike.
+*)
+]]></Declaration>
+    <Property Name="Name" Id="{07ea91b3-4317-9058-9342-5b84e3a79793}">
+      <Declaration><![CDATA[PROPERTY Name      : STRING]]></Declaration>
+      <Get Name="Get" Id="{ed54b131-513d-fade-3be2-61a2bfb8316c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{ac2bab4e-94c9-fb48-8403-5bd818d9a81d}">
+      <Declaration><![CDATA[PROPERTY HasFault  : BOOL]]></Declaration>
+      <Get Name="Get" Id="{a85aef87-8dc2-fca2-0a27-f8c38c320f7b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{55093c50-0634-b958-f40f-ddb321357bcb}">
+      <Declaration><![CDATA[PROPERTY FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{40ce72b8-95a8-7ba6-50d9-9486d4e78729}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

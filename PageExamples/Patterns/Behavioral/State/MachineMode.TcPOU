@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="MachineMode" Id="{24c34e53-f0fa-f9db-c191-4aedca5c455a}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "State", section "Structured Text / 5. The context".
+    https://mccluretc.github.io/DesignPatterns/patterns/state/
+
+    Role in the pattern: Context. Holds the current state, runs it, and
+    applies transitions.
+
+    The context is the only code that changes _CurrentState. Commands arrive
+    through methods and are held until the next CyclicLogic() call, which runs
+    the same three steps in the same order every cycle.
+
+    Used here by: MachineModeTest, StateMain.
+*)
+FUNCTION_BLOCK MachineMode IMPLEMENTS I_MachineContext
+VAR
+    // One instance per state, declared up front: no dynamic allocation
+    _Stopped          : StateStopped;
+    _Starting         : StateStarting;
+    _Running          : StateRunning;
+    _Stopping         : StateStopping;
+    _Faulted          : StateFaulted;
+
+    _CurrentState     : I_MachineState;
+    _PendingState     : I_MachineState;
+    _Conveyor         : I_Conveyor;
+
+    _IsStartRequested : BOOL;
+    _IsStopRequested  : BOOL;
+    _IsResetRequested : BOOL;
+    _IsFaultActive    : BOOL;
+    _IsConfigured     : BOOL;
+    _IsInitialized    : BOOL;
+END_VAR
+(*
+    MachineMode
+
+    Runs the machine's mode states: Stopped, Starting, Running, Stopping and
+    Faulted. The conveyor is injected through FB_init.
+
+    Call CyclicLogic() once per cycle. Start(), Stop() and Reset() are
+    requests; each is seen by the states during the next CyclicLogic() call
+    only. Call SetFaultActive() before CyclicLogic() with the machine's
+    fault status.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{15caf973-f0f2-7817-360e-fcf1a013a6e8}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Conveyor     : I_Conveyor;       // injected: real or fake
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Conveyor := Conveyor;
+_IsConfigured := Conveyor <> 0;      // stored: FB_init's return value is ignored
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{348d2217-7688-a9e1-5e86-9270595809ea}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsStartRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{6178c38c-3e80-80d7-6472-deeded4c9a1b}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsStopRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{f9785353-424d-bbd1-9776-639f8d45ca90}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsResetRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetFaultActive" Id="{276557e5-3952-3718-cdc8-347c3d7761e2}">
+      <Declaration><![CDATA[METHOD PUBLIC SetFaultActive
+VAR_INPUT
+    IsActive : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsFaultActive := IsActive;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{dab4a34f-73b2-137d-822b-02511fc45a54}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;                          // StateName reports 'Not configured'
+END_IF
+
+IF NOT _IsInitialized THEN
+    _CurrentState := _Stopped;
+    _CurrentState.OnEnter(Context := THIS^);
+    _IsInitialized := TRUE;
+END_IF
+
+// 1. The current state does its work and may request a transition
+_CurrentState.Execute(Context := THIS^);
+
+// 2. Global rules come last, so they win
+IF _IsFaultActive THEN
+    RequestTransition(NextState := _Faulted);
+END_IF
+
+// 3. At most one transition per cycle, always exit -> switch -> enter
+IF _PendingState <> 0 THEN
+    _CurrentState.OnExit(Context := THIS^);
+    _CurrentState := _PendingState;
+    _PendingState := 0;
+    _CurrentState.OnEnter(Context := THIS^);
+END_IF
+
+// Requests last exactly one cycle
+_IsStartRequested := FALSE;
+_IsStopRequested  := FALSE;
+_IsResetRequested := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="RequestTransition" Id="{4679467b-e9c6-b010-495c-0e01e335c19c}">
+      <Declaration><![CDATA[METHOD PUBLIC RequestTransition
+VAR_INPUT
+    NextState : I_MachineState;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NextState <> 0 AND_THEN NextState <> _CurrentState THEN
+    _PendingState := NextState;           // last request in the cycle wins
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsStartRequested" Id="{67c436ff-6ea6-adab-71c5-a69b0792f4cb}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsStartRequested : BOOL]]></Declaration>
+      <Get Name="Get" Id="{ebc1ed96-b204-104d-8cae-a389f7465bf5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsStartRequested := _IsStartRequested;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsStopRequested" Id="{3cf79553-27ce-0eeb-4780-988eb105e259}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsStopRequested : BOOL]]></Declaration>
+      <Get Name="Get" Id="{358e8076-5cbb-0c97-2f4b-3c3a8c9e9ead}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsStopRequested := _IsStopRequested;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsResetRequested" Id="{57f6cb9f-e4d1-ff45-ef68-a0d814930d1a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsResetRequested : BOOL]]></Declaration>
+      <Get Name="Get" Id="{8be8f258-10e7-b0e8-dc47-f1146c5ab25d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsResetRequested := _IsResetRequested;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsFaultActive" Id="{7b06e4ef-38ce-b9bd-29ca-19c5a8486bb5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsFaultActive : BOOL]]></Declaration>
+      <Get Name="Get" Id="{4abaae78-f6b7-389a-879b-efa889a54396}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsFaultActive := _IsFaultActive;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Conveyor" Id="{a2b1458f-1144-5473-021c-d2dbd0be72bd}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Conveyor : I_Conveyor]]></Declaration>
+      <Get Name="Get" Id="{eae3713e-0329-d0f0-a147-6c18c0b2b2ff}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Conveyor := _Conveyor;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="StoppedState" Id="{7210fbf4-3727-dab7-3511-ea592855226b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC StoppedState : I_MachineState]]></Declaration>
+      <Get Name="Get" Id="{7de95d36-d05d-874d-59d2-6218ebfa21cd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[StoppedState := _Stopped;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="StartingState" Id="{ce25cb19-641c-88cc-9c9e-0d4048324d30}">
+      <Declaration><![CDATA[PROPERTY PUBLIC StartingState : I_MachineState]]></Declaration>
+      <Get Name="Get" Id="{f2652704-9bbb-469d-0fbc-eebc70708c8a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[StartingState := _Starting;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="RunningState" Id="{7496b9e3-c576-ac7d-5ef5-783cabbf6d15}">
+      <Declaration><![CDATA[PROPERTY PUBLIC RunningState : I_MachineState]]></Declaration>
+      <Get Name="Get" Id="{325ad329-a242-ec05-2e8a-f00761bfe10e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[RunningState := _Running;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="StoppingState" Id="{e3f6750e-1df6-c94b-5ae4-9d50c2c78801}">
+      <Declaration><![CDATA[PROPERTY PUBLIC StoppingState : I_MachineState]]></Declaration>
+      <Get Name="Get" Id="{19d96131-0a8e-d518-e913-39f079f43e59}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[StoppingState := _Stopping;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultedState" Id="{0b4c461b-a46f-38c8-3aa6-5ad190fb8a01}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultedState : I_MachineState]]></Declaration>
+      <Get Name="Get" Id="{e15fe225-dc8f-78a6-9a3d-99502527d412}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultedState := _Faulted;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="StateName" Id="{8a01edbf-d7e0-f976-cc28-8d611534c3fd}">
+      <Declaration><![CDATA[PROPERTY PUBLIC StateName : STRING]]></Declaration>
+      <Get Name="Get" Id="{976a061b-c376-de38-ad3f-1143902f14d6}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _CurrentState = 0 THEN
+    StateName := 'Not configured';
+ELSE
+    StateName := _CurrentState.Name;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

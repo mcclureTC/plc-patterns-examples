@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_PumpDrive" Id="{3ec7cc90-b946-715f-5a38-bfb25b416e62}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Interfaces on a PLC", section "What an interface is".
+    https://mccluretc.github.io/Interfaces/basics/
+
+    An interface lists what a caller can do with a block, and nothing about
+    how the block does it. It has two kinds of member:
+
+    - Methods: what a caller can tell the block to do. A method can take
+      inputs and return a value, like any other method.
+    - Properties: what a caller can ask the block, or set on it. Each property
+      has a GET, a SET, or both.
+
+    Nothing else in this project uses it.
+*)
+INTERFACE I_PumpDrive EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="Start" Id="{86eb7211-c7bd-c6c5-84d3-8401f99c1e98}">
+      <Declaration><![CDATA[// Start running at the last speed set. Ignored while already running.
+METHOD Start
+]]></Declaration>
+    </Method>
+    <Method Name="Stop" Id="{e0f0b1c4-e7d5-52e7-1e92-8b662333994a}">
+      <Declaration><![CDATA[// Stop, and stay stopped until the next Start.
+METHOD Stop
+]]></Declaration>
+    </Method>
+    <Method Name="SetSpeed" Id="{d3797a5a-84a7-ae6e-7668-2abb1570ef56}">
+      <Declaration><![CDATA[// Run at this speed from now on: 0 to 100 percent of the drive's maximum.
+// Returns FALSE, and changes nothing, when Speed is out of range.
+METHOD SetSpeed : BOOL
+VAR_INPUT
+    Speed : REAL;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="IsRunning" Id="{55d1e27d-8ea1-2f7c-d0ff-952548632d38}">
+      <Declaration><![CDATA[// TRUE once the drive confirms it's running. FALSE from the scan Stop() is called.
+PROPERTY IsRunning : BOOL]]></Declaration>
+      <Get Name="Get" Id="{9ebb0ce2-36d4-85d4-96c8-a851950ad134}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{0f8ab1b0-b261-bece-8fd0-69723c4509df}">
+      <Declaration><![CDATA[// TRUE while the drive has an active fault.
+PROPERTY HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{079f20c1-5f2d-2710-7620-00add48cba1f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

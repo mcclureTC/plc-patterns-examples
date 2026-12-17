@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="AuthorityStub" Id="{e5ddc796-09fe-88fb-184d-5ee1e262d0b5}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Proxy", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/proxy/
+
+    The proxy has two dependencies, and both are interfaces, so a test gives
+    it two doubles: the FakeValve from the Dependency Inversion page, which
+    records whether Open() and Close() were called, and a stub authority the
+    test controls.
+
+    Used here by: GuardedValveRefusesOpenButNeverCloseTest.
+*)
+FUNCTION_BLOCK AuthorityStub IMPLEMENTS I_CommandAuthority
+VAR
+    _IsGranted : BOOL;
+END_VAR
+(*
+    AuthorityStub
+
+    Grants or refuses every requester, as the test last set.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="HasAuthority" Id="{46333727-ef0b-27b6-657c-77dc0ebe0b87}">
+      <Declaration><![CDATA[METHOD PUBLIC HasAuthority : BOOL
+VAR_INPUT
+    Requester : E_CommandSource;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[HasAuthority := _IsGranted;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetGranted" Id="{48618b66-56d8-7ef7-91f0-e7263edf1c2f}">
+      <Declaration><![CDATA[METHOD PUBLIC SetGranted
+VAR_INPUT
+    IsGranted : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsGranted := IsGranted;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

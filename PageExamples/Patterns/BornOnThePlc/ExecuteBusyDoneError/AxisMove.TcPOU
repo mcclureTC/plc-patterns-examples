@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="AxisMove" Id="{5ede21fe-ec13-fab1-af9f-2678462ca8ce}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Execute / Busy / Done / Error", section "A second example:
+    moving an axis / The code".
+    https://mccluretc.github.io/DesignPatterns/patterns/execute-busy-done-error/
+
+    The simple axis facade holds one AxisMove and turns its own MoveTo() and
+    Stop() into StartMove() and Stop(). Enabling (MC_Power), homing (MC_Home)
+    and resetting (MC_Reset) are operations of the same shape, each its own
+    small block. The facade adds them up into IsReady and IsBusy.
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK AxisMove
+VAR
+    _Axis             : REFERENCE TO AXIS_REF;
+    _Move             : MC_MoveAbsolute;
+    _Halt             : MC_Halt;
+    _Position         : LREAL;
+    _Velocity         : LREAL;
+    _IsMoveRequested  : BOOL;
+    _IsHaltRequested  : BOOL;
+    _State            : E_OperationState;
+    _FaultText        : STRING;
+    _IsConfigured     : BOOL;
+END_VAR
+(*
+    AxisMove
+
+    One absolute move of one axis, as an Execute / Busy / Done / Error
+    operation over MC_MoveAbsolute and MC_Halt (Tc2_MC2). StartMove() is
+    ignored while Busy. Stop() brakes the axis; the move then ends in Error
+    ('Stopped') once the axis is standing. Any other abort, or an axis
+    error, also ends in Error. Call CyclicLogic() once per scan.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{0e09cf5c-8d36-2a88-5586-2afb0f41468f}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Axis         : REFERENCE TO AXIS_REF;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Axis REF= Axis;
+_IsConfigured := __ISVALIDREF(Axis);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="StartMove" Id="{65af06a5-e1b9-9610-8e58-42c79df1d677}">
+      <Declaration><![CDATA[METHOD PUBLIC StartMove : BOOL
+VAR_INPUT
+    Position : LREAL;
+    Velocity : LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured OR _State = E_OperationState.Busy THEN
+    StartMove := FALSE;
+    RETURN;
+END_IF
+_Move(Axis := _Axis, Execute := FALSE);    // the falling edge the next start needs
+_Position := Position;
+_Velocity := Velocity;
+_IsMoveRequested := TRUE;
+_IsHaltRequested := FALSE;
+_FaultText := '';
+_State := E_OperationState.Busy;
+StartMove := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{142236fa-7ee1-9774-e8b7-b5b5f56bc38a}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State = E_OperationState.Busy AND NOT _IsHaltRequested THEN
+    _Halt(Axis := _Axis, Execute := FALSE);
+    _IsHaltRequested := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{afd1edde-71dd-e4d7-db18-d9f383b0c974}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+
+// Every scan, busy or not: motion blocks make progress, and reset, only when called
+_Move(Axis         := _Axis,
+      Execute      := _IsMoveRequested,
+      Position     := _Position,
+      Velocity     := _Velocity,
+      Acceleration := 0,                   // 0: the axis configuration's standard values
+      Deceleration := 0,
+      Jerk         := 0);
+_Halt(Axis         := _Axis,
+      Execute      := _IsHaltRequested,
+      Deceleration := 0,
+      Jerk         := 0);
+
+IF _State <> E_OperationState.Busy THEN
+    RETURN;
+END_IF
+
+IF _IsHaltRequested THEN
+    // Stopping: the move has been aborted by the halt; wait until the axis stands
+    IF _Halt.Done THEN
+        Finish(Outcome := E_OperationState.Error, Text := 'Stopped');
+    ELSIF _Halt.Error THEN
+        Finish(Outcome := E_OperationState.Error,
+               Text := CONCAT('Stop failed, error ', UDINT_TO_STRING(_Halt.ErrorID)));
+    END_IF
+ELSIF _Move.Error THEN
+    Finish(Outcome := E_OperationState.Error,
+           Text := CONCAT('Move failed, error ', UDINT_TO_STRING(_Move.ErrorID)));
+ELSIF _Move.CommandAborted THEN
+    Finish(Outcome := E_OperationState.Error, Text := 'Move aborted by another command');
+ELSIF _Move.Done THEN
+    Finish(Outcome := E_OperationState.Done, Text := '');
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Finish" Id="{140e0b04-8de9-47e1-05f6-369258863579}">
+      <Declaration><![CDATA[METHOD PRIVATE Finish
+VAR_INPUT
+    Outcome : E_OperationState;
+    Text    : STRING;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsMoveRequested := FALSE;                 // Execute falls on the next scan; the outputs reset
+_IsHaltRequested := FALSE;
+_State := Outcome;
+_FaultText := Text;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="State" Id="{7b225759-94d5-b8fd-0edd-b695f2cd317b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
+      <Get Name="Get" Id="{0d5f3ac7-d8f3-265b-b391-fd49b6dc6231}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[State := _State;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{c4caacf2-3942-137e-5191-140c141c1cf7}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{0b519d7d-30a6-9f23-973e-b94148bd7304}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

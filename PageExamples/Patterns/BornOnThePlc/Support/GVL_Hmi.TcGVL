@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <GVL Name="GVL_Hmi" Id="{0f7aaf49-a04a-b113-a45f-a0449dc34348}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS VARIABLE LIST
+    Not listed on a page. The pages use these names without declaring them, so
+    this project declares them here to be able to compile. On a machine they
+    would be the I/O image, the HMI variables and the devices of the real
+    project.
+
+    Used here by: CompositionRootMain, HandshakeMain.
+*)
+// Written for this project; not listed on a page. The types come from how the pages use each variable.
+{attribute 'qualified_only'}
+VAR_GLOBAL
+    FillBlockedReason : STRING(80);
+    IsWiringOk : BOOL;    // type assumed
+    ResetPressed : BOOL;
+    ServiceRequest : ST_Request;
+    ServiceResponse : ST_Response;
+    StartFillPressed : BOOL;
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

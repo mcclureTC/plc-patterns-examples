@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="TankModel" Id="{5f120c9c-909a-893c-f252-cd83f4f23d4f}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Simulation by interface swap", section "Structured Text /
+    2. A simulation worth having".
+    https://mccluretc.github.io/DesignPatterns/patterns/simulation-by-interface-swap/
+
+    Role in the pattern: Fake. A working, simplified implementation. In Gerard
+    Meszaros's vocabulary for test doubles, a simulation is a fake.
+
+    A stuck simulated valve doesn't report a fault itself. It does what a
+    stuck real valve does, which is nothing, and lets the sequence's own
+    timeout find it. That's the point: the fault handling under test is the
+    sequence's, not the simulation's.
+
+    The tank's level depends on what both valves are doing, so its simulation
+    is a small process model: it reads the valves, through their interfaces,
+    and integrates a level from them.
+
+    Used here by: SimulationMain.
+*)
+FUNCTION_BLOCK TankModel IMPLEMENTS I_LevelSensor, I_Cyclic
+VAR
+    _Inflow       : I_FillValve;
+    _Outflow      : I_FillValve;
+    _Clock        : I_Clock;
+    _FillRate     : REAL;              // percent per second, inflow valve open
+    _DrainRate    : REAL;              // percent per second, outflow valve open
+    _Level        : REAL;
+    _LastNow      : LTIME;
+    _IsStarted    : BOOL;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    TankModel
+
+    A simulated tank: the level rises while the inflow valve is open and
+    falls while the outflow valve is open. Reads both through
+    I_FillValve, so it works with simulated and real valves alike.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{f4a4aa53-ba71-e286-79cf-1bec1d7b0748}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Inflow       : I_FillValve;
+    Outflow      : I_FillValve;
+    Clock        : I_Clock;
+    FillRate     : REAL;
+    DrainRate    : REAL;
+    StartLevel   : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Inflow := Inflow;
+_Outflow := Outflow;
+_Clock := Clock;
+_FillRate := FillRate;
+_DrainRate := DrainRate;
+_Level := StartLevel;
+_IsConfigured := Inflow <> 0 AND Outflow <> 0 AND Clock <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{ba31d1f2-e2d2-e894-f150-db509aa72d91}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+VAR
+    Now     : LTIME;
+    Seconds : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+Now := _Clock.Now;
+IF NOT _IsStarted THEN
+    _IsStarted := TRUE;
+    _LastNow := Now;
+    RETURN;
+END_IF
+Seconds := LREAL_TO_REAL(LTIME_TO_LREAL(Now - _LastNow) / 1.0E9);   // LTIME counts nanoseconds
+_LastNow := Now;
+IF _Inflow.IsOpen THEN
+    _Level := _Level + _FillRate * Seconds;
+END_IF
+IF _Outflow.IsOpen THEN
+    _Level := _Level - _DrainRate * Seconds;
+END_IF
+_Level := LIMIT(0.0, _Level, 100.0);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Level" Id="{4757c53a-8714-0ff7-2f92-082f9ea61f00}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{3e6ae329-d1ab-1942-b959-df34dc9fed8c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Level := _Level;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{26d8eeb2-82f6-ff3c-0a15-f440cd99c95b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{3ae155cd-f91c-80a1-8a1d-579f1617ff27}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsConfigured;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

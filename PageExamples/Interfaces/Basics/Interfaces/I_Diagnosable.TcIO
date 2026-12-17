@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Diagnosable" Id="{a70441bc-e47e-aabe-6456-ca2e56258c92}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Interfaces on a PLC", section "Upcasting, downcasting and
+    cross-casting".
+    https://mccluretc.github.io/Interfaces/basics/
+
+    Role in the pattern: Upcast. Plain assignment | By the compiler | No
+
+    The examples in this section use three interfaces and one block:
+
+    Used here by: I_FillValve.
+*)
+INTERFACE I_Diagnosable EXTENDS __SYSTEM.IQueryInterface   // Name, HasFault, FaultText
+]]></Declaration>
+  </Itf>
+</TcPlcObject>

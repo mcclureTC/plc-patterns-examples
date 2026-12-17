@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="DeviceList" Id="{3d8df269-86dd-4df2-4820-5b4929ccd635}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Lists with a count", section "A list of devices".
+    https://mccluretc.github.io/Collections/lists/
+
+    The example holds I_Diagnosables: a list of devices a service screen
+    shows, which the operator can add to and remove from.
+
+    Used here by: DeviceListKeepsOrderOnRemoveTest.
+*)
+FUNCTION_BLOCK DeviceList
+VAR CONSTANT
+    Capacity : DINT := 16;
+END_VAR
+VAR
+    _Items : ARRAY[0..Capacity - 1] OF I_Diagnosable;
+    _Count : DINT;
+END_VAR
+(*
+    DeviceList
+
+    Up to Capacity devices, each at most once. AddDevice() refuses 0, a device
+    already in the list, and a full list. Remove() keeps the order of the
+    others.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="AddDevice" Id="{cc9a521d-f031-3f01-3fe0-6255eb246e1e}">
+      <Declaration><![CDATA[METHOD PUBLIC AddDevice : BOOL
+VAR_INPUT
+    Device : I_Diagnosable;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Device = 0 OR _Count >= Capacity THEN
+    AddDevice := FALSE;
+    RETURN;
+END_IF
+IF PositionOf(Device := Device) >= 0 THEN        // a set: each device once
+    AddDevice := FALSE;
+    RETURN;
+END_IF
+_Items[_Count] := Device;
+_Count := _Count + 1;
+AddDevice := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Remove" Id="{57aad5ea-3816-a937-e1a5-bdccb5ae5705}">
+      <Declaration><![CDATA[METHOD PUBLIC Remove : BOOL
+VAR_INPUT
+    Device : I_Diagnosable;
+END_VAR
+VAR
+    Found : DINT;
+    i     : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Found := PositionOf(Device := Device);
+IF Found < 0 THEN
+    Remove := FALSE;
+    RETURN;
+END_IF
+FOR i := Found TO _Count - 2 DO               // close the gap: everything after moves down one
+    _Items[i] := _Items[i + 1];
+END_FOR
+_Count := _Count - 1;
+_Items[_Count] := 0;                          // don't leave a stale link in the unused slot
+Remove := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="PositionOf" Id="{d16cef33-b43d-6c1d-0745-eea79cb15ad0}">
+      <Declaration><![CDATA[METHOD PUBLIC PositionOf : DINT
+VAR_INPUT
+    Device : I_Diagnosable;
+END_VAR
+VAR
+    i : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 0 TO _Count - 1 DO
+    IF _Items[i] = Device THEN
+        PositionOf := i;
+        RETURN;
+    END_IF
+END_FOR
+PositionOf := -1;                                // not in the list
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Item" Id="{f55df6a1-4fd2-81cf-4d98-4f88a792648c}">
+      <Declaration><![CDATA[METHOD PUBLIC Item : I_Diagnosable
+VAR_INPUT
+    Index : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Index >= 0 AND Index < _Count THEN
+    Item := _Items[Index];
+END_IF                                         // out of range: 0, which the caller must check
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Count" Id="{235531c0-4fc5-eab1-a1e7-41a5ce38b044}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
+      <Get Name="Get" Id="{6d2b3d43-183a-7504-fbe7-400fa256a580}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Count := _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

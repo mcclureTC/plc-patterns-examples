@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="AnalogInputChannel" Id="{88ec2ee1-109d-3511-e53c-01feb5089c14}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Bridge", section "Structured Text / 3. The sources: where a
+    signal comes from".
+    https://mccluretc.github.io/DesignPatterns/patterns/bridge/
+
+    Role in the pattern: ConcreteImplementor. Where the signal comes from.
+
+    The status bits are linked to the terminal's status variables in the I/O
+    configuration, one BOOL each, so the block never decodes a status word by
+    bit position. The health comes from the Facade page's EtherCatSlaveHealth,
+    shared by every channel of the same slave. Without it, a slave that drops
+    out leaves its last value frozen in the process image, and the channel
+    would report it as valid.
+
+    Used here by: BridgeMain, FacadeMain.
+*)
+FUNCTION_BLOCK AnalogInputChannel IMPLEMENTS I_AnalogInput, I_Diagnosable
+VAR
+    _Name         : STRING(32);
+    _Value        : REFERENCE TO INT;
+    _Underrange   : REFERENCE TO BOOL;
+    _Overrange    : REFERENCE TO BOOL;
+    _Error        : REFERENCE TO BOOL;
+    _FullScale    : INT;
+    _Health       : I_SlaveHealth;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    AnalogInputChannel
+
+    One channel of an analog input terminal: its value and its status
+    bits, linked in the I/O configuration, and the health of the slave
+    it belongs to. FullScale is the raw value at the top of the signal
+    range, from the terminal's documentation.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{7fd375ae-f6ef-f7ba-80a0-318e50385a78}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);
+    Value        : REFERENCE TO INT;
+    Underrange   : REFERENCE TO BOOL;
+    Overrange    : REFERENCE TO BOOL;
+    Error        : REFERENCE TO BOOL;
+    FullScale    : INT;
+    Health       : I_SlaveHealth;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+_Value REF= Value;
+_Underrange REF= Underrange;
+_Overrange REF= Overrange;
+_Error REF= Error;
+_FullScale := FullScale;
+_Health := Health;
+_IsConfigured := __ISVALIDREF(Value) AND __ISVALIDREF(Underrange) AND __ISVALIDREF(Overrange)
+                 AND __ISVALIDREF(Error) AND FullScale > 0 AND Health <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Fraction" Id="{290d133e-6a2f-9168-9cc5-54f7835597da}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Fraction : REAL]]></Declaration>
+      <Get Name="Get" Id="{72d512cc-2504-adc1-3677-2427559bfce6}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _IsConfigured THEN
+    Fraction := LIMIT(0.0, INT_TO_REAL(_Value) / INT_TO_REAL(_FullScale), 1.0);
+ELSE
+    Fraction := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{ad3aa28a-fade-e5f6-e9dd-2440106467cf}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{0b8b7295-7e52-b47e-4338-1818c8917c10}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := NOT HasFault;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{b9841e81-32fc-4c6b-aafc-61cf05c63117}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{0d1d89f6-354e-7e83-5db8-c38c746df863}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{0d0879db-2bbc-d494-93c0-9720b158eaf0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c065babc-ae6b-876d-8cf2-c29a477d7c4b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsConfigured OR_ELSE (NOT _Health.IsCommunicating OR _Error OR _Underrange OR _Overrange);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{38e46cd2-9699-3c69-39af-70d67ed3ba99}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{87ff6623-7850-46cd-1e0f-eaa75967175b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF NOT _IsConfigured THEN
+    FaultText := 'Channel not configured';
+ELSIF NOT _Health.IsCommunicating THEN
+    FaultText := 'No communication';    // the cause, not the frozen value it leaves behind
+ELSIF _Error THEN
+    FaultText := 'Channel error';
+ELSIF _Underrange THEN
+    FaultText := 'Underrange';
+ELSIF _Overrange THEN
+    FaultText := 'Overrange';
+ELSE
+    FaultText := '';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

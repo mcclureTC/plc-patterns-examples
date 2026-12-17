@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="E_RequestState" Id="{a6b020a0-aaf3-c0b4-9d04-9d27c5d6f2a3}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Command / status handshake", section "Structured Text / 1.
+    The request and the response".
+    https://mccluretc.github.io/DesignPatterns/patterns/command-status-handshake/
+
+    Used here by: RequestPort, RequestPortAnswersEachRequestOnceTest,
+    ST_Response.
+*)
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_RequestState :
+(
+    Idle     := 0,      // nothing answered yet
+    Accepted := 1,      // seen and accepted; waiting to start
+    Busy     := 2,
+    Done     := 3,
+    Refused  := 4,      // seen and not accepted; Reason says why
+    Error    := 5       // accepted, and ended badly; Reason says why
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_FillValve" Id="{74b96dd7-cac8-947b-50df-ec571c51f9cb}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Interfaces on a PLC", section "Upcasting, downcasting and
+    cross-casting".
+    https://mccluretc.github.io/Interfaces/basics/
+
+    Role in the pattern: Upcast. Plain assignment | By the compiler | No
+
+    The examples in this section use three interfaces and one block:
+
+    Nothing else in this project uses it.
+*)
+INTERFACE I_FillValve EXTENDS I_Diagnosable                // adds Open, Close, IsOpen
+]]></Declaration>
+  </Itf>
+</TcPlcObject>

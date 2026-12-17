@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="PartQueue" Id="{b1aa8995-8fd0-ae45-eea1-64b4f4d1d158}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Queues and ring buffers", section "Structured Text".
+    https://mccluretc.github.io/Collections/queues/
+
+    Peek(Position) lets the HMI show every bottle on the conveyor, oldest
+    first, with an ordinary loop, without knowing where the head is. It's the
+    same idea as the Observer page's AlarmHistory.Entry(Age), counted from the
+    other end.
+
+    The filler calls Enqueue() when a bottle leaves it; the capper calls
+    Dequeue() when a bottle arrives. Both happen inside the scan, so there's
+    no question of one interrupting the other, as long as both stations run in
+    the same task.
+
+    Used here by: PartQueueIsFirstInFirstOutTest.
+*)
+FUNCTION_BLOCK PartQueue
+VAR CONSTANT
+    Capacity : DINT := 16;
+END_VAR
+VAR
+    _Items    : ARRAY[0..Capacity - 1] OF ST_PartRecord;
+    _Head     : DINT;               // the oldest record
+    _Count    : DINT;
+    _Refused  : DINT;
+END_VAR
+(*
+    PartQueue
+
+    The records of the parts between two stations, oldest first. Refuses
+    a record when full: a tracked part must never be dropped silently.
+    Dequeue() on an empty queue returns an empty record; check Count.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Enqueue" Id="{95c72b72-97b8-ce3b-d599-fe1c85aab5e5}">
+      <Declaration><![CDATA[METHOD PUBLIC Enqueue : BOOL
+VAR_INPUT
+    Part : ST_PartRecord;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Count >= Capacity THEN
+    _Refused := _Refused + 1;
+    Enqueue := FALSE;
+    RETURN;
+END_IF
+_Items[(_Head + _Count) MOD Capacity] := Part;
+_Count := _Count + 1;
+Enqueue := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Dequeue" Id="{e65cc091-04e4-9bf6-fdba-2f4561b3ada5}">
+      <Declaration><![CDATA[METHOD PUBLIC Dequeue : ST_PartRecord
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Count = 0 THEN
+    RETURN;                                   // an empty record: Serial 0
+END_IF
+Dequeue := _Items[_Head];
+_Head := (_Head + 1) MOD Capacity;
+_Count := _Count - 1;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Peek" Id="{2b58925b-f72b-0833-5fc3-d2ad8527da51}">
+      <Declaration><![CDATA[METHOD PUBLIC Peek : ST_PartRecord
+VAR_INPUT
+    Position : DINT;                          // 0 = the oldest, the next to come out
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Position >= 0 AND Position < _Count THEN
+    Peek := _Items[(_Head + Position) MOD Capacity];
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Clear" Id="{d927aaf2-3a97-57f4-3a49-e133c35bc306}">
+      <Declaration><![CDATA[METHOD PUBLIC Clear
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Head := 0;
+_Count := 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Count" Id="{b24fcea5-3547-a340-2268-12fe66ac66f8}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
+      <Get Name="Get" Id="{d8487154-9acd-0ea3-cf54-a577091ba771}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Count := _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsFull" Id="{9d97c462-8f96-5d7d-7bdb-ba07de54d548}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsFull : BOOL]]></Declaration>
+      <Get Name="Get" Id="{deb2c1e3-8574-3be2-7183-0dda22829197}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsFull := _Count >= Capacity;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="RefusedCount" Id="{47ec7484-5cbf-2d5d-32ef-e8a3385378db}">
+      <Declaration><![CDATA[PROPERTY PUBLIC RefusedCount : DINT]]></Declaration>
+      <Get Name="Get" Id="{1804bca0-3564-040c-308e-a7ca7fd4d4fa}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[RefusedCount := _Refused;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

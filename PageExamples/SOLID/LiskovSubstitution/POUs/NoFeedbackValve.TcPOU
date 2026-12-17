@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="NoFeedbackValve" Id="{b70cdc46-8d83-0bfc-1d8c-f1ce18feb17d}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "L: Liskov Substitution", section "Three ways to break it /
+    2. A valve that claims what it can't know".
+    https://mccluretc.github.io/SOLID/liskov-substitution/
+
+    Now IsOpen goes TRUE in the same cycle as Open(). The contract said
+    "confirmed fully open", and this valve can't confirm anything. A sequence
+    that starts a flow-meter check when IsOpen goes TRUE now starts it while
+    the valve is still moving, and raises a false "no flow" alarm on every
+    fill.
+
+    The fix: honor the contract as closely as the hardware allows. Without
+    feedback, model the travel time:
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK NoFeedbackValve IMPLEMENTS I_FillValve
+VAR
+    _Output       : REFERENCE TO BOOL;
+    _TravelTime   : TIME;
+    _Command      : BOOL;
+    _OpenedTimer  : TON;
+    _ClosedTimer  : TON;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    NoFeedbackValve
+
+    A valve with no position feedback. Infers its position from the travel
+    time in the datasheet, and cannot detect faults. Call CyclicLogic()
+    once per cycle.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{09ecca8c-8533-0b51-a541-cf1f460729bf}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Output       : REFERENCE TO BOOL;
+    TravelTime   : TIME;      // from the valve datasheet
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Output REF= Output;
+_TravelTime := TravelTime;
+_IsConfigured := __ISVALIDREF(Output);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Open" Id="{070b6318-6918-7e4b-0c48-c6d408faeaca}">
+      <Declaration><![CDATA[METHOD PUBLIC Open
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Command := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Close" Id="{add9c677-b687-8f8b-1e79-4a65b0c18a2f}">
+      <Declaration><![CDATA[METHOD PUBLIC Close
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Command := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{464eb9d3-3883-174a-9475-9372a300c1f0}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+_Output := _Command;
+_OpenedTimer(IN := _Command,     PT := _TravelTime);
+_ClosedTimer(IN := NOT _Command, PT := _TravelTime);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsOpen" Id="{28d9e932-642d-21fc-19a7-e2a791523645}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{272093cf-c5bd-26fe-f089-be287630d236}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsOpen := _OpenedTimer.Q;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsClosed" Id="{fd018acb-682a-d753-d732-13b2c39c41fe}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsClosed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{4eadca28-f4ae-b1f6-17ce-3cfa39a51463}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsClosed := _ClosedTimer.Q;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{d4044f17-05ef-692c-6574-3ea259f5cf47}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{21706ae9-35db-f91c-d2a0-68630d68b4fc}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsConfigured;   // cannot detect valve faults: document this on the machine
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

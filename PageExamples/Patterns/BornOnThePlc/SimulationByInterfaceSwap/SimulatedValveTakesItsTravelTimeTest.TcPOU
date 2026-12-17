@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SimulatedValveTakesItsTravelTimeTest" Id="{f7ecfb0d-5706-ea9e-e712-f8f5e3fb6b61}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Simulation by interface swap", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/simulation-by-interface-swap/
+
+    The simulations are blocks like any other, and they need tests too: a
+    simulation that's wrong teaches the program wrong things. SimulatedValve
+    takes a clock, so a test steps time with the fake clock:
+
+    No program in this project runs this test. To run it, declare it in a test
+    program and call it there.
+*)
+FUNCTION_BLOCK SimulatedValveTakesItsTravelTimeTest EXTENDS TestBase
+VAR
+    _Clock : FakeClock;
+    _Valve : SimulatedValve(Name := 'Test valve', Clock := _Clock, TravelTime := LTIME#400MS);
+END_VAR
+(*
+    SimulatedValveTakesItsTravelTimeTest
+
+    The simulated valve reports neither end while it travels, reaches open
+    after its travel time, and doesn't move at all while stuck.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Run" Id="{928ef6ff-4ff5-ce8c-0fd6-f3b78d2cb228}">
+      <Declaration><![CDATA[METHOD PUBLIC Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Check(_Valve.IsClosed AND NOT _Valve.IsOpen, 'it starts closed');
+
+_Valve.Open();
+_Valve.CyclicLogic();
+Check(NOT _Valve.IsClosed AND NOT _Valve.IsOpen, 'it reports neither end while it travels');
+
+_Clock.Advance(Duration := LTIME#399MS);
+_Valve.CyclicLogic();
+Check(NOT _Valve.IsOpen, 'it is not open before its travel time');
+
+_Clock.Advance(Duration := LTIME#1MS);
+_Valve.CyclicLogic();
+Check(_Valve.IsOpen, 'it is open after its travel time');
+
+_Valve.SetStuck(IsStuck := TRUE);
+_Valve.Close();
+_Clock.Advance(Duration := LTIME#1S);
+_Valve.CyclicLogic();
+Check(_Valve.IsOpen, 'a stuck valve ignores Close()');
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

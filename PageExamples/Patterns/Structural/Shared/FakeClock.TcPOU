@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FakeClock" Id="{e01f6d1f-60f6-bee2-4064-316d72a6bf54}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Testing time", section "3. Inject a clock / The test's
+    clock".
+    https://mccluretc.github.io/Testing/testing-time/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Used here by: DropoutHoldRidesThroughShortDropoutsTest.
+*)
+FUNCTION_BLOCK FakeClock IMPLEMENTS I_Clock
+VAR
+    _Now : LTIME;
+END_VAR
+(*
+    FakeClock
+
+    Stands still until the test moves it.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Advance" Id="{b1afdd08-d23e-b76b-3a24-4b1fcd99a68f}">
+      <Declaration><![CDATA[METHOD PUBLIC Advance
+VAR_INPUT
+    Duration : LTIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Now := _Now + Duration;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Now" Id="{8e8bfae5-bbe8-abe6-5a63-8afd90a01fc1}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Now : LTIME]]></Declaration>
+      <Get Name="Get" Id="{f7692c8c-fc21-6d23-a9a2-1ec6b98c5446}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Now := _Now;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

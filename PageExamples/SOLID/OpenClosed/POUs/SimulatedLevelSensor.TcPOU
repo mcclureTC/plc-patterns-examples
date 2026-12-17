@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SimulatedLevelSensor" Id="{dadd1e6f-d90e-430e-72ad-afb41761c67d}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "O: Open/Closed", section "Applying it".
+    https://mccluretc.github.io/SOLID/open-closed/
+
+    Describe what the rest of the program needs from a level sensor, as an
+    interface:
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK SimulatedLevelSensor IMPLEMENTS I_LevelSensor
+VAR
+    _Level   : REAL;
+    _IsValid : BOOL := TRUE;
+END_VAR
+(* SimulatedLevelSensor: stands in for a real sensor during commissioning and tests. *)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="SetLevel" Id="{ad716b4c-c3b3-e901-75a1-01792c16257c}">
+      <Declaration><![CDATA[METHOD PUBLIC SetLevel
+VAR_INPUT
+    Value : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Level := LIMIT(0.0, Value, 100.0);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetValid" Id="{97def604-e7fc-21f4-97b7-30119fa688eb}">
+      <Declaration><![CDATA[METHOD PUBLIC SetValid
+VAR_INPUT
+    Value : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsValid := Value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Level" Id="{fe6ff7ea-fe97-fc76-b371-112b8843cf5e}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{ecf1fb26-fa9b-56d2-eac7-60314f81ac1b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Level := _Level;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{703c8797-4ab9-46e1-0240-da7f57682a42}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{52dc7086-fab4-4ba5-9500-514d9c1b272a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

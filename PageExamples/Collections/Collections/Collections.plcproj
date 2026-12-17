@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <FileVersion>1.0.0.0</FileVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{57ac58bc-b6b3-4fce-acfc-27a81295574c}</ProjectGuid>
+    <SubObjectsSortedByName>True</SubObjectsSortedByName>
+    <DownloadApplicationInfo>true</DownloadApplicationInfo>
+    <WriteProductVersion>true</WriteProductVersion>
+    <GenerateTpy>false</GenerateTpy>
+    <Name>Collections</Name>
+    <ProgramVersion>3.1.4026.21</ProgramVersion>
+    <Application>{b011d071-745d-49f8-a290-792db65ae2bb}</Application>
+    <TypeSystem>{51c98681-a49c-4105-87f2-8f01f4c2a306}</TypeSystem>
+    <Implicit_Task_Info>{974dc588-d9e5-4651-8344-2d63eabd7114}</Implicit_Task_Info>
+    <Implicit_KindOfTask>{56837712-69cf-4694-8773-ad1245a62469}</Implicit_KindOfTask>
+    <Implicit_Jitter_Distribution>{7f70cf2f-2c03-4d55-8ff7-fbf9f783384b}</Implicit_Jitter_Distribution>
+    <LibraryReferences>{fcea4301-0d26-4aaa-b861-57a85cd739d7}</LibraryReferences>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="LibraryBlocks\EventFifo.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Lists\DeviceList.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Lists\DeviceListKeepsOrderOnRemoveTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Lookup\E_Station.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Lookup\RecipeIndex.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Lookup\RecipeIndexFindsWhatWasAddedTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Lookup\ST_RecipeIndexEntry.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Queues\PartQueue.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Queues\PartQueueIsFirstInFirstOutTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Queues\ST_PartRecord.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\DeviceStub.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\E_AlarmChange.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\E_Severity.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Diagnosable.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Resettable.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\ST_AlarmEvent.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\TestBase.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Stacks\E_CleanStep.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Stacks\ReturnStack.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Stacks\ReturnStackReturnsInReverseOrderTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="LibraryBlocks" />
+    <Folder Include="Lists" />
+    <Folder Include="Lookup" />
+    <Folder Include="Queues" />
+    <Folder Include="Shared" />
+    <Folder Include="Stacks" />
+  </ItemGroup>
+  <ItemGroup>
+    <PlaceholderReference Include="Tc2_Standard">
+      <DefaultResolution>Tc2_Standard, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc2_Standard</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc2_Utilities">
+      <DefaultResolution>Tc2_Utilities, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc2_Utilities</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc3_Module">
+      <DefaultResolution>Tc3_Module, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc3_Module</Namespace>
+      <SystemLibrary>true</SystemLibrary>
+    </PlaceholderReference>
+  </ItemGroup>
+  <ProjectExtensions>
+    <PlcProjectOptions>
+      <XmlArchive>
+  <Data>
+    <o xml:space="preserve" t="OptionKey">
+      <v n="Name">"&lt;ProjectRoot&gt;"</v>
+      <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
+        <v>{29BD8D0C-3586-4548-BB48-497B9A01693F}</v>
+        <o>
+          <v n="Name">"{29BD8D0C-3586-4548-BB48-497B9A01693F}"</v>
+          <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
+            <v>NamingConventions</v>
+            <o>
+              <v n="Name">"NamingConventions"</v>
+              <d n="SubKeys" t="Hashtable" />
+              <d n="Values" t="Hashtable" />
+            </o>
+            <v>Rules</v>
+            <o>
+              <v n="Name">"Rules"</v>
+              <d n="SubKeys" t="Hashtable" />
+              <d n="Values" t="Hashtable" />
+            </o>
+          </d>
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{40450F57-0AA3-4216-96F3-5444ECB29763}</v>
+        <o>
+          <v n="Name">"{40450F57-0AA3-4216-96F3-5444ECB29763}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{8A0FB252-96EB-4DCC-A5B4-B4804D05E2D6}</v>
+        <o>
+          <v n="Name">"{8A0FB252-96EB-4DCC-A5B4-B4804D05E2D6}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>WriteLineIDs</v>
+            <v>False</v>
+          </d>
+        </o>
+        <v>{8F99A816-E488-41E4-9FA3-846536012284}</v>
+        <o>
+          <v n="Name">"{8F99A816-E488-41E4-9FA3-846536012284}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="String">
+            <v>DisabledWarningIds</v>
+            <v>410,5410</v>
+          </d>
+        </o>
+        <v>{eeeeeeee-3909-4298-8022-501ac3238667}</v>
+        <o>
+          <v n="Name">"{eeeeeeee-3909-4298-8022-501ac3238667}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{F66C7017-BDD8-4114-926C-81D6D687E35F}</v>
+        <o>
+          <v n="Name">"{F66C7017-BDD8-4114-926C-81D6D687E35F}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>CalcActiveTransOnly</v>
+            <v>True</v>
+          </d>
+        </o>
+      </d>
+      <d n="Values" t="Hashtable" />
+    </o>
+  </Data>
+  <TypeList>
+    <Type n="Boolean">System.Boolean</Type>
+    <Type n="Hashtable">System.Collections.Hashtable</Type>
+    <Type n="OptionKey">{54dd0eac-a6d8-46f2-8c27-2f43c7e49861}</Type>
+    <Type n="String">System.String</Type>
+  </TypeList>
+</XmlArchive>
+    </PlcProjectOptions>
+  </ProjectExtensions>
+</Project>

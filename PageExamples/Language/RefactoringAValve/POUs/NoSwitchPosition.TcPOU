@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="NoSwitchPosition" Id="{9afef923-f82d-c0d2-fe92-ef7702c71d8c}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Refactoring: one valve, three kinds", section "Step 3: Give
+    what differs a block of its own".
+    https://mccluretc.github.io/GettingStarted/refactoring-a-valve/
+
+    The drain valve's branch, no switch. It needs no wiring at all:
+
+    Used here by: MAIN.
+*)
+FUNCTION_BLOCK NoSwitchPosition IMPLEMENTS I_ValvePosition
+VAR
+    _TravelTime : LTIME := LTIME#1S;
+END_VAR
+(*
+    NoSwitchPosition
+
+    No switch: the valve is assumed to have got there once the travel time
+    has passed.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="IsReached" Id="{972a7a1c-dccb-343b-bbe0-c9d7584eb4c7}">
+      <Declaration><![CDATA[METHOD PUBLIC IsReached : BOOL
+VAR_INPUT
+    CommandedOpen : BOOL;
+    CommandedFor  : LTIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsReached := CommandedFor >= _TravelTime;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

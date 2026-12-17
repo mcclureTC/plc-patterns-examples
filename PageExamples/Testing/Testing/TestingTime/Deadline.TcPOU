@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="Deadline" Id="{71779c16-45b8-e516-f596-1a4a94c045dd}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Testing time", section "3. Inject a clock".
+    https://mccluretc.github.io/Testing/testing-time/
+
+    A block that needs a deadline records when it started and compares:
+
+    Used here by: DeadlineExpiresOnTimeTest.
+*)
+FUNCTION_BLOCK Deadline
+VAR
+    _Clock     : I_Clock;
+    _StartedAt : LTIME;
+    _Duration  : LTIME;
+    _IsArmed   : BOOL;
+END_VAR
+(*
+    Deadline
+
+    Expires a set duration after Arm(), measured on the injected clock.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{cf5e8309-ab6f-83e8-f8a4-4e4b42e54804}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Clock        : I_Clock;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Clock := Clock;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Arm" Id="{62be52e1-452c-46c5-6da2-10b5bd910e54}">
+      <Declaration><![CDATA[METHOD PUBLIC Arm
+VAR_INPUT
+    Duration : LTIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Clock <> 0 THEN
+    _StartedAt := _Clock.Now;
+    _Duration := Duration;
+    _IsArmed := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Disarm" Id="{82835c42-244f-ae8b-6c4d-b25ef3a30e46}">
+      <Declaration><![CDATA[METHOD PUBLIC Disarm
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsArmed := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsExpired" Id="{193f9e4c-fc9f-ad26-0646-2fa3eab14708}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsExpired : BOOL]]></Declaration>
+      <Get Name="Get" Id="{183664b6-ffbb-eee2-8773-1a26ea479a47}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsExpired := _IsArmed AND_THEN ((_Clock.Now - _StartedAt) >= _Duration);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

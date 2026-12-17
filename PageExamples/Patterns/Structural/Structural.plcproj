@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <FileVersion>1.0.0.0</FileVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{144e1809-3487-4b30-966e-f7b5b1ed9790}</ProjectGuid>
+    <SubObjectsSortedByName>True</SubObjectsSortedByName>
+    <DownloadApplicationInfo>true</DownloadApplicationInfo>
+    <WriteProductVersion>true</WriteProductVersion>
+    <GenerateTpy>false</GenerateTpy>
+    <Name>Structural</Name>
+    <ProgramVersion>3.1.4026.21</ProgramVersion>
+    <Application>{6b6d8656-1f9b-4732-a678-2f01e27c7e4d}</Application>
+    <TypeSystem>{a400ed8e-9c69-45da-835c-d9688ffc4d42}</TypeSystem>
+    <Implicit_Task_Info>{6b2940f2-7d3b-48b7-ad21-19df9638af1e}</Implicit_Task_Info>
+    <Implicit_KindOfTask>{4e5ed265-1abb-4515-986c-3ba2fb8db83b}</Implicit_KindOfTask>
+    <Implicit_Jitter_Distribution>{3921c305-15e9-45d6-bd76-6c86e38a6f6d}</Implicit_Jitter_Distribution>
+    <LibraryReferences>{72c344fe-5aa9-4e65-98cd-29ee8b9ce690}</LibraryReferences>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Adapter\AdapterMain.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Adapter\Cia402DriveAdapter.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Adapter\Cia402DriveAdapterTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Adapter\FB_VDrvSpeed.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Adapter\FeedPumpControl.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Adapter\I_SpeedDrive.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Adapter\LegacyDriveAdapter.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Bridge\AnalogInputChannel.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Bridge\BridgeMain.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Bridge\I_AnalogInput.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Bridge\I_PressureSensor.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Bridge\IoLinkAnalogInput.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Bridge\LinePressureSensor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Bridge\TankLevelSensor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Bridge\TankLevelSensorScalesItsSignalTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Composite\CompositeMain.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Composite\DeviceStub.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Composite\EquipmentGroup.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Composite\GroupRollsUpAndResetsDownTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Composite\I_Cyclic.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Composite\I_Diagnosable.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Composite\I_Resettable.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Composite\MAIN.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Composite\ModuleGroup.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Decorator\DecoratorMain.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Decorator\DropoutHold.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Decorator\DropoutHoldRidesThroughShortDropoutsTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Decorator\FilteredLevel.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Decorator\FilteredLevelSeedsAfterDropoutTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Decorator\I_LevelSensor.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Decorator\OffsetLevel.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Facade\E_SlaveCondition.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Facade\EtherCatSlaveHealth.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Facade\FacadeMain.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Facade\I_PositioningAxis.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Facade\I_SlaveConfiguration.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Facade\I_SlaveHealth.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Facade\I_SlaveStatus.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Facade\SlaveHealthStub.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Facade\SlaveStatus.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Facade\SlaveStatusReportsTheCauseTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Flyweight\GVL_Models.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Flyweight\ST_ValveModel.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="PlcTask.TcTTO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Proxy\AuthorityStub.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Proxy\E_CommandSource.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Proxy\GuardedValve.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Proxy\GuardedValveRefusesOpenButNeverCloseTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Proxy\I_CommandAuthority.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Proxy\I_FillValve.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Proxy\ModeAuthority.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Proxy\ProxyMain.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\ActuatorBase.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\CoeVerification.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\ConfigurationSpy.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\DiagnosableStub.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\E_ActuatorTarget.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\E_FillStep.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\E_OperationState.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\EcCoeSdoAccess.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\FakeClock.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\FakeValve.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\FieldbusLevelSensor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\FillSequence.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\Gripper.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Actuator.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Clock.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Runnable.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_SdoAccess.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_SpeedControlled.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\ManualValvePanel.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\ST_CoeParameter.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\ST_VDrvIo.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\SimulatedAnalogInput.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\SimulatedLevelSensor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\SingleSolenoidCylinder.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\SolenoidValve.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\TaskClock.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\TestBase.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Support\GVL_Coe.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Support\GVL_Devices.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Support\GVL_Hmi.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Support\GVL_Io.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Support\GVL_Process.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Support\GVL_Site.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Support\ST_IoPressureSensor.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Support\ST_IoSlave14.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Adapter" />
+    <Folder Include="Bridge" />
+    <Folder Include="Composite" />
+    <Folder Include="Decorator" />
+    <Folder Include="Facade" />
+    <Folder Include="Flyweight" />
+    <Folder Include="Proxy" />
+    <Folder Include="Shared" />
+    <Folder Include="Support" />
+  </ItemGroup>
+  <ItemGroup>
+    <PlaceholderReference Include="Tc2_EtherCAT">
+      <DefaultResolution>Tc2_EtherCAT, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc2_EtherCAT</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc2_Standard">
+      <DefaultResolution>Tc2_Standard, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc2_Standard</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc2_System">
+      <DefaultResolution>Tc2_System, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc2_System</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc3_Module">
+      <DefaultResolution>Tc3_Module, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc3_Module</Namespace>
+      <SystemLibrary>true</SystemLibrary>
+    </PlaceholderReference>
+  </ItemGroup>
+  <ProjectExtensions>
+    <PlcProjectOptions>
+      <XmlArchive>
+  <Data>
+    <o xml:space="preserve" t="OptionKey">
+      <v n="Name">"&lt;ProjectRoot&gt;"</v>
+      <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
+        <v>{29BD8D0C-3586-4548-BB48-497B9A01693F}</v>
+        <o>
+          <v n="Name">"{29BD8D0C-3586-4548-BB48-497B9A01693F}"</v>
+          <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
+            <v>NamingConventions</v>
+            <o>
+              <v n="Name">"NamingConventions"</v>
+              <d n="SubKeys" t="Hashtable" />
+              <d n="Values" t="Hashtable" />
+            </o>
+            <v>Rules</v>
+            <o>
+              <v n="Name">"Rules"</v>
+              <d n="SubKeys" t="Hashtable" />
+              <d n="Values" t="Hashtable" />
+            </o>
+          </d>
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{40450F57-0AA3-4216-96F3-5444ECB29763}</v>
+        <o>
+          <v n="Name">"{40450F57-0AA3-4216-96F3-5444ECB29763}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{8A0FB252-96EB-4DCC-A5B4-B4804D05E2D6}</v>
+        <o>
+          <v n="Name">"{8A0FB252-96EB-4DCC-A5B4-B4804D05E2D6}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>WriteLineIDs</v>
+            <v>False</v>
+          </d>
+        </o>
+        <v>{8F99A816-E488-41E4-9FA3-846536012284}</v>
+        <o>
+          <v n="Name">"{8F99A816-E488-41E4-9FA3-846536012284}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="String">
+            <v>DisabledWarningIds</v>
+            <v>410,5410</v>
+          </d>
+        </o>
+        <v>{eeeeeeee-3909-4298-8022-501ac3238667}</v>
+        <o>
+          <v n="Name">"{eeeeeeee-3909-4298-8022-501ac3238667}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{F66C7017-BDD8-4114-926C-81D6D687E35F}</v>
+        <o>
+          <v n="Name">"{F66C7017-BDD8-4114-926C-81D6D687E35F}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>CalcActiveTransOnly</v>
+            <v>True</v>
+          </d>
+        </o>
+      </d>
+      <d n="Values" t="Hashtable" />
+    </o>
+  </Data>
+  <TypeList>
+    <Type n="Boolean">System.Boolean</Type>
+    <Type n="Hashtable">System.Collections.Hashtable</Type>
+    <Type n="OptionKey">{54dd0eac-a6d8-46f2-8c27-2f43c7e49861}</Type>
+    <Type n="String">System.String</Type>
+  </TypeList>
+</XmlArchive>
+    </PlcProjectOptions>
+  </ProjectExtensions>
+</Project>

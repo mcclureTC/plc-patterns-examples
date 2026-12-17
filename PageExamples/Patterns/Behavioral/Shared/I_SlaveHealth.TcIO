@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_SlaveHealth" Id="{d5fec71e-7896-c0dd-06d6-0846e7e09da1}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Facade", section "Structured Text / 1. The subsystem
+    interfaces".
+    https://mccluretc.github.io/DesignPatterns/patterns/facade/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Role in the pattern: Subsystem classes. Do the real work. They don't know
+    the Facade exists.
+
+    Each part already implements I_Diagnosable from the Interface Segregation
+    page (Name, HasFault, FaultText). The health and configuration blocks each
+    add what's specific to them:
+
+    Used here by: SlaveStatus.
+*)
+INTERFACE I_SlaveHealth EXTENDS I_Diagnosable
+]]></Declaration>
+    <Property Name="IsCommunicating" Id="{57bc2c14-4e31-0812-a7fc-ab498450b945}">
+      <Declaration><![CDATA[PROPERTY IsCommunicating : BOOL     // GET: valid process data from this slave in the last cycle]]></Declaration>
+      <Get Name="Get" Id="{352bd296-b222-22af-0f8d-5dba87274bf8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

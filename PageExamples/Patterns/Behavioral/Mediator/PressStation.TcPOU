@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="PressStation" Id="{bc8e02c0-16ca-ed1b-fe2e-80d315098bac}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Mediator", section "Structured Text / 3. A colleague".
+    https://mccluretc.github.io/DesignPatterns/patterns/mediator/
+
+    Role in the pattern: ConcreteColleague. Does its own work, and talks only
+    to the mediator.
+
+    Any station whose work is one press and lift fits one block, given its own
+    actuator and the mediator:
+
+    Used here by: IndexTableMain.
+*)
+FUNCTION_BLOCK PressStation IMPLEMENTS I_TableStation, I_Cyclic
+VAR
+    _Name         : STRING(32);
+    _Coordinator  : I_IndexCoordinator;
+    _Head         : I_Actuator;
+    _Step         : E_PressStep;
+    _WorkCycle    : UDINT;
+    _DoneCycle    : UDINT;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    PressStation
+
+    A station whose work is one press and lift: a capper, a date stamp, a
+    press-fit. Works once per table cycle, while the coordinator allows
+    it, and reports the cycle as done when the head is back up.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{247d529a-2fd9-92d1-ddc9-e3afaeee1be7}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);
+    Coordinator  : I_IndexCoordinator;
+    Head         : I_Actuator;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+_Coordinator := Coordinator;
+_Head := Head;
+_IsConfigured := Coordinator <> 0 AND Head <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{2af845c1-e1b9-cee2-7fec-b09a715076b0}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+CASE _Step OF
+    E_PressStep.Idle:
+        IF _Coordinator.MayWork AND _Coordinator.Cycle <> _DoneCycle THEN
+            _WorkCycle := _Coordinator.Cycle;  // the bottle in front of it now
+            _Head.Extend();
+            _Step := E_PressStep.Pressing;
+        END_IF
+
+    E_PressStep.Pressing:
+        IF _Head.IsExtended THEN
+            _Head.Retract();
+            _Step := E_PressStep.Lifting;
+        END_IF
+
+    E_PressStep.Lifting:
+        IF _Head.IsRetracted THEN
+            _DoneCycle := _WorkCycle;           // finished, and clear of the table
+            _Step := E_PressStep.Idle;
+        END_IF
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="DoneCycle" Id="{cdecb088-4ae0-85d9-a180-547e4a0edc79}">
+      <Declaration><![CDATA[PROPERTY PUBLIC DoneCycle : UDINT]]></Declaration>
+      <Get Name="Get" Id="{886309df-874d-6c52-447d-f28391797a30}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[DoneCycle := _DoneCycle;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{bb5f229f-cef8-21af-8953-b60aa4dd8008}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{de2c9912-e48d-aa19-1eee-2761a75a6faa}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{14ca81d3-c631-b5e7-5117-061046403250}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c0362a5a-2ceb-b8f0-7845-8e2a001a6f8b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsConfigured OR_ELSE _Head.HasFault;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{8c0dc474-8fb0-7c79-7ee1-34754a00f5e8}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{513c340e-87fe-18d1-3ea5-466fd535abd8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF NOT _IsConfigured THEN
+    FaultText := 'Station not configured';
+ELSE
+    FaultText := _Head.FaultText;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

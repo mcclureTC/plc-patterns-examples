@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="NoFeedbackValveRig" Id="{29d35e8a-d245-ffcf-e4bb-5fa64c8d3edd}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Contract tests", section "Giving the test a valve, and its
+    world".
+    https://mccluretc.github.io/Testing/contract-tests/
+
+    The rig for the NoFeedbackValve (Supporting code) has no switch to move.
+    It gives the valve a travel time of zero, so the test doesn't wait for one
+    (testing time):
+
+    Used here by: ValveContractTests.
+*)
+FUNCTION_BLOCK NoFeedbackValveRig IMPLEMENTS I_ValveRig
+VAR
+    _Coil  : BOOL;
+    _Valve : NoFeedbackValve(Output := _Coil, TravelTime := T#0S);
+END_VAR
+(*
+    NoFeedbackValveRig
+
+    A NoFeedbackValve with an instant travel time.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="CyclicLogic" Id="{0919d61c-496a-a66e-d831-82266e919dc1}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Valve.CyclicLogic();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Valve" Id="{b7c780a5-6e3c-1328-a380-4e3cb82ff2d8}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Valve : I_FillValve]]></Declaration>
+      <Get Name="Get" Id="{631f7139-d72d-5bce-3d04-6890107f6b32}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Valve := _Valve;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

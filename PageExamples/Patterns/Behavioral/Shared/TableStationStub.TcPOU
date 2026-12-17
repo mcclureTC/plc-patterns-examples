@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="TableStationStub" Id="{ba9f514c-2225-4132-2489-59cd9a2015e7}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Test doubles / TableStationStub
+    and IndexerFake".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    A station and an index table for the Mediator test. The fake table never
+    moves on its own; the test sets whether it's in position.
+
+    Used here by: IndexCoordinatorWaitsForEveryStationTest.
+*)
+FUNCTION_BLOCK TableStationStub IMPLEMENTS I_TableStation
+VAR
+    _Name      : STRING;
+    _DoneCycle : UDINT;
+    _HasFault  : BOOL;
+    _FaultText : STRING;
+END_VAR
+(*
+    TableStationStub
+
+    A station that reports whatever finished cycle, and whatever fault,
+    the test last set.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{639a6d51-2dbe-af66-5bb4-f2702c72aeb7}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetDoneCycle" Id="{a082339b-d411-1d55-cfea-ee5b3c3f46e6}">
+      <Declaration><![CDATA[METHOD PUBLIC SetDoneCycle
+VAR_INPUT
+    Cycle : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_DoneCycle := Cycle;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetFault" Id="{e48be472-bd57-101e-f6af-e1ae0c09dcdf}">
+      <Declaration><![CDATA[METHOD PUBLIC SetFault
+VAR_INPUT
+    FaultText : STRING;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_HasFault := TRUE;
+_FaultText := FaultText;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="DoneCycle" Id="{dc28acea-3d23-6587-8624-8d60fb2cc0c0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC DoneCycle : UDINT]]></Declaration>
+      <Get Name="Get" Id="{35025f93-aca6-47d6-edda-e08913d1e257}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[DoneCycle := _DoneCycle;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{729be716-96b1-2b05-fe33-584da58835f1}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{b485e4e9-e0bd-919b-4b29-ee57ddffb5aa}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{8d0b9c76-75fe-fd3c-8190-bc7b7c3f1e12}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{1e3446a1-a656-f394-00cf-914e96ec4ad2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := _HasFault;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{e802caca-254a-25dc-d1a3-55779df16611}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{feb260ba-1479-f39c-b968-aaf776e3a966}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

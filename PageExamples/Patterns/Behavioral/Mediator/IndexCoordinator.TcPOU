@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="IndexCoordinator" Id="{29454e22-f8d9-d153-dacb-dd7065333fa5}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Mediator", section "Structured Text / 2. The mediator".
+    https://mccluretc.github.io/DesignPatterns/patterns/mediator/
+
+    Role in the pattern: ConcreteMediator. Knows every colleague, and holds
+    the rule that coordinates them.
+
+    - The rule is in one place. "Work while stopped, turn when all are done"
+      is the whole of CyclicLogic(). No station and no drive contains any part
+      of it.
+    - It knows its colleagues only by interface. It holds I_TableStations and
+      an I_Indexer. It never asks how a station does its work.
+    - It doesn't do the colleagues' work. It doesn't press caps or stamp
+      dates. The moment it does, it starts to become the one block that knows
+      everything, which is the failure this pattern was meant to prevent.
+    - It says what it's waiting for. WaitingFor names the first station that
+      hasn't finished, which is exactly what the operator wants to see when
+      the table doesn't turn.
+
+    Used here by: IndexCoordinatorWaitsForEveryStationTest, IndexTableMain.
+*)
+FUNCTION_BLOCK IndexCoordinator IMPLEMENTS I_IndexCoordinator, I_Cyclic
+VAR CONSTANT
+    MaxStations : DINT := 12;
+END_VAR
+VAR
+    _Indexer       : I_Indexer;
+    _Stations      : ARRAY[0..MaxStations - 1] OF I_TableStation;
+    _Count         : DINT;
+    _Phase         : E_IndexPhase;
+    _Cycle         : UDINT;
+    _HasLeftPlace  : BOOL;
+    _IsConfigured  : BOOL;
+END_VAR
+(*
+    IndexCoordinator
+
+    Mediator for a rotary index table. Lets the stations work while the
+    table is stopped, and turns the table once every station has finished
+    the current cycle. Holds no station logic: each station decides how to
+    do its own work. Call CyclicLogic() before the stations.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{b5077e65-cb44-3635-7196-c534426ced47}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Indexer      : I_Indexer;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Indexer := Indexer;
+_IsConfigured := Indexer <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="AddStation" Id="{7e091fff-77d1-8bf1-1783-d565bc226237}">
+      <Declaration><![CDATA[METHOD PUBLIC AddStation : BOOL
+VAR_INPUT
+    Station : I_TableStation;
+END_VAR
+VAR
+    i : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Station = 0 OR _Count >= MaxStations THEN
+    AddStation := FALSE;
+    RETURN;
+END_IF
+FOR i := 0 TO _Count - 1 DO
+    IF _Stations[i] = Station THEN
+        AddStation := FALSE;
+        RETURN;
+    END_IF
+END_FOR
+_Stations[_Count] := Station;
+_Count := _Count + 1;
+AddStation := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{dc5f15bb-9020-5d82-c897-73915905c0d8}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured OR _Count = 0 THEN
+    RETURN;
+END_IF
+CASE _Phase OF
+    E_IndexPhase.Undefined:                   // start-up: begin with the table where it is
+        IF _Indexer.IsInPosition THEN
+            _Cycle := _Cycle + 1;
+            _Phase := E_IndexPhase.Working;
+        END_IF
+
+    E_IndexPhase.Working:
+        IF FirstNotDone() = _Count AND FirstFaulted() = _Count AND NOT _Indexer.HasFault THEN
+            _Indexer.Index();
+            _HasLeftPlace := FALSE;
+            _Phase := E_IndexPhase.Indexing;
+        END_IF
+
+    E_IndexPhase.Indexing:
+        IF NOT _Indexer.IsInPosition THEN
+            _HasLeftPlace := TRUE;            // it has started to move
+        ELSIF _HasLeftPlace THEN
+            _Cycle := _Cycle + 1;             // stopped in the next position: a new cycle
+            _Phase := E_IndexPhase.Working;
+        END_IF
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FirstNotDone" Id="{91644dc8-c06f-595e-523c-59c38dc9b821}">
+      <Declaration><![CDATA[METHOD PRIVATE FirstNotDone : DINT
+VAR
+    i : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 0 TO _Count - 1 DO
+    IF _Stations[i].DoneCycle <> _Cycle THEN
+        FirstNotDone := i;
+        RETURN;
+    END_IF
+END_FOR
+FirstNotDone := _Count;                       // every station has finished this cycle
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FirstFaulted" Id="{a8f24195-a27e-7c5e-81a8-bc598506be70}">
+      <Declaration><![CDATA[METHOD PRIVATE FirstFaulted : DINT
+VAR
+    i : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 0 TO _Count - 1 DO
+    IF _Stations[i].HasFault THEN
+        FirstFaulted := i;
+        RETURN;
+    END_IF
+END_FOR
+FirstFaulted := _Count;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="StationName" Id="{b4821e0a-85f8-07da-2fce-cf5da86a60ad}">
+      <Declaration><![CDATA[METHOD PRIVATE StationName : STRING
+VAR_INPUT
+    Index : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Index < _Count THEN
+    StationName := _Stations[Index].Name;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Cycle" Id="{ace5ef36-ddf0-5513-3a74-77cf421f2576}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Cycle : UDINT]]></Declaration>
+      <Get Name="Get" Id="{d6b800c1-ac96-bc9a-4dbe-524e07b8a08d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Cycle := _Cycle;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="MayWork" Id="{dea27350-d6a0-85fb-02ee-f55756f8590a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC MayWork : BOOL]]></Declaration>
+      <Get Name="Get" Id="{1f996e2f-98c0-e12c-7b3a-8d1039f14d8f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[MayWork := _Phase = E_IndexPhase.Working AND_THEN _Indexer.IsInPosition;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Phase" Id="{db85fcd8-4e73-aa0a-ef5d-99c12d3a3884}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Phase : E_IndexPhase]]></Declaration>
+      <Get Name="Get" Id="{1416db85-6be0-9381-829a-c393b7c58ec0}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Phase := _Phase;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="WaitingFor" Id="{d2b6b778-f55e-6494-ed04-5a6b409e4f2b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC WaitingFor : STRING]]></Declaration>
+      <Get Name="Get" Id="{39a7ea30-9973-cd3f-d550-3597c9f920ea}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[WaitingFor := StationName(Index := FirstNotDone());
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

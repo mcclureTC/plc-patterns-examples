@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_PositioningAxis" Id="{7a2eae0a-ae23-4b9f-54c1-bdb76dbce940}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Facade", section "A second facade: a simple axis".
+    https://mccluretc.github.io/DesignPatterns/patterns/facade/
+
+    The catalog describes Facade as "a simple front for a complicated motion
+    library", and that's the other place it earns its keep. A PLCopen motion
+    library such as Tc2_MC2 gives you a block per operation (MC_Power,
+    MC_Home, MC_MoveAbsolute, MC_Halt, MC_Reset) and an axis reference that
+    all of them share. Each block has its own execute input, busy, done and
+    error outputs, and its own rules about what may run while another is
+    active.
+
+    Most of a machine's axes need five things: enable, home, move to a
+    position, stop, and reset a fault. A facade gives exactly that:
+
+    Nothing else in this project uses it.
+*)
+INTERFACE I_PositioningAxis EXTENDS I_Diagnosable
+]]></Declaration>
+    <Method Name="Enable" Id="{8632f2e1-ed23-9fda-5d3a-382f6a076d24}">
+      <Declaration><![CDATA[METHOD Enable
+]]></Declaration>
+    </Method>
+    <Method Name="Home" Id="{a042b470-b6df-41b2-bb2b-47300e392774}">
+      <Declaration><![CDATA[METHOD Home
+]]></Declaration>
+    </Method>
+    <Method Name="MoveTo" Id="{4d45e5c5-569f-8bce-5847-4a15888aa8eb}">
+      <Declaration><![CDATA[METHOD MoveTo
+VAR_INPUT
+    Position : LREAL;     // mm
+    Velocity : LREAL;     // mm/s
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="Stop" Id="{871136ee-7876-b4ce-bab5-7aa30f2c29b4}">
+      <Declaration><![CDATA[METHOD Stop
+]]></Declaration>
+    </Method>
+    <Method Name="Reset" Id="{14fd3cc8-8429-447a-1e9c-e9936279c326}">
+      <Declaration><![CDATA[METHOD Reset
+]]></Declaration>
+    </Method>
+    <Property Name="IsReady" Id="{83314f6f-a26c-02a5-9d24-e9add8477448}">
+      <Declaration><![CDATA[PROPERTY IsReady : BOOL         // GET: enabled, homed, no fault, not moving]]></Declaration>
+      <Get Name="Get" Id="{29d11b3d-af02-05c7-57f0-8a3520c91e2e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsBusy" Id="{1005480f-6d0b-9e54-c8ff-d311e1d24754}">
+      <Declaration><![CDATA[PROPERTY IsBusy : BOOL          // GET: homing or moving]]></Declaration>
+      <Get Name="Get" Id="{a3ddba9f-43f1-5eb8-0683-e117761ef5bd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="Position" Id="{5598f07c-1c7e-f4db-1c93-da0e57b1900c}">
+      <Declaration><![CDATA[PROPERTY Position : LREAL       // GET: actual position, mm]]></Declaration>
+      <Get Name="Get" Id="{ec3b4499-cd04-8810-ea0d-1129ab0bb2b1}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

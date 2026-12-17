@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FlushLineCommand" Id="{e09882a3-c982-1e51-64bf-41a5673c1151}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Commands and sequences /
+    FlushLineCommand and RefillCommand".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+
+    The other two commands in the Command page's wiring, with the same shape
+    as its DrainTankCommand. The Command / status handshake page uses
+    FlushLineCommand too.
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK FlushLineCommand IMPLEMENTS I_Command
+VAR
+    _FillValve    : I_FillValve;
+    _DrainValve   : I_FillValve;
+    _Clock        : I_Clock;
+    _Duration     : LTIME;
+    _StartedAt    : LTIME;
+    _State        : E_OperationState;
+    _FaultText    : STRING;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    FlushLineCommand
+
+    Runs water through the line: opens the fill and drain valves together
+    for a set time. Ends in Error if either valve faults. Every ending
+    closes both valves.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{dc2c8a5e-7158-d67b-ac72-b331589da034}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    FillValve    : I_FillValve;
+    DrainValve   : I_FillValve;
+    Clock        : I_Clock;
+    Duration     : LTIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_FillValve := FillValve;
+_DrainValve := DrainValve;
+_Clock := Clock;
+_Duration := Duration;
+_IsConfigured := FillValve <> 0 AND DrainValve <> 0 AND Clock <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{05c0f60b-147d-259d-1f58-7c1ee85d73ff}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State = E_OperationState.Busy THEN
+    RETURN;
+END_IF
+IF NOT _IsConfigured THEN
+    _State := E_OperationState.Error;
+    _FaultText := 'Flush command not wired';
+    RETURN;
+END_IF
+_StartedAt := _Clock.Now;
+_FaultText := '';
+_State := E_OperationState.Busy;
+_DrainValve.Open();                  // drain first, so the line never fills against a closed drain
+_FillValve.Open();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{4863cc02-4b06-3789-842a-160961ffeffa}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State <> E_OperationState.Busy THEN
+    RETURN;
+END_IF
+
+IF _FillValve.HasFault THEN
+    Finish(Outcome := E_OperationState.Error, Text := _FillValve.FaultText);
+ELSIF _DrainValve.HasFault THEN
+    Finish(Outcome := E_OperationState.Error, Text := _DrainValve.FaultText);
+ELSIF (_Clock.Now - _StartedAt) >= _Duration THEN
+    Finish(Outcome := E_OperationState.Done, Text := '');
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Abort" Id="{a10739f0-e622-527f-6116-302eaa22b388}">
+      <Declaration><![CDATA[METHOD PUBLIC Abort
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State = E_OperationState.Busy THEN
+    Finish(Outcome := E_OperationState.Error, Text := 'Aborted');
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Finish" Id="{9af7a1b7-30b3-8b59-d242-7b1b0a0d863e}">
+      <Declaration><![CDATA[METHOD PRIVATE Finish
+VAR_INPUT
+    Outcome : E_OperationState;
+    Text    : STRING;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_FillValve.Close();                  // every ending closes both valves
+_DrainValve.Close();
+_State := Outcome;
+_FaultText := Text;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{ef63c099-2c21-209e-3c45-55e729d980b2}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{b4fc4c72-e90c-39a5-8b21-3df0f807c6e1}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Flush line';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="State" Id="{e282588b-818e-90af-d01d-5aff8be9f0b2}">
+      <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
+      <Get Name="Get" Id="{b26f746d-b05f-d53d-0302-7b1e6d813e58}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[State := _State;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{77359669-69c6-7723-82af-58dbdf3251fc}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{9fe79ef0-a335-dd8e-3c89-0c685a649149}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="E_SlaveCondition" Id="{e50f5666-0429-9deb-c5cb-dcca4139cd05}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Facade", section "Structured Text / 3. The facade's
+    interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/facade/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Exactly what the three callers need, and nothing else:
+
+    Used here by: I_SlaveStatus, SlaveStatus.
+*)
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_SlaveCondition :
+(
+    Unknown          := 0,    // the facade isn't wired
+    NotCommunicating := 1,
+    Verifying        := 2,
+    NotConfigured    := 3,
+    ChannelFault     := 4,
+    Ready            := 5
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

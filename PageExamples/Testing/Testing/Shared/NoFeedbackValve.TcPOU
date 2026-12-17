@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="NoFeedbackValve" Id="{f5782c4b-59a6-e8e0-757a-9edd5a25b5f1}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Devices / NoFeedbackValve,
+    complete".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    The Liskov Substitution page's valve without feedback, with the Name and
+    FaultText that the full I_FillValve asks for. The contract tests use this
+    version.
+
+    Used here by: NoFeedbackValveRig.
+*)
+FUNCTION_BLOCK NoFeedbackValve IMPLEMENTS I_FillValve, I_Cyclic
+VAR
+    _Name         : STRING(32) := 'Valve without feedback';
+    _Output       : REFERENCE TO BOOL;
+    _TravelTime   : TIME;
+    _Command      : BOOL;
+    _OpenedTimer  : TON;
+    _ClosedTimer  : TON;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    NoFeedbackValve
+
+    A valve with no position feedback. Infers its position from the travel
+    time in the datasheet, and cannot detect valve faults. Name can be set
+    while wiring.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{66df68ac-5a3e-650d-1768-dca47f44aea6}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Output       : REFERENCE TO BOOL;
+    TravelTime   : TIME;      // from the valve datasheet
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Output REF= Output;
+_TravelTime := TravelTime;
+_IsConfigured := __ISVALIDREF(Output);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Open" Id="{fc55c1ed-c04e-b55f-1019-98eefe840d58}">
+      <Declaration><![CDATA[METHOD PUBLIC Open
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Command := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Close" Id="{d2a3c02a-c581-a0ea-ea85-20d0bad91b82}">
+      <Declaration><![CDATA[METHOD PUBLIC Close
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Command := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{6f383031-8d98-1a21-b3a8-b1ad0bcd83b3}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+_Output := _Command;
+_OpenedTimer(IN := _Command,     PT := _TravelTime);
+_ClosedTimer(IN := NOT _Command, PT := _TravelTime);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsOpen" Id="{4d491460-d144-a902-95fe-095069203464}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{bc151318-ed86-ffa5-2e41-376a9d45d4f4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsOpen := _OpenedTimer.Q;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsClosed" Id="{c1eefddf-d93d-7e77-59ac-2fa756237711}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsClosed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{902fd812-27e7-3e64-b147-35b57de37421}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsClosed := _ClosedTimer.Q;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{7f5c3cf6-b3df-0c05-af26-ac1ee6f00645}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{5f195e44-1fe0-8bd9-8c3d-1cd471339a05}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsConfigured;   // cannot detect valve faults: document this on the machine
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{7fec3bb4-3bf2-6156-9540-6eeee35f28d8}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{495f0c06-b585-fb91-76e9-d6cf2310cc76}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF NOT _IsConfigured THEN
+    FaultText := 'I/O not wired';
+ELSE
+    FaultText := '';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{39578522-f19c-40fb-093d-151f909c8177}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{04ab8b23-e054-c060-edfe-47aa07ad1a81}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{89325d22-c147-4a57-422d-b227236d50d4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_Name := Name;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+  </POU>
+</TcPlcObject>

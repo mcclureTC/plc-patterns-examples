@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="LoadCellScale" Id="{ff64c6a6-e07c-9863-22c4-f0ad7547feae}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Devices / LoadCellScale and
+    PulseFlowMeter".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+
+    The weight and flow sensors in the Strategy page's wiring.
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK LoadCellScale IMPLEMENTS I_WeightSensor
+VAR
+    _RawWeight    : REFERENCE TO DINT;
+    _Error        : REFERENCE TO BOOL;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    LoadCellScale
+
+    A load cell on a weighing terminal set up to report grams. Invalid
+    while the terminal reports an error.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{908b0c99-3cc2-735c-f987-e062666b5da4}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    RawWeight    : REFERENCE TO DINT;    // grams, as configured in the terminal
+    Error        : REFERENCE TO BOOL;    // the terminal's error bit
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_RawWeight REF= RawWeight;
+_Error REF= Error;
+_IsConfigured := __ISVALIDREF(RawWeight) AND __ISVALIDREF(Error);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsValid" Id="{8ac144fc-6fe2-5428-67b2-4187c1754ef6}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{8038b2b4-fe14-a21d-52fc-d1a238733e68}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsConfigured AND_THEN NOT _Error;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Weight" Id="{e45ed82e-da92-341f-2ce5-4867823f4216}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Weight : REAL]]></Declaration>
+      <Get Name="Get" Id="{9e225d69-11db-0505-4f97-a449e39bf774}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF IsValid THEN
+    Weight := DINT_TO_REAL(_RawWeight) / 1000.0;
+ELSE
+    Weight := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

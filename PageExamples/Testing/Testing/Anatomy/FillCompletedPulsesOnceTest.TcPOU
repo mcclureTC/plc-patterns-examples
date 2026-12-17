@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FillCompletedPulsesOnceTest" Id="{bd70d825-879d-d2a5-20bf-d2eb678c0eca}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Anatomy of a test", section "What makes a good test / One
+    behavior per test".
+    https://mccluretc.github.io/Testing/anatomy/
+
+    FillStopsAtTargetTest checks what happens at the target level. Whether
+    IsFillCompleted stays TRUE afterwards is a different behavior, so it gets
+    its own test:
+
+    Used here by: UnitTests.
+*)
+FUNCTION_BLOCK FillCompletedPulsesOnceTest EXTENDS TestBase
+VAR
+    _Sequence : FillSequence;
+END_VAR
+(*
+    FillCompletedPulsesOnceTest
+
+    IsFillCompleted is TRUE on the scan the fill completes, and only that
+    scan.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Run" Id="{d1fc900f-9d6d-98f3-8448-5920201a7790}">
+      <Declaration><![CDATA[METHOD PUBLIC Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Arrange: a fill that has just completed
+_Sequence.TargetLevel := 80.0;
+_Sequence.Level := 10.0;
+_Sequence.Start();
+_Sequence.CyclicLogic();
+_Sequence.Level := 80.0;
+_Sequence.CyclicLogic();
+Check(_Sequence.IsFillCompleted, 'the fill completes');
+
+// Act: one more scan
+_Sequence.CyclicLogic();
+
+// Assert
+Check(NOT _Sequence.IsFillCompleted, 'IsFillCompleted is TRUE for one scan only');
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SimulatedAnalogInput" Id="{b2832ab3-330f-f062-7209-a30e6d422c05}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Test doubles /
+    SimulatedAnalogInput".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+
+    A signal set by a test or a simulation, for the Bridge page's devices.
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK SimulatedAnalogInput IMPLEMENTS I_AnalogInput
+VAR
+    _Fraction : REAL;
+    _IsValid  : BOOL := TRUE;
+END_VAR
+(*
+    SimulatedAnalogInput
+
+    A signal set by a test or a simulation. The fraction isn't limited to
+    0.0..1.0, so a test can also try a signal that's out of range.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="SetFraction" Id="{af4bbda2-36f0-7bdf-666d-c987268bedfa}">
+      <Declaration><![CDATA[METHOD PUBLIC SetFraction
+VAR_INPUT
+    Fraction : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Fraction := Fraction;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetValid" Id="{72d14303-8fa4-4272-853a-d1ef58ecba9f}">
+      <Declaration><![CDATA[METHOD PUBLIC SetValid
+VAR_INPUT
+    IsValid : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsValid := IsValid;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Fraction" Id="{297191a8-b862-c074-9d97-893d23b89a22}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Fraction : REAL]]></Declaration>
+      <Get Name="Get" Id="{6ebb906e-a6e0-5b2c-8eb6-29f29779e864}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Fraction := _Fraction;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{458e58a3-d7b1-9679-23c5-4ef48e596a0d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{31c0415e-1513-0729-f4a8-67284391b55e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SlaveHealthStub" Id="{98eeca70-3925-0544-5c37-1bda69e322da}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Facade", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/facade/
+
+    The facade's whole job is the decision about which layer to report, and
+    every part it depends on is an interface. So a test gives it stubs for all
+    of them and checks the decision. The tests use the shared TestBase.
+
+    The stubs are small: each one reports whatever the test last set.
+
+    Used here by: SlaveStatusReportsTheCauseTest.
+*)
+FUNCTION_BLOCK SlaveHealthStub IMPLEMENTS I_SlaveHealth
+VAR
+    _IsCommunicating : BOOL := TRUE;
+END_VAR
+(*
+    SlaveHealthStub
+
+    Reports communicating or not, as the test last set.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="SetCommunicating" Id="{db471342-b158-b7ca-5072-aea3200fcf51}">
+      <Declaration><![CDATA[METHOD PUBLIC SetCommunicating
+VAR_INPUT
+    IsCommunicating : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsCommunicating := IsCommunicating;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsCommunicating" Id="{4888a4db-c15b-6199-e3e3-3ba2ae40c9d0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsCommunicating : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c9331c56-b46b-0a79-8a32-39ce26f33a27}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsCommunicating := _IsCommunicating;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{ae0ca606-dae4-343b-3dfb-101a88b02437}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{a157f265-5e05-21d4-807d-14b69487a167}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsCommunicating;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{26ba3e1f-3fe7-9a3f-be0b-b80b5e917fc0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{ee0f5ddd-d3ae-0073-05ec-ab4c5ef02f99}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _IsCommunicating THEN
+    FaultText := '';
+ELSE
+    FaultText := 'Not in OP';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{094a72ce-9585-c418-a97d-038c5ea31b1b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{6b0eadd3-bce8-b99c-64fa-9bf5b3d1ca5c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Health stub';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FillByVolume" Id="{87688b20-f39d-1455-02e1-110e5f5db407}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Strategy", section "Structured Text / 3. The strategies".
+    https://mccluretc.github.io/DesignPatterns/patterns/strategy/
+
+    Role in the pattern: ConcreteStrategy. One way of doing the job each, with
+    its own sensor and its own rules.
+
+    Each strategy is complete in itself. Everything about filling by weight is
+    in FillByWeight, and nowhere else.
+
+    Used here by: StrategyMain.
+*)
+FUNCTION_BLOCK FillByVolume IMPLEMENTS I_FillStrategy
+VAR
+    _FlowMeter    : I_FlowMeter;
+    _Target       : REAL;            // L
+    _StartTotal   : LREAL;           // L on the totalizer when the fill started
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    FillByVolume
+
+    The fill is complete when the flow meter has counted the target volume,
+    in liters, since Start.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{f8d6ccf9-215a-9967-5cdd-7e9cd95b43e5}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    FlowMeter    : I_FlowMeter;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_FlowMeter := FlowMeter;
+_IsConfigured := FlowMeter <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{ea5d625c-6ff7-3488-9495-360457fdd957}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+VAR_INPUT
+    Target : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Target := MAX(0.0, Target);
+IF IsMeasurementValid THEN
+    _StartTotal := _FlowMeter.TotalVolume;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsMeasurementValid" Id="{af721edd-94df-d28e-a483-73afaa02447b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsMeasurementValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{bc0da1e7-0d6a-c26d-d680-d0019edf2b65}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsMeasurementValid := _IsConfigured AND_THEN _FlowMeter.IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsComplete" Id="{a279a092-a3ef-c22c-79e7-7acf9c2c6cde}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsComplete : BOOL]]></Declaration>
+      <Get Name="Get" Id="{18536e26-dd82-c3c8-933f-cb22c28e21c1}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsComplete := IsMeasurementValid AND_THEN (LREAL_TO_REAL(_FlowMeter.TotalVolume - _StartTotal) >= _Target);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Progress" Id="{c0ddb58a-abc7-9087-5fab-ecbd4147e529}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Progress : REAL]]></Declaration>
+      <Get Name="Get" Id="{424927e0-9693-1464-9840-ba557be98bec}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF IsMeasurementValid AND_THEN _Target > 0.0 THEN
+    Progress := LIMIT(0.0, LREAL_TO_REAL(_FlowMeter.TotalVolume - _StartTotal) / _Target * 100.0, 100.0);
+ELSE
+    Progress := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Unit" Id="{33118cbf-0a78-b976-f431-47e1fd6be447}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Unit : STRING(8)]]></Declaration>
+      <Get Name="Get" Id="{d541ca93-4351-4063-5fdc-f904e5c9f100}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Unit := 'L';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{4df42272-a0fb-c17c-6293-fe80d11c04f1}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING(32)]]></Declaration>
+      <Get Name="Get" Id="{ce4d994b-f676-9476-c0e3-3bbfd54ba5ac}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'By volume';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

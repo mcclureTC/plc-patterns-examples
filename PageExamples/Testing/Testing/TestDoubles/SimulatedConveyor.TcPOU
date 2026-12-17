@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SimulatedConveyor" Id="{4b2130bc-baeb-6a32-549a-6011b3833b64}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Test doubles", section "Fake: behavior over time".
+    https://mccluretc.github.io/Testing/test-doubles/
+
+    A spy answers instantly. A real conveyor takes a few hundred milliseconds
+    to confirm running, and a sequence that's only been tested against an
+    instant answer has never waited for anything. A fake adds that behavior:
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK SimulatedConveyor IMPLEMENTS I_Conveyor
+VAR
+    _IsCommanded  : BOOL;
+    _ScansToStart : UINT;
+    _ScanCount    : UINT;
+END_VAR
+(*
+    SimulatedConveyor
+
+    Confirms running a fixed number of scans after Start(), and stops at
+    once on Stop(). Call CyclicLogic() once per scan.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{cb3bec7e-7851-2cd8-2af6-7503cf11f1bc}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    ScansToStart : UINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_ScansToStart := ScansToStart;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{108d7ba5-9639-737c-443d-6713f467052b}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsCommanded := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{60ada5f9-c93e-0b9e-2cc2-c2dda325e6c0}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsCommanded := FALSE;
+_ScanCount := 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{b2ff1a45-ae77-8902-efef-8065c11f0151}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _IsCommanded AND _ScanCount < _ScansToStart THEN
+    _ScanCount := _ScanCount + 1;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsRunning" Id="{7f15c88e-b7de-b750-f124-b62f80b5caec}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
+      <Get Name="Get" Id="{162b620b-d826-cc4f-a3de-b92669829d3b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsRunning := _IsCommanded AND _ScanCount >= _ScansToStart;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsStopped" Id="{b82f40ad-3eea-6114-69bb-f7eb80c8160d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsStopped : BOOL]]></Declaration>
+      <Get Name="Get" Id="{eb0663f5-f2fc-e029-fd80-6dfc8f948ebf}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsStopped := NOT _IsCommanded;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

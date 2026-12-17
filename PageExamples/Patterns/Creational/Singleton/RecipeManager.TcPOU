@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="RecipeManager" Id="{3fb3edf2-1a7b-137c-fdde-5dabc7383b1c}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Singleton", section "Structured Text / 3. The one recipe
+    manager".
+    https://mccluretc.github.io/DesignPatterns/patterns/singleton/
+
+    Used here by: FillStationTest, SingletonMain.
+*)
+FUNCTION_BLOCK RecipeManager IMPLEMENTS I_RecipeSource, I_RecipeControl
+VAR
+    _Active    : ST_FillRecipe;
+    _HasActive : BOOL;
+END_VAR
+(*
+    RecipeManager
+
+    Holds the machine's one active recipe. Stations read it through
+    I_RecipeSource; only the HMI changes it, through I_RecipeControl.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Activate" Id="{519152dd-ee6e-71cb-f8a7-07c008bd9a58}">
+      <Declaration><![CDATA[METHOD PUBLIC Activate : BOOL
+VAR_INPUT
+    Recipe : ST_FillRecipe;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Recipe.FillMethod = E_FillMethod.Undefined OR Recipe.Target <= 0.0 THEN
+    Activate := FALSE;
+    RETURN;
+END_IF
+_Active := Recipe;
+_HasActive := TRUE;
+Activate := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="ActiveRecipe" Id="{61a2cc18-35d5-fbba-454c-896fcf0a3c79}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ActiveRecipe : ST_FillRecipe]]></Declaration>
+      <Get Name="Get" Id="{ef6d73c8-62bb-cf3d-c0bb-a41477769a44}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ActiveRecipe := _Active;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasActiveRecipe" Id="{552c50fb-52ab-37cd-244e-a57167401b3d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasActiveRecipe : BOOL]]></Declaration>
+      <Get Name="Get" Id="{ebb52825-7050-19d2-181b-4ec60299477a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasActiveRecipe := _HasActive;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

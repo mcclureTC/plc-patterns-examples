@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="NoFaultPermissive" Id="{af35acbf-3fd3-7372-6789-d6bad788badd}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Chain of Responsibility", section "Structured Text / 3.
+    Four links".
+    https://mccluretc.github.io/DesignPatterns/patterns/chain-of-responsibility/
+
+    Role in the pattern: ConcreteHandler. Handles the request if it can (here,
+    by refusing), and otherwise passes it to its successor.
+
+    Each link's FB_init repeats the base's Next parameter and adds its own,
+    because a derived block's FB_init must declare the same parameters as its
+    base. The FB_init page explains why.
+
+    Used here by: PermissiveChainMain.
+*)
+FUNCTION_BLOCK NoFaultPermissive EXTENDS PermissiveLink
+VAR
+    _Device       : I_Diagnosable;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    NoFaultPermissive
+
+    Allows while a device reports no fault. The refusal carries the
+    device's own fault text.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{63e8c6c6-e1aa-b8d9-b07e-88ca3dca6254}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Next         : I_Permissive;      // for PermissiveLink
+    Device       : I_Diagnosable;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Device := Device;
+_IsConfigured := Device <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Check" Id="{c98f6c6d-f48f-9a92-14c5-804a4f10ef4d}">
+      <Declaration><![CDATA[METHOD PROTECTED Check : ST_Permission
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    Check := Refuse(Reason := 'Permissive not configured');
+ELSIF _Device.HasFault THEN
+    Check := Refuse(Reason := CONCAT(CONCAT(_Device.Name, ': '), _Device.FaultText));
+ELSE
+    Check := Allow();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

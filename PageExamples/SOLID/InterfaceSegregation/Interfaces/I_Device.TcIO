@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Device" Id="{59aef9e7-ec3d-8f8a-1adb-6dfe1648388d}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "I: Interface Segregation", section "Combining small
+    interfaces".
+    https://mccluretc.github.io/SOLID/interface-segregation/
+
+    When the same set of interfaces always travels together, an interface can
+    extend several others:
+
+    Nothing else in this project uses it.
+*)
+INTERFACE I_Device EXTENDS I_Diagnosable, I_Resettable
+]]></Declaration>
+  </Itf>
+</TcPlcObject>

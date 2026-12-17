@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="RecipeScreen" Id="{33028663-8ff8-3987-6e11-ca5fa09f155b}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Devices / RecipeScreen".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+
+    The HMI's recipe editor in the Singleton page's wiring. It holds
+    I_RecipeControl, so it's the one block that can change the recipe.
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK RecipeScreen
+VAR
+    _Control         : I_RecipeControl;
+    _Edited          : REFERENCE TO ST_FillRecipe;
+    _ActivatePressed : REFERENCE TO BOOL;
+    _WasRefused      : BOOL;
+    _IsConfigured    : BOOL;
+END_VAR
+(*
+    RecipeScreen
+
+    The HMI's recipe editor. When the operator presses Activate, the
+    edited recipe is offered to the recipe manager, and WasRefused tells
+    the HMI whether it was taken.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{76423b3e-3647-da36-3ee8-eb45cdf97528}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains    : BOOL;
+    bInCopyCode     : BOOL;
+    Control         : I_RecipeControl;
+    Edited          : REFERENCE TO ST_FillRecipe;
+    ActivatePressed : REFERENCE TO BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Control := Control;
+_Edited REF= Edited;
+_ActivatePressed REF= ActivatePressed;
+_IsConfigured := Control <> 0 AND __ISVALIDREF(Edited) AND __ISVALIDREF(ActivatePressed);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{092a1610-b667-5f18-73dc-a4747808aa68}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+IF _ActivatePressed THEN
+    _ActivatePressed := FALSE;
+    _WasRefused := NOT _Control.Activate(Recipe := _Edited);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="WasRefused" Id="{f7d53351-2f23-fbeb-31b5-295faefd8082}">
+      <Declaration><![CDATA[PROPERTY PUBLIC WasRefused : BOOL]]></Declaration>
+      <Get Name="Get" Id="{3704ac46-189c-b5b6-123b-0c60e35ac914}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[WasRefused := _WasRefused;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

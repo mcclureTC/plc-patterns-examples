@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_SlaveStatus" Id="{b54775cf-0b8f-f762-036a-20718c5db721}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Facade", section "Structured Text / 3. The facade's
+    interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/facade/
+
+    Role in the pattern: Facade. Knows which subsystem block answers what, and
+    combines their answers.
+
+    Exactly what the three callers need, and nothing else:
+
+    Used here by: SlaveStatus.
+*)
+INTERFACE I_SlaveStatus EXTENDS I_Diagnosable
+]]></Declaration>
+    <Property Name="IsReady" Id="{dd548758-22b6-7600-287a-49c346908294}">
+      <Declaration><![CDATA[PROPERTY IsReady : BOOL                     // GET: communicating, verified, no channel faults]]></Declaration>
+      <Get Name="Get" Id="{504bf672-0da2-b902-cda7-85208276947f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="Condition" Id="{2b0a7095-8a4d-faa8-c397-7fa80d877e2f}">
+      <Declaration><![CDATA[PROPERTY Condition : E_SlaveCondition       // GET: the first layer that isn't ready]]></Declaration>
+      <Get Name="Get" Id="{204b3135-7c81-6c71-fd04-583992fda21d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="Reverify" Id="{aa87634b-561a-6b5d-11a3-bb7d08c3a521}">
+      <Declaration><![CDATA[METHOD Reverify                             // check the CoE parameters again, e.g. after a terminal swap
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

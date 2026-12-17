@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="PickAndPlaceSequence" Id="{26eda77c-8ab0-0bf1-9876-f0eb7be62c8f}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Commands and sequences /
+    PickAndPlaceSequence".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    The sequence in the Template Method page's wiring. Every move step is the
+    same three lines: command the move, go on when it's confirmed, fail with
+    the actuator's own name and text if it faults. ExtendThen() and
+    RetractThen() hold those lines once, so each step in the CASE reads as
+    what it does.
+
+    Used here by: LineMain, PickAndPlaceModule.
+*)
+FUNCTION_BLOCK PickAndPlaceSequence
+VAR
+    _Lift            : I_Actuator;
+    _Slide           : I_Actuator;
+    _Gripper         : I_Actuator;
+    _CurrentStep      : E_PickStep;
+    _FaultText        : STRING;
+    _IsStartRequested : BOOL;
+    _IsResetRequested : BOOL;
+    _IsConfigured     : BOOL;
+END_VAR
+(*
+    PickAndPlaceSequence
+
+    Picks a part, slides across, places it and slides back. Moves three
+    I_Actuator, injected through FB_init, and never knows what kind each
+    one is.
+
+    Call CyclicLogic() once per cycle. Start() and Reset() are requests,
+    seen during the next CyclicLogic() call. After a reset it returns home the way a cycle ends:
+    lift up, then slide in.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{c38167b1-cba8-d5ea-169d-2c4bbcb4d1d8}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Lift         : I_Actuator;      // extended = down
+    Slide        : I_Actuator;      // extended = over the place position
+    Gripper      : I_Actuator;      // extended = closed
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Lift := Lift;
+_Slide := Slide;
+_Gripper := Gripper;
+_IsConfigured := Lift <> 0 AND Slide <> 0 AND Gripper <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{3ddd69b8-56ed-d4e8-d70f-a1db43eecc3f}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsStartRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{474c8149-7cf4-2188-c0a9-58992a9b2a3d}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsResetRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{eec2e473-417a-65f5-3e8c-eb4739f3cb5c}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    _CurrentStep := E_PickStep.Error;      // not wired: never call through 0
+    _FaultText := 'Pick and place not wired';
+    RETURN;
+END_IF
+
+CASE _CurrentStep OF
+    E_PickStep.Undefined:
+        _CurrentStep := E_PickStep.Idle;
+
+    E_PickStep.Idle, E_PickStep.Done:
+        IF _IsStartRequested THEN
+            _CurrentStep := E_PickStep.LowerToPick;
+        END_IF
+
+    E_PickStep.LowerToPick:   ExtendThen(Actuator := _Lift, NextStep := E_PickStep.Grip);
+    E_PickStep.Grip:          ExtendThen(Actuator := _Gripper, NextStep := E_PickStep.RaiseWithPart);
+    E_PickStep.RaiseWithPart: RetractThen(Actuator := _Lift, NextStep := E_PickStep.SlideOut);
+    E_PickStep.SlideOut:      ExtendThen(Actuator := _Slide, NextStep := E_PickStep.LowerToPlace);
+    E_PickStep.LowerToPlace:  ExtendThen(Actuator := _Lift, NextStep := E_PickStep.OpenGripper);
+    E_PickStep.OpenGripper:   RetractThen(Actuator := _Gripper, NextStep := E_PickStep.RaiseEmpty);
+    E_PickStep.RaiseEmpty:    RetractThen(Actuator := _Lift, NextStep := E_PickStep.SlideIn);
+    E_PickStep.SlideIn:       RetractThen(Actuator := _Slide, NextStep := E_PickStep.Done);
+
+    E_PickStep.Error:
+        IF _IsResetRequested THEN
+            _Lift.Reset(); _Slide.Reset(); _Gripper.Reset();
+            _FaultText := '';
+            _CurrentStep := E_PickStep.RaiseEmpty;   // go home the way a cycle ends
+        END_IF
+END_CASE
+
+_IsStartRequested := FALSE;
+_IsResetRequested := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ExtendThen" Id="{135a8b4a-276b-9419-891a-16664a7a0286}">
+      <Declaration><![CDATA[METHOD PRIVATE ExtendThen
+VAR_INPUT
+    Actuator : I_Actuator;
+    NextStep : E_PickStep;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Actuator.Extend();
+IF Actuator.IsExtended THEN
+    _CurrentStep := NextStep;
+ELSIF Actuator.HasFault THEN
+    Fail(Actuator := Actuator);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="RetractThen" Id="{322c9ef5-4d2f-a242-c859-fd274a9a76d4}">
+      <Declaration><![CDATA[METHOD PRIVATE RetractThen
+VAR_INPUT
+    Actuator : I_Actuator;
+    NextStep : E_PickStep;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Actuator.Retract();
+IF Actuator.IsRetracted THEN
+    _CurrentStep := NextStep;
+ELSIF Actuator.HasFault THEN
+    Fail(Actuator := Actuator);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Fail" Id="{f1ed74a7-49da-cfa4-44fa-3b46dabd9f7c}">
+      <Declaration><![CDATA[METHOD PRIVATE Fail
+VAR_INPUT
+    Actuator : I_Actuator;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_FaultText := CONCAT(CONCAT(Actuator.Name, ': '), Actuator.FaultText);
+_CurrentStep := E_PickStep.Error;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="CurrentStep" Id="{f9c1ff32-b21f-bcce-d3bd-7905463426ad}">
+      <Declaration><![CDATA[PROPERTY PUBLIC CurrentStep : E_PickStep]]></Declaration>
+      <Get Name="Get" Id="{0b896371-f7b4-91de-9470-ba787446a244}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[CurrentStep := _CurrentStep;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsBusy" Id="{fc5725e0-973f-03bc-2d7c-888651bd9dd2}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsBusy : BOOL]]></Declaration>
+      <Get Name="Get" Id="{7890f57d-11e5-9f8b-3713-d66259d21ef6}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsBusy := _CurrentStep <> E_PickStep.Undefined AND _CurrentStep <> E_PickStep.Idle
+            AND _CurrentStep <> E_PickStep.Done AND _CurrentStep <> E_PickStep.Error;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{a9f57287-f913-c24b-6b1d-e17f4c8055a0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{77132a2e-06a1-c3d8-f3f4-cfc22fbe5dae}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _IsConfigured THEN
+    HasFault := _Lift.HasFault OR _Slide.HasFault OR _Gripper.HasFault;
+END_IF
+HasFault := HasFault OR _CurrentStep = E_PickStep.Error;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{f9969ca7-c3ed-d2e9-ebd4-73203887b0c7}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{ad15b6e2-cd79-7424-d8fd-0d31047e3df5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

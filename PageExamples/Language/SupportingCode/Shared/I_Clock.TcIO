@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Clock" Id="{b14190a4-b1cd-8dcd-3e78-20e126151a88}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Testing time", section "3. Inject a clock".
+    https://mccluretc.github.io/Testing/testing-time/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    When the exact duration matters, make the clock a dependency. Blocks that
+    measure time ask an interface what time it is, instead of running their
+    own TON:
+
+    Used here by: FlushLineCommand, RefillCommand.
+*)
+INTERFACE I_Clock EXTENDS __SYSTEM.IQueryInterface
+(*
+    I_Clock
+
+    The time a block works with. A block that measures time is given an
+    I_Clock through FB_init instead of reading the system time. The machine
+    passes TaskClock, which advances once per scan; a test passes FakeClock,
+    which it sets itself, so a two-second timeout is tested without waiting
+    two seconds. A block compares two readings of Now to measure a duration.
+*)
+]]></Declaration>
+    <Property Name="Now" Id="{91ee555c-6f56-3d6a-b388-6ee0020e40a9}">
+      <Declaration><![CDATA[PROPERTY Now : LTIME]]></Declaration>
+      <Get Name="Get" Id="{4cf9796a-385a-757e-f372-5df2996bf4fe}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

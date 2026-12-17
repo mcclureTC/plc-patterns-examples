@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_FlowMeter" Id="{426f6a7d-c086-7728-c954-21af315c4f51}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Strategy", section "Structured Text / 2. The sensors the
+    strategies need".
+    https://mccluretc.github.io/DesignPatterns/patterns/strategy/
+
+    Two new sensor interfaces join I_LevelSensor from the Open/Closed page.
+    Their implementations follow the same shape as the level sensors there, so
+    they aren't repeated here.
+
+    Used here by: FillByVolume, PulseFlowMeter.
+*)
+INTERFACE I_FlowMeter EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Property Name="TotalVolume" Id="{8c1ad317-dcf1-67c7-424e-0432f1389104}">
+      <Declaration><![CDATA[PROPERTY TotalVolume : LREAL // GET: liters since power-up; only ever increases]]></Declaration>
+      <Get Name="Get" Id="{fdca901e-6911-ea6e-7d9c-9106c1523846}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{864e14c7-04d6-55a2-60ed-995913fb2d6c}">
+      <Declaration><![CDATA[PROPERTY IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{0bfc7316-27c4-830b-2c1e-ce4b880b4bee}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

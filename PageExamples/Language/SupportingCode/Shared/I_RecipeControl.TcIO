@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_RecipeControl" Id="{9215e09a-2b5b-46b4-3957-2b64c529de19}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Singleton", section "Structured Text / 1. The data and the
+    interfaces".
+    https://mccluretc.github.io/DesignPatterns/patterns/singleton/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    The recipe structure from the Strategy page, with a name added, and a
+    result for the MES:
+
+    Used here by: RecipeScreen.
+*)
+INTERFACE I_RecipeControl EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="Activate" Id="{3ea0ef01-cca9-1e53-a6ce-491fda05c037}">
+      <Declaration><![CDATA[// Make a recipe the active one. Returns FALSE if it isn't valid.
+// Batches already running keep the recipe they started with.
+METHOD Activate : BOOL
+VAR_INPUT
+    Recipe : ST_FillRecipe;
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="StackLight" Id="{e4710ec8-fd22-6333-5612-a5a627e3b75f}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Observer", section "Structured Text / 3. Two listeners".
+    https://mccluretc.github.io/DesignPatterns/patterns/observer/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Role in the pattern: ConcreteObserver. Reacts to a notification in its own
+    way.
+
+    Used here by: CompositionRootMain.
+*)
+FUNCTION_BLOCK StackLight IMPLEMENTS I_AlarmListener
+VAR
+    _Red           : REFERENCE TO BOOL;
+    _Amber         : REFERENCE TO BOOL;
+    _ErrorCount    : INT;
+    _WarningCount  : INT;
+    _IsConfigured  : BOOL;
+END_VAR
+(*
+    StackLight
+
+    Red while any Error or Critical alarm is active, amber while any
+    Warning is. Counts raises and clears; must be subscribed before the
+    watcher's first scan.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{d666cec4-1101-1f7c-f5aa-ef258749f0de}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Red          : REFERENCE TO BOOL;
+    Amber        : REFERENCE TO BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Red REF= Red;
+_Amber REF= Amber;
+_IsConfigured := __ISVALIDREF(Red) AND __ISVALIDREF(Amber);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="OnAlarm" Id="{67949dc1-3094-eada-0abe-62c07b337b44}">
+      <Declaration><![CDATA[METHOD PUBLIC OnAlarm
+VAR_INPUT
+    Event : ST_AlarmEvent;
+END_VAR
+VAR
+    Step : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Step := SEL(Event.Change = E_AlarmChange.Raised, -1, 1);
+CASE Event.Severity OF
+    E_Severity.Error, E_Severity.Critical:
+        _ErrorCount := MAX(0, _ErrorCount + Step);
+    E_Severity.Warning:
+        _WarningCount := MAX(0, _WarningCount + Step);
+END_CASE
+IF _IsConfigured THEN
+    _Red := _ErrorCount > 0;
+    _Amber := _WarningCount > 0;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsRed" Id="{a6f30f86-0c45-7616-f969-90cc13bafd66}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsRed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{ffc690c3-d1e3-0837-bf96-026ac4d8909c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsRed := _ErrorCount > 0;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsAmber" Id="{50fb42ca-42c7-02b9-bb6c-7db7219dc2da}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsAmber : BOOL]]></Declaration>
+      <Get Name="Get" Id="{1575a2ce-6341-c6bc-f465-786f6f6d39ef}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsAmber := _WarningCount > 0;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

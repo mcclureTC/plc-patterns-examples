@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_WeightSensor" Id="{a7b93d4c-80e8-08f8-db21-f7878b19b758}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Strategy", section "Structured Text / 2. The sensors the
+    strategies need".
+    https://mccluretc.github.io/DesignPatterns/patterns/strategy/
+
+    Two new sensor interfaces join I_LevelSensor from the Open/Closed page.
+    Their implementations follow the same shape as the level sensors there, so
+    they aren't repeated here.
+
+    Used here by: FillByWeight, LoadCellScale, SimulatedScale.
+*)
+INTERFACE I_WeightSensor EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Property Name="Weight" Id="{7d86803b-f7af-3d67-98cb-95936bedaee3}">
+      <Declaration><![CDATA[PROPERTY Weight : REAL       // GET: kg]]></Declaration>
+      <Get Name="Get" Id="{94085f6c-0f55-2bf7-0a48-795350482e5e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{04b531e3-1bea-7df0-6592-4ad651fd5209}">
+      <Declaration><![CDATA[PROPERTY IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{f3537a28-75a4-4304-4b2d-631369fb6693}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

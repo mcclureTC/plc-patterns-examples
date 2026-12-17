@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SignalPermissive" Id="{63e172c3-cb67-537b-b4db-fc53c3ce8124}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Chain of Responsibility", section "Structured Text / 3.
+    Four links".
+    https://mccluretc.github.io/DesignPatterns/patterns/chain-of-responsibility/
+
+    Role in the pattern: ConcreteHandler. Handles the request if it can (here,
+    by refusing), and otherwise passes it to its successor.
+
+    Each link's FB_init repeats the base's Next parameter and adds its own,
+    because a derived block's FB_init must declare the same parameters as its
+    base. The FB_init page explains why.
+
+    Used here by: FirstRefusalAnswersForTheChainTest, PermissiveChainMain.
+*)
+FUNCTION_BLOCK SignalPermissive EXTENDS PermissiveLink
+VAR
+    _Signal       : REFERENCE TO BOOL;
+    _Reason       : STRING(80);
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    SignalPermissive
+
+    Allows while a digital signal is TRUE: air pressure, a cooling water
+    flow switch, a ready signal from the next station.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{1bf6f6e5-030a-f898-1fb0-f1d6489655a5}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Next         : I_Permissive;      // for PermissiveLink
+    Signal       : REFERENCE TO BOOL;
+    Reason       : STRING(80);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Signal REF= Signal;
+_Reason := Reason;
+_IsConfigured := __ISVALIDREF(Signal);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Check" Id="{79d12a18-4c39-6669-64de-c285def62f0e}">
+      <Declaration><![CDATA[METHOD PROTECTED Check : ST_Permission
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    Check := Refuse(Reason := 'Permissive not configured');
+ELSIF NOT _Signal THEN
+    Check := Refuse(Reason := _Reason);
+ELSE
+    Check := Allow();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

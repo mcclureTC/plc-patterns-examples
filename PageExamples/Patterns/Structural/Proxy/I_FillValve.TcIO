@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_FillValve" Id="{6cb7031d-d505-4658-fcba-0a48013bfb81}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Proxy", section "Structured Text / 1. The subject
+    interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/proxy/
+
+    Role in the pattern: Subject. What the Client uses, real or not.
+
+    I_FillValve as it stands after the Interface Segregation page, unchanged.
+    Its contract, from the Liskov page, matters here: Open() may take many
+    cycles and has no effect while the valve is faulted, and Close() must
+    always be honored.
+
+    Used here by: FakeValve, FillSequence, GuardedValve, ManualValvePanel,
+    SolenoidValve.
+*)
+INTERFACE I_FillValve EXTENDS I_Diagnosable
+]]></Declaration>
+    <Method Name="Open" Id="{fed17e62-300f-8711-0d83-3314c350e626}">
+      <Declaration><![CDATA[METHOD Open
+]]></Declaration>
+    </Method>
+    <Method Name="Close" Id="{0e1e3a76-381b-a925-71d8-53c1f7713b5e}">
+      <Declaration><![CDATA[METHOD Close
+]]></Declaration>
+    </Method>
+    <Property Name="IsOpen" Id="{f65567cf-5fb5-34a6-61c7-7ba9205e8231}">
+      <Declaration><![CDATA[PROPERTY IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c3e038bb-1af0-21ef-f00c-49cca431ad39}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsClosed" Id="{e84353e5-fc02-a423-f0ba-df886a4b82ae}">
+      <Declaration><![CDATA[PROPERTY IsClosed : BOOL
+// HasFault, Name and FaultText come from I_Diagnosable]]></Declaration>
+      <Get Name="Get" Id="{3870a460-3cb4-b3f6-bbf6-dcb40a5aa04f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

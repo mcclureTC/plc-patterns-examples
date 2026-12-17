@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FillSequence" Id="{5bf66b9a-9aaf-5077-6be7-d4f2dd97fb67}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "D: Dependency Inversion", section "Applying it / 1. The
+    sequence depends only on interfaces".
+    https://mccluretc.github.io/SOLID/dependency-inversion/
+
+    Nothing in this function block names a sensor type, a valve type or an I/O
+    address. It's a plain CASE over an enum, too: Dependency Inversion doesn't
+    require any particular pattern. (For when a CASE like this should become
+    the State pattern, see that page's "When not to use it".)
+
+    Used here by: FillSequenceTest, FillStationMain.
+*)
+FUNCTION_BLOCK FillSequence
+VAR
+    _LevelSensor      : I_LevelSensor;
+    _FillValve        : I_FillValve;
+    _TargetLevel      : REAL := 80.0;
+    _CurrentStep      : E_FillStep := E_FillStep.Idle;
+    _IsStartRequested : BOOL;
+    _IsResetRequested : BOOL;
+    _IsConfigured     : BOOL;
+END_VAR
+(*
+    FillSequence
+
+    Opens the fill valve, waits for the target level, closes the valve.
+    Talks only to I_LevelSensor and I_FillValve, injected through FB_init.
+
+    Call CyclicLogic() once per cycle. Start() and Reset() are requests,
+    seen during the next CyclicLogic() call.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Start" Id="{e7f5baf5-0a1b-b674-066d-d871146a2c1c}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsStartRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{a7128119-3938-3c4f-b6f0-eb95f1f99523}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsResetRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{5229a4e5-4a69-0f4c-f1c1-deba90d1900d}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    _CurrentStep := E_FillStep.Error;   // not wired: fail safe, never call through 0
+    RETURN;
+END_IF
+
+CASE _CurrentStep OF
+    E_FillStep.Idle, E_FillStep.Done:
+        IF _IsStartRequested THEN
+            _CurrentStep := E_FillStep.Opening;
+        END_IF
+
+    E_FillStep.Opening:
+        _FillValve.Open();
+        IF _FillValve.IsOpen THEN
+            _CurrentStep := E_FillStep.Filling;
+        ELSIF _FillValve.HasFault THEN
+            _CurrentStep := E_FillStep.Error;
+        END_IF
+
+    E_FillStep.Filling:
+        IF NOT _LevelSensor.IsValid OR _FillValve.HasFault THEN
+            _CurrentStep := E_FillStep.Error;
+        ELSIF _LevelSensor.Level >= _TargetLevel THEN
+            _CurrentStep := E_FillStep.Closing;
+        END_IF
+
+    E_FillStep.Closing:
+        _FillValve.Close();
+        IF _FillValve.IsClosed THEN
+            _CurrentStep := E_FillStep.Done;
+        ELSIF _FillValve.HasFault THEN
+            _CurrentStep := E_FillStep.Error;
+        END_IF
+
+    E_FillStep.Error:
+        _FillValve.Close();             // the one promise every valve keeps
+        IF _IsResetRequested AND _FillValve.IsClosed THEN
+            _CurrentStep := E_FillStep.Idle;
+        END_IF
+END_CASE
+
+_IsStartRequested := FALSE;
+_IsResetRequested := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="TargetLevel" Id="{29ebdfd8-01bf-6a47-5385-c44569a6faef}">
+      <Declaration><![CDATA[PROPERTY PUBLIC TargetLevel : REAL]]></Declaration>
+      <Get Name="Get" Id="{675a7f43-8d0d-f03f-8f08-75f5314c2e15}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[TargetLevel := _TargetLevel;
+]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{a39846ae-ba2d-45e4-6f29-9541cd4e98b4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_TargetLevel := LIMIT(0.0, TargetLevel, 100.0);
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Property Name="CurrentStep" Id="{8c19c67b-e3c2-5ca9-3a58-90b2480c73bd}">
+      <Declaration><![CDATA[PROPERTY PUBLIC CurrentStep : E_FillStep]]></Declaration>
+      <Get Name="Get" Id="{42c0c904-dc74-bcba-fab1-720cec34d10d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[CurrentStep := _CurrentStep;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsBusy" Id="{95b8fb47-9efb-f3b7-3c2a-df4f8083e5e2}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsBusy : BOOL]]></Declaration>
+      <Get Name="Get" Id="{a9b14655-9d7e-7513-2178-0dd4517c7512}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsBusy := _CurrentStep = E_FillStep.Opening
+            OR _CurrentStep = E_FillStep.Filling
+            OR _CurrentStep = E_FillStep.Closing;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsDone" Id="{416468f3-a9c7-2721-ade5-c7583ffb789e}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsDone : BOOL]]></Declaration>
+      <Get Name="Get" Id="{8c2ea343-adeb-40eb-0552-b23df32324dd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsDone := _CurrentStep = E_FillStep.Done;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasError" Id="{246c756b-c3dd-fefe-e913-6c3d1ed7fd13}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasError : BOOL]]></Declaration>
+      <Get Name="Get" Id="{a199e676-bdab-ce63-cee5-1ac3a06ddb28}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasError := _CurrentStep = E_FillStep.Error;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="FB_init" Id="{6c651627-f231-f344-67eb-c8deae531e55}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    LevelSensor  : I_LevelSensor;
+    FillValve    : I_FillValve;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_LevelSensor := LevelSensor;
+_FillValve := FillValve;
+_IsConfigured := LevelSensor <> 0 AND FillValve <> 0;   // stored: FB_init's return value is ignored
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="LevelSensor" Id="{93f025c4-79aa-a3d8-afdd-6adf8a6625d8}">
+      <Declaration><![CDATA[PROPERTY PUBLIC LevelSensor : I_LevelSensor]]></Declaration>
+      <Set Name="Set" Id="{3bb09e87-af5b-80fc-3de1-2aafb12e0bd5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_LevelSensor := LevelSensor;
+_IsConfigured := _LevelSensor <> 0 AND _FillValve <> 0;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+  </POU>
+</TcPlcObject>

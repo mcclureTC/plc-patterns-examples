@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_CommandAuthority" Id="{6bf9483a-891d-8ee3-8dd3-aa3bcaab459f}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Proxy", section "Structured Text / 2. Who may command".
+    https://mccluretc.github.io/DesignPatterns/patterns/proxy/
+
+    Used here by: AuthorityStub, GuardedValve, ModeAuthority.
+*)
+INTERFACE I_CommandAuthority EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="HasAuthority" Id="{1b4b24a2-403c-0bba-a6d2-1e2b6ab5f287}">
+      <Declaration><![CDATA[// TRUE if commands from Requester may reach the equipment now.
+METHOD HasAuthority : BOOL
+VAR_INPUT
+    Requester : E_CommandSource;
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

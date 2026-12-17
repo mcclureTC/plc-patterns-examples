@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FillByWeightTest" Id="{104b9249-374d-fa1d-9fd1-7a9605b32878}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Strategy", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/strategy/
+
+    Each strategy is tested on its own against a simulated sensor. For
+    FillByWeight, the interesting cases are the tare and the preact.
+    SimulatedScale is listed on the Supporting code page:
+
+    No program in this project runs this test. To run it, declare it in a test
+    program and call it there.
+*)
+FUNCTION_BLOCK FillByWeightTest EXTENDS TestBase
+VAR
+    _Scale       : SimulatedScale;
+    _ByWeight    : FillByWeight(Scale := _Scale, Preact := 1.5);
+END_VAR
+(*
+    FillByWeightTest
+
+    Checks that FillByWeight ignores what was already in the tank and closes
+    early by the preact.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Run" Id="{8443aaa5-6889-cd1e-3aa1-56ae5f85b48c}">
+      <Declaration><![CDATA[METHOD PUBLIC Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Scale.SetWeight(Value := 40.0);               // left over from the last batch
+_ByWeight.Start(Target := 100.0);              // tare: 40 kg
+
+_Scale.SetWeight(Value := 137.0);              // 97 kg added
+Check(NOT _ByWeight.IsComplete, '97 kg added is not enough');
+
+_Scale.SetWeight(Value := 139.0);              // 99 kg added, 1.5 kg still falling
+Check(_ByWeight.IsComplete, 'complete at target minus preact');
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

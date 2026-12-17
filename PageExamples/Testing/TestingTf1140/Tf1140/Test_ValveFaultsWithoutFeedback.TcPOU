@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="Test_ValveFaultsWithoutFeedback" Id="{7f958c4a-c0af-37b4-1ab5-ae995c66496d}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Running tests with TF1140", section "A test that spans
+    cycles".
+    https://mccluretc.github.io/Testing/tf1140/
+
+    Some tests have to wait for real time or real hardware. A test case does
+    that by not calling Succeed() yet: the framework calls the body again next
+    cycle. FB_TestCaseBase also keeps a step counter for this, so a multi-
+    cycle test is a small state machine.
+
+    This one tests the SolenoidValve from the Single Responsibility page,
+    which drives a coil, watches a feedback switch, and faults if the two
+    disagree for longer than its fault delay. A valve whose feedback never
+    arrives must fault after its delay, on the real clock:
+
+    Used here by: MAIN.
+*)
+{ attribute 'Name'     := 'A valve without feedback faults after its delay' }
+{ attribute 'Category' := 'Filling station/Valves' }
+{ attribute 'Timeout'  := 't#10s' }
+FUNCTION_BLOCK Test_ValveFaultsWithoutFeedback EXTENDS FB_TestCaseBase
+VAR CONSTANT
+    StepOpen         : UDINT := 0;
+    StepWaitForFault : UDINT := 1;
+END_VAR
+VAR
+    _Coil     : BOOL;
+    _Feedback : BOOL;               // never set: the switch is broken
+    _Valve    : SolenoidValve(Output := _Coil, OpenFeedback := _Feedback, FaultDelay := T#2S);
+END_VAR
+(*
+    Test_ValveFaultsWithoutFeedback
+
+    A valve commanded open whose feedback never arrives reports a fault
+    after its fault delay. Runs across real cycles.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE GetCurrentStep() OF
+    StepOpen:
+        _Valve.Open();
+        _Valve.CyclicLogic();
+        AssertTrue(bCondition := _Coil, sMessage := 'the coil is energized while the valve waits for feedback');
+        IncStep();
+
+    StepWaitForFault:
+        _Valve.CyclicLogic();
+        IF _Valve.HasFault THEN
+            AssertFalse(bCondition := _Valve.IsOpen, sMessage := 'a valve without feedback never reports open');
+            Succeed();
+        END_IF
+END_CASE
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{4a1e5b94-fffe-509d-0e70-af8d1dee838a}">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Valve.Close();
+_Valve.CyclicLogic();               // the coil drops, and the fault clears
+GoToStep(nStep := StepOpen);        // a re-run starts from the beginning
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

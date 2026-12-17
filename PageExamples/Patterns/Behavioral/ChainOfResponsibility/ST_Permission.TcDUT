@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="ST_Permission" Id="{97ba1141-3c45-feac-f68e-2a1640ee2718}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Chain of Responsibility", section "Structured Text / 1. The
+    answer and the interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/chain-of-responsibility/
+
+    Used here by: FirstRefusalAnswersForTheChainTest, I_Permissive,
+    LevelBelowPermissive, NoFaultPermissive, PermissiveChainMain,
+    PermissiveLink, PermissiveList, PermissiveSpy and others.
+*)
+TYPE ST_Permission :
+STRUCT
+    IsAllowed : BOOL;
+    Reason    : STRING(80);    // empty when allowed
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

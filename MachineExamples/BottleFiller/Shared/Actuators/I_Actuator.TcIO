@@ -2,6 +2,14 @@
 <TcPlcObject Version="1.1.0.1">
   <Itf Name="I_Actuator" Id="{e5a864e7-19b8-4986-8afb-1fd2e859fd00}">
     <Declaration><![CDATA[INTERFACE I_Actuator EXTENDS I_Diagnosable, I_Resettable
+(*
+    I_Actuator
+
+    A two-position actuator: a cylinder, a gripper, a clamp. Extend() and
+    Retract() request a move; IsExtended and IsRetracted report the confirmed
+    position. A sequence is given I_Actuator and never knows which kind it
+    moves. ActuatorBase holds what all kinds share.
+*)
 ]]></Declaration>
     <Method Name="Extend" Id="{b1118beb-73e5-4aff-8aed-2c76d9743b9d}">
       <Declaration><![CDATA[METHOD Extend

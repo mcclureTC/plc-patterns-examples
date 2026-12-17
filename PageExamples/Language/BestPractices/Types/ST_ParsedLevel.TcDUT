@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="ST_ParsedLevel" Id="{5571fa30-4ba4-11bd-b7f5-4f0878f9698c}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Best practices", section "Function block structure / 4.
+    Methods and functions return one value, never VAR_OUTPUT".
+    https://mccluretc.github.io/GettingStarted/best-practices/
+
+    Both calls look reasonable, and the compiler accepts both. Only one is
+    right. This guideline removes the choice: a method or function you write
+    returns exactly one value. If it needs to return two things, it returns a
+    structure.
+
+    Used here by: ParseLevel.
+*)
+TYPE ST_ParsedLevel :
+STRUCT
+    Value     : REAL;
+    IsNumeric : BOOL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

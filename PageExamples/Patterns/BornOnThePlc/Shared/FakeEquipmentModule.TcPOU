@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FakeEquipmentModule" Id="{6fea921e-ba06-35a0-9006-33aeaee34670}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Test doubles /
+    FakeEquipmentModule".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    A station the test runs by hand: it finishes a cycle, or reports a fault,
+    when the test says so. Used by the module tree machine example's test.
+
+    Used here by: LineRunsStopsAndFaultsTest.
+*)
+FUNCTION_BLOCK FakeEquipmentModule IMPLEMENTS I_EquipmentModule, I_Resettable
+VAR
+    _Name        : STRING(32);
+    _IsCycleDone : BOOL;
+    _HasFault    : BOOL;
+    _StartCount  : DINT;
+    _ResetCount  : DINT;
+END_VAR
+(*
+    FakeEquipmentModule
+
+    Test double for I_EquipmentModule. Counts the cycles it was asked for
+    and the resets it received. A requested cycle finishes when the test
+    calls FinishCycle(); a fault is reported while the test sets one.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{22916f45-29e1-2898-92c4-0c70ad137113}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="StartCycle" Id="{94fb7a22-df0a-c5e0-3b8b-085ba31a8459}">
+      <Declaration><![CDATA[METHOD PUBLIC StartCycle
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_StartCount := _StartCount + 1;
+_IsCycleDone := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{36c08d75-a8ed-0d19-74f0-290453bb6cb3}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_ResetCount := _ResetCount + 1;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FinishCycle" Id="{14078166-fbbb-b550-aac2-1a8ff04788eb}">
+      <Declaration><![CDATA[METHOD PUBLIC FinishCycle
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsCycleDone := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetFault" Id="{d3098624-b88b-3766-5aaa-70dc15537083}">
+      <Declaration><![CDATA[METHOD PUBLIC SetFault
+VAR_INPUT
+    IsActive : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_HasFault := IsActive;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{86ab2d41-a7d8-662b-e650-7347cb13221a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{2d3f7711-c76a-cd6c-2fd4-0d0704f9cfef}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{832a8d4e-9e5e-ed5f-39d1-99e77381bd15}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{a864712a-7b46-e221-d55a-8d3aed411e2d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := _HasFault;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{536019c9-13a6-88a1-466f-30ed0d5df137}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{39d5d737-599a-9d5f-a4da-9672aedf58e2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _HasFault THEN
+    FaultText := 'Simulated fault';
+ELSE
+    FaultText := '';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsCycleDone" Id="{fb70867b-18e8-b9bf-b594-cfd8b5f5b047}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsCycleDone : BOOL]]></Declaration>
+      <Get Name="Get" Id="{b1dd1d02-2197-9d75-b534-f5cb313d482c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsCycleDone := _IsCycleDone;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="StartCount" Id="{e1d03c28-58f5-2b27-e2dc-7f9ed3da510b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC StartCount : DINT]]></Declaration>
+      <Get Name="Get" Id="{4b9d929c-6429-2d11-9fb7-2f2829c9ef48}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[StartCount := _StartCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="ResetCount" Id="{6d82a974-b7c3-8fa0-1012-e4da7b8e4359}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ResetCount : DINT]]></Declaration>
+      <Get Name="Get" Id="{40802fcd-98a0-bdfb-3826-4ceab51e0a07}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ResetCount := _ResetCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

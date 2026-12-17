@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="DeviceBase" Id="{6e739cc5-3349-af55-d794-97b3313e93ad}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "FB_init in detail", section "Inheritance / Example: three
+    levels".
+    https://mccluretc.github.io/GettingStarted/fb-init/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    A base that every device shares, holding the name shown on the HMI:
+
+    Used here by: Valve.
+*)
+FUNCTION_BLOCK DeviceBase
+VAR
+    _Name : STRING(32);
+END_VAR
+(*
+    DeviceBase
+
+    Holds the device name shown on the HMI and in fault messages.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{6a59a90b-4ad4-7260-cc43-ab0cbe625e9a}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{f1c22145-7ab1-a761-ed40-6975917abdc8}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{fd1d3342-a533-4f5e-0b9e-99dcce5ab49e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

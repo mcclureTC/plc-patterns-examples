@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SolenoidValve" Id="{47de62dd-eb1f-bf21-69b0-afb5ae39cee5}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Refactoring: one valve, three kinds", section "Step 4: Give
+    the valve its position".
+    https://mccluretc.github.io/GettingStarted/refactoring-a-valve/
+
+    Role in the pattern: Code that uses a valve. Has to know which copy it has
+    | Uses I_Valve
+
+    Now the valve stops asking itself and asks the block it's given. FB_init
+    loses both switches and both flags, and gains one I_ValvePosition.
+    IsInPosition() becomes one line. Everything else in the block is exactly
+    as it was at the start of the page.
+
+    Used here by: MAIN.
+*)
+FUNCTION_BLOCK SolenoidValve IMPLEMENTS I_Valve
+VAR
+    _Output        : REFERENCE TO BOOL;
+    _Position      : I_ValvePosition;
+    _Clock         : I_Clock;
+    _IsConfigured  : BOOL;
+    _CommandedOpen : BOOL;
+    _CommandedAt   : LTIME;
+    _HasFault      : BOOL;
+    _FaultDelay    : LTIME := LTIME#2S;
+END_VAR
+(*
+    SolenoidValve
+
+    One coil. How it knows it has reached the commanded position is the
+    I_ValvePosition it's given. Faults when the position isn't reached
+    within the fault delay.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{ede8ceff-1304-a288-b674-c07ab2e1cb4c}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Output       : REFERENCE TO BOOL;
+    Position     : I_ValvePosition;
+    Clock        : I_Clock;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Output REF= Output;
+_Position := Position;
+_Clock := Clock;
+_IsConfigured := __ISVALIDREF(Output) AND Position <> 0 AND Clock <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Open" Id="{1470619e-db63-988f-9277-ac542602d8d4}">
+      <Declaration><![CDATA[METHOD PUBLIC Open
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetCommand(ShouldOpen := TRUE);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Close" Id="{8a9dfb12-038a-6eb3-01b9-1b007b026b5c}">
+      <Declaration><![CDATA[METHOD PUBLIC Close
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetCommand(ShouldOpen := FALSE);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{5b254f69-ffed-b092-172f-4a6cc8784689}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _IsConfigured THEN
+    _HasFault := FALSE;
+    _CommandedAt := _Clock.Now;    // the position check gets the full delay again
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{3d80913e-28f8-2bac-62b0-4488236b8460}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+_Output := _CommandedOpen;
+IF NOT IsInPosition() AND (_Clock.Now - _CommandedAt) >= _FaultDelay THEN
+    _HasFault := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetCommand" Id="{14156c56-143d-43ea-174c-a14905289040}">
+      <Declaration><![CDATA[METHOD PRIVATE SetCommand
+VAR_INPUT
+    ShouldOpen : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _IsConfigured AND ShouldOpen <> _CommandedOpen THEN
+    _CommandedOpen := ShouldOpen;
+    _CommandedAt := _Clock.Now;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsInPosition" Id="{b75f4a7e-8a10-9d43-59af-5c3c6eeadc21}">
+      <Declaration><![CDATA[METHOD PRIVATE IsInPosition : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsInPosition := _Position.IsReached(CommandedOpen := _CommandedOpen, CommandedFor := _Clock.Now - _CommandedAt);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsOpen" Id="{c0e9c51f-3cbb-6fd5-d657-e1c1370213da}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{ecb2f7c1-f860-5567-5600-0b6b8e021661}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsOpen := _IsConfigured AND_THEN _CommandedOpen AND_THEN IsInPosition();
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsClosed" Id="{d6ac7424-cad9-f890-84e4-83b617312765}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsClosed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{d7a64cc0-fbbf-832f-464c-7319275d2e44}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsClosed := _IsConfigured AND_THEN NOT _CommandedOpen AND_THEN IsInPosition();
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{6a12cba9-233f-c6b5-5765-52b923ccddaf}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{78768a45-6b12-c7e4-5b00-14b7b45cf798}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := _HasFault;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

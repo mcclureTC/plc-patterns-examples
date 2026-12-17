@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FillLogger" Id="{f56727bf-7108-c27f-8057-599ef8580422}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "S: Single Responsibility", section "Applying it".
+    https://mccluretc.github.io/SOLID/single-responsibility/
+
+    Split along the lines of who asks for changes. Each piece gets a name that
+    describes its job without the word "and". Each follows the best practices:
+    I/O arrives as references through FB_init, commands are methods, results
+    are properties, and cyclic work happens in CyclicLogic().
+
+    Used here by: FillStationMain.
+*)
+FUNCTION_BLOCK FillLogger
+VAR
+    _Log       : ARRAY[0..99] OF REAL;
+    _NextIndex : INT;
+END_VAR
+(*
+    FillLogger (quality)
+
+    Keeps the final level of the last 100 fills. Nothing else.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Record" Id="{d91d2037-f187-88bf-7b4f-53aaa7d46a59}">
+      <Declaration><![CDATA[METHOD PUBLIC Record
+VAR_INPUT
+    FinalLevel : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Log[_NextIndex] := FinalLevel;
+_NextIndex := (_NextIndex + 1) MOD 100;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

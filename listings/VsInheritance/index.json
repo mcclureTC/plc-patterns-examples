@@ -1,0 +1,6 @@
+{
+  "FillSequence": "PageExamples/Interfaces/VsInheritance/POUs/FillSequence.TcPOU",
+  "I_Actuator": "PageExamples/Interfaces/VsInheritance/Interfaces/I_Actuator.TcIO",
+  "I_Diagnosable": "PageExamples/Interfaces/VsInheritance/Shared/I_Diagnosable.TcIO",
+  "I_FillValve": "PageExamples/Interfaces/VsInheritance/Shared/I_FillValve.TcIO"
+}

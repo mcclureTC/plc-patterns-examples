@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="ModuleGroup" Id="{bd21e142-727a-ec6f-b0b0-91f6e8f486dd}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Composite", section "When the tree also runs the machine /
+    A group that runs its children".
+    https://mccluretc.github.io/DesignPatterns/patterns/composite/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    The devices already have a CyclicLogic() method, so each one only adds
+    I_Cyclic to its IMPLEMENTS list, with no new code. The group that runs its
+    children extends EquipmentGroup, and finds out in AddChild() which
+    children can be run, the same way EquipmentGroup finds out which can be
+    reset:
+
+    Used here by: FillingModule, LineModule, PickAndPlaceModule.
+*)
+FUNCTION_BLOCK ModuleGroup EXTENDS EquipmentGroup IMPLEMENTS I_Cyclic
+VAR
+    _Cyclics : ARRAY[0..MaxChildren - 1] OF I_Cyclic;
+END_VAR
+(*
+    ModuleGroup
+
+    An EquipmentGroup that also runs its children: one CyclicLogic() call
+    runs every child that implements I_Cyclic, in the order they were
+    added, between this module's own BeforeChildren() and AfterChildren().
+    A station with logic of its own extends it and overrides the hooks.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="AddChild" Id="{4f45631b-6799-2bb0-e2f4-58487fa714e9}">
+      <Declaration><![CDATA[METHOD PUBLIC AddChild : BOOL
+VAR_INPUT
+    Child : I_Diagnosable;
+END_VAR
+VAR
+    Cyclic : I_Cyclic;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT SUPER^.AddChild(Child := Child) THEN
+    AddChild := FALSE;
+    RETURN;
+END_IF
+IF __QUERYINTERFACE(Child, Cyclic) THEN
+    _Cyclics[_Count - 1] := Cyclic;   // the slot SUPER^.AddChild() just filled
+END_IF
+AddChild := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{bae60086-c499-6ee2-18d3-bd8461473b13}">
+      <Declaration><![CDATA[METHOD PUBLIC FINAL CyclicLogic
+VAR
+    i : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[BeforeChildren();
+FOR i := 0 TO _Count - 1 DO
+    IF _Cyclics[i] <> 0 THEN
+        _Cyclics[i].CyclicLogic();
+    END_IF
+END_FOR
+AfterChildren();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="BeforeChildren" Id="{d81523b1-a6f5-e454-26a0-21640685f662}">
+      <Declaration><![CDATA[METHOD PROTECTED BeforeChildren      // decide what the children should do this scan
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="AfterChildren" Id="{d34ddf4a-f4e9-81ef-247a-fbdb555fb887}">
+      <Declaration><![CDATA[METHOD PROTECTED AfterChildren       // read what they reported this scan
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

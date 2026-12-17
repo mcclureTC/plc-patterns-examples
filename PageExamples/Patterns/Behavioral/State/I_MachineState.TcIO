@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_MachineState" Id="{a22f0183-0808-22b8-fa74-5022e9f8e0ef}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "State", section "Structured Text / 2. The state and context
+    interfaces".
+    https://mccluretc.github.io/DesignPatterns/patterns/state/
+
+    Role in the pattern: State. What every state implements: OnEnter, Execute,
+    OnExit, Name.
+
+    The two interfaces refer to each other, which is normal and compiles fine.
+
+    Used here by: I_MachineContext, MachineMode, StateBase.
+*)
+INTERFACE I_MachineState EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="OnEnter" Id="{2e6b0319-945b-a13d-6d12-9513195eab04}">
+      <Declaration><![CDATA[METHOD OnEnter
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="Execute" Id="{1bba5058-5701-256c-d1b6-284ab883e3d9}">
+      <Declaration><![CDATA[METHOD Execute
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="OnExit" Id="{655059bd-b39d-ddeb-e8f2-c435a2dc753d}">
+      <Declaration><![CDATA[METHOD OnExit
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="Name" Id="{d823e956-5aaf-cee5-9562-c07776330225}">
+      <Declaration><![CDATA[PROPERTY Name : STRING      // GET only]]></Declaration>
+      <Get Name="Get" Id="{ccaa6246-1a51-ff93-7b57-80f5f58a9b11}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

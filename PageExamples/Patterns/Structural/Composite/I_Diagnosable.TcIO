@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Diagnosable" Id="{18544f2a-5aab-f537-ab5a-c557ea8e1211}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Composite", section "Structured Text / 1. The component
+    interfaces".
+    https://mccluretc.github.io/DesignPatterns/patterns/composite/
+
+    Role in the pattern: Component. What callers use, whether they hold one
+    device or a whole machine.
+
+    Nothing new. These are the Interface Segregation page's interfaces,
+    unchanged:
+
+    Used here by: AnalogInputChannel, DeviceStub, DiagnosableStub,
+    EquipmentGroup, I_Actuator, I_FillValve, I_PositioningAxis,
+    I_SlaveConfiguration and others.
+*)
+INTERFACE I_Diagnosable EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Property Name="Name" Id="{49708aaf-ee0f-c1d6-a6fb-7e9b3d09ead8}">
+      <Declaration><![CDATA[PROPERTY Name      : STRING]]></Declaration>
+      <Get Name="Get" Id="{09562c33-7d92-5abe-f613-61406450452b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{62438fdc-19e1-110b-8819-60857df10bd0}">
+      <Declaration><![CDATA[PROPERTY HasFault  : BOOL]]></Declaration>
+      <Get Name="Get" Id="{e5353dd3-95cb-0371-aa83-4b5e97ea69bb}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{4098a327-58ec-17a3-8dcb-c6b1ffcf4b21}">
+      <Declaration><![CDATA[PROPERTY FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{80a0f08d-8748-fad3-0dca-a8daaf6a56e5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

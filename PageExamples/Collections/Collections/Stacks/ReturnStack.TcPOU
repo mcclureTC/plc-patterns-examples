@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="ReturnStack" Id="{d3875067-3cac-1281-06e9-898de04e0d1a}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Stacks", section "Structured Text".
+    https://mccluretc.github.io/Collections/stacks/
+
+    The return-step stack holds the steps of one sequence's enumeration:
+
+    Used here by: ReturnStackReturnsInReverseOrderTest.
+*)
+FUNCTION_BLOCK ReturnStack
+VAR CONSTANT
+    Depth : DINT := 4;
+END_VAR
+VAR
+    _Steps : ARRAY[0..Depth - 1] OF E_CleanStep;
+    _Count : DINT;
+END_VAR
+(*
+    ReturnStack
+
+    The steps to return to, newest on top. Push() refuses when full:
+    calling a sub-sequence deeper than Depth is a design error, and the
+    sequence must fault rather than forget where to return.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Push" Id="{9b046987-c889-1427-b103-7191644d237f}">
+      <Declaration><![CDATA[METHOD PUBLIC Push : BOOL
+VAR_INPUT
+    ReturnTo : E_CleanStep;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Count >= Depth THEN
+    Push := FALSE;
+    RETURN;
+END_IF
+_Steps[_Count] := ReturnTo;
+_Count := _Count + 1;
+Push := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Pop" Id="{b8bb075a-9823-daf3-2a86-227c098ad815}">
+      <Declaration><![CDATA[METHOD PUBLIC Pop : E_CleanStep
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Count = 0 THEN
+    Pop := E_CleanStep.Undefined;             // nothing to return to: the sequence faults on Undefined
+    RETURN;
+END_IF
+_Count := _Count - 1;
+Pop := _Steps[_Count];
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Clear" Id="{6a27fd18-48ad-8445-d0d8-888dcc2a300e}">
+      <Declaration><![CDATA[METHOD PUBLIC Clear
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Count := 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Count" Id="{27cbb854-bf59-7d46-102d-3f7f84a5584b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
+      <Get Name="Get" Id="{f9522c73-c2e2-57dd-22c0-cc1ac0f9ddad}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Count := _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SimulatedLevelSensor" Id="{8791cba2-9ffb-9e9a-36fa-10592a0886c5}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "O: Open/Closed", section "Applying it".
+    https://mccluretc.github.io/SOLID/open-closed/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Describe what the rest of the program needs from a level sensor, as an
+    interface:
+
+    Used here by: DropoutHoldRidesThroughShortDropoutsTest,
+    FilteredLevelSeedsAfterDropoutTest.
+*)
+FUNCTION_BLOCK SimulatedLevelSensor IMPLEMENTS I_LevelSensor
+VAR
+    _Level   : REAL;
+    _IsValid : BOOL := TRUE;
+END_VAR
+(* SimulatedLevelSensor: stands in for a real sensor during commissioning and tests. *)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="SetLevel" Id="{0ced160e-5770-7d59-898c-d009c402db71}">
+      <Declaration><![CDATA[METHOD PUBLIC SetLevel
+VAR_INPUT
+    Value : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Level := LIMIT(0.0, Value, 100.0);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetValid" Id="{93509d47-04c1-0ea8-8a13-1369ba4156e1}">
+      <Declaration><![CDATA[METHOD PUBLIC SetValid
+VAR_INPUT
+    Value : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsValid := Value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Level" Id="{d71018f6-3882-fc80-df9c-a56eb51a3793}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{03de42f3-e07a-fd6f-2ae4-9e3542915d80}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Level := _Level;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{7e750685-f16f-1c53-209d-0dd358396b1a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{9b3906a8-655c-3b3c-9fab-55105058a63b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

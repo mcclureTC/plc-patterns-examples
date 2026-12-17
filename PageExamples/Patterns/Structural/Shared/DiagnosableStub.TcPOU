@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="DiagnosableStub" Id="{19378780-2f9e-33dc-6ff2-4bda929464ee}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Test doubles / DiagnosableStub".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Any device with a name that can report a fault. Used by the Facade,
+    Observer and Chain of Responsibility tests.
+
+    Used here by: SlaveStatusReportsTheCauseTest.
+*)
+FUNCTION_BLOCK DiagnosableStub IMPLEMENTS I_Diagnosable
+VAR
+    _Name      : STRING;
+    _HasFault  : BOOL;
+    _FaultText : STRING;
+END_VAR
+(*
+    DiagnosableStub
+
+    Any device with a name that can report a fault. Reports the fault the
+    test last set, until the test clears it.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{9c8caef4-62bc-273e-2b77-6b50bd49921c}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetFault" Id="{dda46645-8c98-5399-773d-c0a6fc731c43}">
+      <Declaration><![CDATA[METHOD PUBLIC SetFault
+VAR_INPUT
+    FaultText : STRING;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_HasFault := TRUE;
+_FaultText := FaultText;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ClearFault" Id="{20ec1d35-2c96-8f30-4581-59b14d7c53f9}">
+      <Declaration><![CDATA[METHOD PUBLIC ClearFault
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_HasFault := FALSE;
+_FaultText := '';
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{f17fde35-9f4f-9632-1d39-f5ec6373a1d1}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{53236bfd-98a4-eb0f-c6fd-24377c875f02}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{5960880f-2248-66d4-bb23-964d1020d61a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{55b42428-a439-e598-8570-5a275704fc47}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := _HasFault;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{affd2015-b4fb-8ad9-3fd0-bfbf21a199a5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{5944c2d2-876b-b48d-87f2-6454b743d0b8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

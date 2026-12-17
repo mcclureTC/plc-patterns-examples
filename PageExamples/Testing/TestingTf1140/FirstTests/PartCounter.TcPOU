@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="PartCounter" Id="{e86b03bc-2022-a7b4-848e-fd71be9fc359}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Your first tests, part by part", section "Test 3: the same
+    counter, written as an object".
+    https://mccluretc.github.io/Testing/first-tests/
+
+    The rest of this site writes function blocks as objects: no inputs or
+    outputs, the code in methods, dependencies such as the sensor given once
+    in FB_init, and results read through properties. The best practices
+    explain why. Here is the same counter written that way:
+
+    Used here by: Test_CounterCountsParts.
+*)
+FUNCTION_BLOCK PartCounter
+VAR
+    _PartSensor   : REFERENCE TO BOOL;
+    _Edge         : R_TRIG;
+    _Count        : DINT;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    PartCounter
+
+    Counts rising edges of the part sensor it is given. Reset() sets the
+    count to zero.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{50485e25-b625-adf9-fd97-9e1e544a5e38}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    PartSensor   : REFERENCE TO BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_PartSensor REF= PartSensor;
+_IsConfigured := __ISVALIDREF(PartSensor);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{1c2d5749-4ea8-4851-6642-947ef77e2511}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+_Edge(CLK := _PartSensor);
+IF _Edge.Q THEN
+    _Count := _Count + 1;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{ad29a042-db17-ba85-f762-09fbbb09f2a2}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Count := 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Count" Id="{e78e4a49-b8a4-67d7-575e-c11627723f2b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
+      <Get Name="Get" Id="{cd643856-e8c0-b0c3-8df5-04b7496ff9b9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Count := _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

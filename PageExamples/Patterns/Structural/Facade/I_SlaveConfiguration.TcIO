@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_SlaveConfiguration" Id="{470b1b42-ba77-c7c6-99dd-033cd65c58d2}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Facade", section "Structured Text / 1. The subsystem
+    interfaces".
+    https://mccluretc.github.io/DesignPatterns/patterns/facade/
+
+    Role in the pattern: Subsystem classes. Do the real work. They don't know
+    the Facade exists.
+
+    Each part already implements I_Diagnosable from the Interface Segregation
+    page (Name, HasFault, FaultText). The health and configuration blocks each
+    add what's specific to them:
+
+    Used here by: CoeVerification, ConfigurationSpy, SlaveStatus.
+*)
+INTERFACE I_SlaveConfiguration EXTENDS I_Diagnosable
+]]></Declaration>
+    <Method Name="StartVerification" Id="{efe89984-bf1c-2d6f-7321-d68f571543ec}">
+      <Declaration><![CDATA[METHOD StartVerification            // read the CoE parameters back and compare; takes many cycles
+]]></Declaration>
+    </Method>
+    <Property Name="IsBusy" Id="{41008092-ab08-0a9f-1a5d-e5b6bcc708fd}">
+      <Declaration><![CDATA[PROPERTY IsBusy : BOOL              // GET: a verification is running]]></Declaration>
+      <Get Name="Get" Id="{e6b90967-4b22-c8f5-585d-a67000570265}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsVerified" Id="{f5dab701-f960-5e8e-1053-a5f470cc645b}">
+      <Declaration><![CDATA[PROPERTY IsVerified : BOOL          // GET: the last verification found every parameter as expected]]></Declaration>
+      <Get Name="Get" Id="{c4b69e80-dadc-aa55-fb16-9b233718323f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

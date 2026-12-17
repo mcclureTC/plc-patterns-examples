@@ -1,0 +1,11 @@
+{
+  "AlarmSummary": "PageExamples/SOLID/InterfaceSegregation/POUs/AlarmSummary.TcPOU",
+  "I_Device": "PageExamples/SOLID/InterfaceSegregation/Interfaces/I_Device.TcIO",
+  "I_Diagnosable": "PageExamples/SOLID/InterfaceSegregation/Interfaces/I_Diagnosable.TcIO",
+  "I_Equipment": "PageExamples/SOLID/InterfaceSegregation/Interfaces/I_Equipment.TcIO",
+  "I_FillValve": "PageExamples/SOLID/InterfaceSegregation/Interfaces/I_FillValve.TcIO",
+  "I_Resettable": "PageExamples/SOLID/InterfaceSegregation/Interfaces/I_Resettable.TcIO",
+  "I_RunHoursCounter": "PageExamples/SOLID/InterfaceSegregation/Interfaces/I_RunHoursCounter.TcIO",
+  "I_Runnable": "PageExamples/SOLID/InterfaceSegregation/Interfaces/I_Runnable.TcIO",
+  "I_SpeedControlled": "PageExamples/SOLID/InterfaceSegregation/Interfaces/I_SpeedControlled.TcIO"
+}

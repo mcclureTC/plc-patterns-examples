@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="StateBase" Id="{b9cbff91-c4d6-0d92-69f4-9ac20bf71c3c}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "State", section "Structured Text / 3. A base for the
+    states".
+    https://mccluretc.github.io/DesignPatterns/patterns/state/
+
+    Most states do nothing on entry or exit. A base FB with empty methods
+    saves writing them five times. Derived states override only what they
+    need.
+
+    Used here by: StateFaulted, StateRunning, StateStarting, StateStopped,
+    StateStopping.
+*)
+FUNCTION_BLOCK StateBase IMPLEMENTS I_MachineState
+(*
+    StateBase
+
+    Common base for machine states. OnEnter and OnExit do nothing by default,
+    so a state overrides only the methods it needs.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="OnEnter" Id="{c993db19-7cd5-c1e2-db64-f9e5f5c8e6bf}">
+      <Declaration><![CDATA[METHOD PUBLIC OnEnter
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// nothing by default
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Execute" Id="{a963c0c9-3ac6-5fca-34ad-17482181fe2f}">
+      <Declaration><![CDATA[METHOD PUBLIC Execute
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// nothing by default
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="OnExit" Id="{6b3fe747-2f08-1189-559d-aff105d0da8a}">
+      <Declaration><![CDATA[METHOD PUBLIC OnExit
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// nothing by default
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{2961c868-40c5-af65-32d1-3c1f388cc6fc}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{7cb4b2ef-6d6c-5aeb-d98b-9347f7f17312}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Unnamed';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

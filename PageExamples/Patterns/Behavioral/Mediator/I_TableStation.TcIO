@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_TableStation" Id="{ed010f0e-e331-5138-ae95-e4bd00606169}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Mediator", section "Structured Text / 1. The interfaces".
+    https://mccluretc.github.io/DesignPatterns/patterns/mediator/
+
+    Role in the pattern: Colleague. What the mediator may ask a colleague.
+
+    Used here by: IndexCoordinator, PressStation, TableStationStub.
+*)
+INTERFACE I_TableStation EXTENDS I_Diagnosable
+]]></Declaration>
+    <Property Name="DoneCycle" Id="{7abcfcbe-b0b0-6d1e-7b5b-d199e288b835}">
+      <Declaration><![CDATA[// The last cycle whose work this station has finished, with its tooling
+// clear of the table. The table never turns before every station reports
+// the current cycle here.
+PROPERTY DoneCycle : UDINT]]></Declaration>
+      <Get Name="Get" Id="{86a2dba2-0895-45eb-4d0c-639192aae29a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

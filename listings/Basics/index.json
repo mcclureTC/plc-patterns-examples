@@ -1,0 +1,6 @@
+{
+  "I_Diagnosable": "PageExamples/Interfaces/Basics/Interfaces/I_Diagnosable.TcIO",
+  "I_FillValve": "PageExamples/Interfaces/Basics/Interfaces/I_FillValve.TcIO",
+  "I_PumpDrive": "PageExamples/Interfaces/Basics/Interfaces/I_PumpDrive.TcIO",
+  "I_Resettable": "PageExamples/Interfaces/Basics/Interfaces/I_Resettable.TcIO"
+}

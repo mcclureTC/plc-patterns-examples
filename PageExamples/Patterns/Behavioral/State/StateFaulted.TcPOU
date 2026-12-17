@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="StateFaulted" Id="{5503bfd5-d360-8091-b7cf-d5ac8b67c722}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "State", section "Structured Text / 4. The states".
+    https://mccluretc.github.io/DesignPatterns/patterns/state/
+
+    Role in the pattern: ConcreteState. The behavior of one state, and the
+    decision about which state comes next.
+
+    Each state is short, and everything about it is in one place.
+
+    Used here by: MachineMode.
+*)
+FUNCTION_BLOCK StateFaulted EXTENDS StateBase
+(* Faulted: stops the conveyor on entry; leaves on reset once the fault has cleared. *)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="OnEnter" Id="{dad2f09a-65bc-6de2-d553-49475fc4c163}">
+      <Declaration><![CDATA[METHOD PUBLIC OnEnter
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Context.Conveyor.Stop();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Execute" Id="{53664e27-7b2d-c9cb-18af-c0398574a6f6}">
+      <Declaration><![CDATA[METHOD PUBLIC Execute
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Context.IsResetRequested AND NOT Context.IsFaultActive THEN
+    Context.RequestTransition(Context.StoppedState);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{6077ab5d-0435-3bc7-0258-089022d64c3e}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{dc3501cb-e647-03f0-4df3-825fa66bcb76}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Faulted';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="LinePressureSensor" Id="{763a08ba-1366-bf14-2726-6a118cc06c10}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Bridge", section "Structured Text / 2. The devices: what a
+    signal means".
+    https://mccluretc.github.io/DesignPatterns/patterns/bridge/
+
+    Role in the pattern: RefinedAbstraction. What the device is: it knows the
+    tank's geometry, or the sensor's range.
+
+    Both are short, because each knows exactly one thing: what this signal
+    means for this device. A tank with sloped sides would replace the straight
+    line in TankLevelSensor with a lookup table; no source would change.
+
+    Used here by: BridgeMain.
+*)
+FUNCTION_BLOCK LinePressureSensor IMPLEMENTS I_PressureSensor
+VAR
+    _Input        : I_AnalogInput;
+    _RangeBar     : REAL;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    LinePressureSensor
+
+    A pressure in bar, from any analog signal whose range covers 0 to
+    RangeBar.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{5b60fee3-2b2c-7139-a2e0-1225773f1b9e}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Input        : I_AnalogInput;
+    RangeBar     : REAL;       // the sensor's pressure at the top of its signal range
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Input := Input;
+_RangeBar := RangeBar;
+_IsConfigured := Input <> 0 AND RangeBar > 0.0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsValid" Id="{c62976d8-6d3c-63ab-a4cb-eb2016a5508d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{140977f1-854d-7dda-a77c-ad8512de6231}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsConfigured AND_THEN _Input.IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Pressure" Id="{2aebb637-8220-d9db-848d-73bc9479b511}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Pressure : REAL]]></Declaration>
+      <Get Name="Get" Id="{1735b72b-c74a-78d7-5966-b5b408cb4381}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF IsValid THEN
+    Pressure := _Input.Fraction * _RangeBar;
+ELSE
+    Pressure := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,10 @@
+{
+  "I_Diagnosable": "PageExamples/Interfaces/Designing/Shared/I_Diagnosable.TcIO",
+  "I_FillStrategy": "PageExamples/Interfaces/Designing/Interfaces/I_FillStrategy.TcIO",
+  "I_OperationCounter": "PageExamples/Interfaces/Designing/Interfaces/I_OperationCounter.TcIO",
+  "I_Pump": "PageExamples/Interfaces/Designing/Interfaces/I_Pump.TcIO",
+  "I_Resettable": "PageExamples/Interfaces/Designing/Shared/I_Resettable.TcIO",
+  "I_RunHoursCounter": "PageExamples/Interfaces/Designing/Shared/I_RunHoursCounter.TcIO",
+  "I_Runnable": "PageExamples/Interfaces/Designing/Shared/I_Runnable.TcIO",
+  "I_SpeedControlled": "PageExamples/Interfaces/Designing/Shared/I_SpeedControlled.TcIO"
+}

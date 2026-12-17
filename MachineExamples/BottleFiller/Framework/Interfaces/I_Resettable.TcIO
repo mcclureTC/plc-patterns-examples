@@ -2,6 +2,13 @@
 <TcPlcObject Version="1.1.0.1">
   <Itf Name="I_Resettable" Id="{19d8f4e6-7b9d-4ea2-919b-db452d7c134c}">
     <Declaration><![CDATA[INTERFACE I_Resettable EXTENDS __SYSTEM.IQueryInterface
+(*
+    I_Resettable
+
+    Implemented by devices whose faults can be reset. It is separate from
+    I_Diagnosable so that a device with nothing to reset doesn't need an empty
+    Reset().
+*)
 ]]></Declaration>
     <Method Name="Reset" Id="{8def40b3-3d7b-4e44-9e8b-d4bea9900221}">
       <Declaration><![CDATA[METHOD Reset

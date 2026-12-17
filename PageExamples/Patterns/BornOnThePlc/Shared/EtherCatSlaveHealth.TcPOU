@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="EtherCatSlaveHealth" Id="{d4791cba-ed16-0f1d-55fa-e573ee3c7f14}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Facade", section "Structured Text / 2. One part:
+    communication health".
+    https://mccluretc.github.io/DesignPatterns/patterns/facade/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Role in the pattern: Subsystem classes. Do the real work. They don't know
+    the Facade exists.
+
+    This block is the part of the subsystem that knows EtherCAT. It reads two
+    diagnostic variables the EtherCAT master provides for every slave:
+    WcState, where 0 means the working counter was valid in the last cycle and
+    1 means it wasn't; and InfoData.State, whose low four bits hold the
+    slave's EtherCAT state, with 8 meaning OP. Both are linked to the block
+    through FB_init, like any other I/O.
+
+    Used here by: GVL_Devices.
+*)
+FUNCTION_BLOCK EtherCatSlaveHealth IMPLEMENTS I_SlaveHealth
+VAR
+    _Name         : STRING;
+    _WcState      : REFERENCE TO BOOL;
+    _InfoState    : REFERENCE TO UINT;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    EtherCatSlaveHealth
+
+    Communication health of one EtherCAT slave, from its working counter
+    state and its InfoData.State. Holds no state between scans.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{f59d4a3a-dde7-8d25-6872-d31b59ffddd5}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING;
+    WcState      : REFERENCE TO BOOL;   // linked to the slave's WcState
+    InfoState    : REFERENCE TO UINT;   // linked to the slave's InfoData.State
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+_WcState REF= WcState;
+_InfoState REF= InfoState;
+_IsConfigured := __ISVALIDREF(WcState) AND __ISVALIDREF(InfoState);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsCommunicating" Id="{eb360b27-c8aa-114e-1667-d4e4bc3ea750}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsCommunicating : BOOL]]></Declaration>
+      <Get Name="Get" Id="{4e852ba1-acd4-36b7-63b7-958d56895bac}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsCommunicating := _IsConfigured
+                   AND_THEN NOT _WcState
+                   AND_THEN (_InfoState AND 16#000F) = 16#0008
+                   AND_THEN (_InfoState AND 16#FFF0) = 0;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{0c82eb42-d0b0-916a-ef74-6fcfda2ff9f4}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{65637b8c-a748-a85d-a710-30ef8e661289}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT IsCommunicating;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{a184c4d3-d541-31c6-02cd-6f97012ef20d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{2352a2c4-8b95-b5f0-1b9a-75b3288aa96c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF NOT _IsConfigured THEN
+    FaultText := 'Diagnostic variables not linked';
+ELSIF (_InfoState AND 16#000F) <> 16#0008 THEN
+    FaultText := 'Not in OP';
+ELSIF (_InfoState AND 16#FFF0) <> 0 THEN
+    FaultText := 'Slave reports an error or link problem';
+ELSIF _WcState THEN
+    FaultText := 'No valid process data';
+ELSE
+    FaultText := '';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{5ea9edb1-8a91-575d-c8ee-d771470fa630}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{9fc8f3cb-97da-3abe-81ce-158c5833e813}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FakeReporter" Id="{118d6903-d07b-6f6f-db55-2b356b700305}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Singleton", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/singleton/
+
+    Because each station receives its dependencies, a test can hand it fakes
+    and check what it reported, without an MES anywhere:
+
+    Used here by: FillStationTest.
+*)
+FUNCTION_BLOCK FakeReporter IMPLEMENTS I_ProductionReporter
+VAR
+    _LastResult  : ST_FillResult;
+    _ReportCount : INT;
+    _IsFull      : BOOL;
+END_VAR
+(*
+    FakeReporter
+
+    Test double for I_ProductionReporter. Keeps the last result; the test
+    can make it refuse, as a full queue would.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="ReportResult" Id="{05459abb-a73b-a81a-4046-9642722fd609}">
+      <Declaration><![CDATA[METHOD PUBLIC ReportResult : BOOL
+VAR_INPUT
+    Result : ST_FillResult;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _IsFull THEN
+    ReportResult := FALSE;
+    RETURN;
+END_IF
+_LastResult := Result;
+_ReportCount := _ReportCount + 1;
+ReportResult := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SimulateFull" Id="{5b50246a-e5ba-7053-feb1-0b47e9419932}">
+      <Declaration><![CDATA[METHOD PUBLIC SimulateFull
+VAR_INPUT
+    Value : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsFull := Value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsConnected" Id="{f5c0ad84-5f19-4137-ca5e-448a28299722}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsConnected : BOOL]]></Declaration>
+      <Get Name="Get" Id="{40b84823-92ae-ad32-fe06-2642e9993ae2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsConnected := TRUE;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="LastResult" Id="{7dfddf77-946f-7441-94f1-ad5e59eb174a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC LastResult : ST_FillResult]]></Declaration>
+      <Get Name="Get" Id="{3c3b01eb-3cf4-533f-a7b3-4601d816101d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[LastResult := _LastResult;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="ReportCount" Id="{18f1d06b-632d-f81e-96b9-df78b986cef7}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ReportCount : INT]]></Declaration>
+      <Get Name="Get" Id="{722c9fba-ea76-d08b-93b9-e4cee6435048}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ReportCount := _ReportCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

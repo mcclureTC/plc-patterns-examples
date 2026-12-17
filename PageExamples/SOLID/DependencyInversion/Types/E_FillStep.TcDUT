@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="E_FillStep" Id="{06fd3278-3c14-08bb-9d5e-32c7c3186c8e}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "D: Dependency Inversion", section "Applying it / 1. The
+    sequence depends only on interfaces".
+    https://mccluretc.github.io/SOLID/dependency-inversion/
+
+    Used here by: FillSequence, FillSequenceTest.
+*)
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_FillStep :
+(
+    Undefined := 0,
+    Idle      := 10,
+    Opening   := 20,
+    Filling   := 30,
+    Closing   := 40,
+    Done      := 50,
+    Error     := 900
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

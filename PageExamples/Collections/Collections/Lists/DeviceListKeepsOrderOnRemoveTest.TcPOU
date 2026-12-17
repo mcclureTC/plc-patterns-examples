@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="DeviceListKeepsOrderOnRemoveTest" Id="{5747d0d9-0156-4575-0c75-83e8f05884ad}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Lists with a count", section "Testing it".
+    https://mccluretc.github.io/Collections/lists/
+
+    Companion tests: the seventeenth AddDevice() is refused; Item() outside 0
+    to Count - 1 returns 0; and removing the only entry leaves an empty list
+    whose loops run zero times.
+
+    No program in this project runs this test. To run it, declare it in a test
+    program and call it there.
+*)
+FUNCTION_BLOCK DeviceListKeepsOrderOnRemoveTest EXTENDS TestBase
+VAR
+    _A    : DeviceStub(Name := 'A');      // the Composite page's stub
+    _B    : DeviceStub(Name := 'B');
+    _C    : DeviceStub(Name := 'C');
+    _List : DeviceList;
+END_VAR
+(*
+    DeviceListKeepsOrderOnRemoveTest
+
+    Adding refuses duplicates; removing from the middle keeps the order of
+    the rest, and the count follows.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Run" Id="{e2536bb6-b51e-1832-9893-49ae531889d7}">
+      <Declaration><![CDATA[METHOD PUBLIC Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Check(_List.Count = 0 AND _List.PositionOf(Device := _A) = -1, 'an empty list has nothing in it');
+Check(_List.AddDevice(Device := _A) AND _List.AddDevice(Device := _B) AND _List.AddDevice(Device := _C), 'three devices are added');
+Check(NOT _List.AddDevice(Device := _B), 'a device already in the list is refused');
+
+Check(_List.Remove(Device := _B), 'the middle device is removed');
+Check(_List.Count = 2 AND _List.PositionOf(Device := _C) = 1, 'the last device moved down; the order is kept');
+Check(NOT _List.Remove(Device := _B), 'removing it again is refused');
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

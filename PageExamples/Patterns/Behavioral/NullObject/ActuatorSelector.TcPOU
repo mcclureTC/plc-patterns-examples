@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="ActuatorSelector" Id="{e9b2eb99-22e9-7ec5-b5c5-39c3222f1f8b}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Null Object", section "Structured Text / 4. One program for
+    both variants".
+    https://mccluretc.github.io/DesignPatterns/patterns/null-object/
+
+    If one program must run on both variants, chosen by a setting on site, the
+    choice can't go in a declaration, because a declaration can't contain an
+    IF. A small selector makes the choice injectable: it implements
+    I_Actuator, chooses once in FB_init, and forwards every call to the one it
+    chose.
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK ActuatorSelector IMPLEMENTS I_Actuator
+VAR
+    _Chosen   : I_Actuator;
+    _IsFitted : BOOL;
+END_VAR
+(*
+    ActuatorSelector
+
+    Chooses, once at start-up, between a fitted actuator and its stand-in,
+    and forwards every call to the one chosen. Fails toward safe: with
+    nothing chosen, it reports a fault and is never extended or retracted.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{bc3d01d2-e833-32f3-91c3-233e4a9a6006}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Fitted       : I_Actuator;
+    NotFitted    : I_Actuator;
+    IsFitted     : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsFitted := IsFitted;
+IF IsFitted THEN
+    _Chosen := Fitted;
+ELSE
+    _Chosen := NotFitted;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Extend" Id="{d0bb2479-e5cd-fa86-b9c8-0bfddc6cb6ac}">
+      <Declaration><![CDATA[METHOD PUBLIC Extend
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 THEN
+    _Chosen.Extend();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Retract" Id="{d0092bc8-c607-bacf-e1a4-cd46a65e38d4}">
+      <Declaration><![CDATA[METHOD PUBLIC Retract
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 THEN
+    _Chosen.Retract();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{30b791ad-15ae-3983-fcac-8b7cdeb19a98}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 THEN
+    _Chosen.Reset();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsExtended" Id="{1ca76bfd-74a5-4ae5-b1d6-38653bb93d03}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsExtended : BOOL]]></Declaration>
+      <Get Name="Get" Id="{fa27a707-b162-e70f-1c5f-0e7ea34b02db}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsExtended := _Chosen <> 0 AND_THEN _Chosen.IsExtended;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsRetracted" Id="{001dc9b9-32be-ddad-0701-ea8610bd75fe}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsRetracted : BOOL]]></Declaration>
+      <Get Name="Get" Id="{a6a16035-b3a0-89b0-9c0b-1db8a9d2028a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsRetracted := _Chosen <> 0 AND_THEN _Chosen.IsRetracted;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{fecb3554-88c9-91df-dfd7-a96f2a9572ab}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{61f24b53-6000-e377-5c79-7fff074ab9d6}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := _Chosen = 0 OR_ELSE _Chosen.HasFault;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{b6e2e7e1-be8e-a253-28ce-00100585cfdf}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{18fa7f98-1677-902b-06be-669ce8df1b73}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _Chosen = 0 THEN
+    FaultText := 'No actuator selected';
+ELSE
+    FaultText := _Chosen.FaultText;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{9a3ec949-fa06-a6c3-db9a-6c88a0a77db7}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{4c694c7e-129d-0c4d-0a26-ffe9b32ea84d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _Chosen = 0 THEN
+    Name := 'Unselected actuator';
+ELSE
+    Name := _Chosen.Name;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsFitted" Id="{6628f678-54c9-9245-446a-55f0a5213af3}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsFitted : BOOL]]></Declaration>
+      <Get Name="Get" Id="{241acf8a-be9e-27f9-9bf1-eb6526fe2ee0}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsFitted := _IsFitted;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_FillValve" Id="{73030edb-c3f8-077c-537d-2e27832b47a7}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "L: Liskov Substitution", section "The contract".
+    https://mccluretc.github.io/SOLID/liskov-substitution/
+
+    The Open/Closed page let the sequence swap level sensors. Now do the same
+    for the fill valve. Start by writing the contract down, in the interface
+    itself, because that's where the next programmer will look:
+
+    Used here by: NoFeedbackValve.
+*)
+INTERFACE I_FillValve EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="Open" Id="{5568a80b-247c-e1b8-0707-8e634ab50531}">
+      <Declaration><![CDATA[// Request the valve to open. May take many cycles.
+// Has no effect while HasFault is TRUE.
+METHOD Open
+]]></Declaration>
+    </Method>
+    <Method Name="Close" Id="{306cd116-f7e2-b49e-b48a-f6cc59f1464f}">
+      <Declaration><![CDATA[// Request the valve to close. Must ALWAYS be honored,
+// in every mode, fault or not.
+METHOD Close
+]]></Declaration>
+    </Method>
+    <Property Name="IsOpen" Id="{d4b45654-69d9-b23d-fa9c-0237fd85d274}">
+      <Declaration><![CDATA[// TRUE only when the valve is confirmed fully open.
+PROPERTY IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{79e50e7d-e9f7-4853-c752-a2037457f801}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsClosed" Id="{055a005e-05f4-ad9d-9e17-a41fa1089105}">
+      <Declaration><![CDATA[// TRUE only when the valve is confirmed fully closed.
+PROPERTY IsClosed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{0608646e-9d74-42b6-8100-7d286f2ad134}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{4a111d25-58a9-e9b6-aba2-c7b2c0864d20}">
+      <Declaration><![CDATA[// TRUE when the valve did not reach the requested position in time.
+PROPERTY HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{ace6a5d6-f29c-d59f-3cf7-a1db8c69f1f8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FakeClock" Id="{2129d90a-a288-14cd-7e49-16de279e0eb8}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Testing time", section "3. Inject a clock / The test's
+    clock".
+    https://mccluretc.github.io/Testing/testing-time/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Used here by: AlarmWatcherReportsChangesOnlyTest.
+*)
+FUNCTION_BLOCK FakeClock IMPLEMENTS I_Clock
+VAR
+    _Now : LTIME;
+END_VAR
+(*
+    FakeClock
+
+    Stands still until the test moves it.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Advance" Id="{a9a73d8f-22c8-eabc-1f0b-4f1f7d421b23}">
+      <Declaration><![CDATA[METHOD PUBLIC Advance
+VAR_INPUT
+    Duration : LTIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Now := _Now + Duration;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Now" Id="{a9b03728-6549-7fa6-c8f8-aa712956be62}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Now : LTIME]]></Declaration>
+      <Get Name="Get" Id="{dc47999d-9559-bb98-4050-5659be64b165}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Now := _Now;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

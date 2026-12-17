@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_FillValve" Id="{2259c18f-99d2-d561-6ac1-c52c8e9d9aa1}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "I: Interface Segregation", section "Applying it".
+    https://mccluretc.github.io/SOLID/interface-segregation/
+
+    One thing to watch: I_FillValve from the Liskov page already declares
+    HasFault, and so does I_Diagnosable. A valve implementing both would have
+    one property satisfying two contracts, with nothing saying which. Declare
+    each member once. Here, I_FillValve extends I_Diagnosable and drops its
+    own HasFault:
+
+    Nothing else in this project uses it.
+*)
+INTERFACE I_FillValve EXTENDS I_Diagnosable
+]]></Declaration>
+    <Method Name="Open" Id="{a2e6f03b-b239-fff2-23b7-030ec34c13e6}">
+      <Declaration><![CDATA[METHOD Open
+]]></Declaration>
+    </Method>
+    <Method Name="Close" Id="{92d9054f-55c4-4590-aa22-96e1ca693ee0}">
+      <Declaration><![CDATA[METHOD Close
+]]></Declaration>
+    </Method>
+    <Property Name="IsOpen" Id="{2bd0cc4b-7e42-22eb-4e0b-cf6aab019b4b}">
+      <Declaration><![CDATA[PROPERTY IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{2a665233-e2db-0016-4f5a-4a64d49ce1c5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsClosed" Id="{11ebcd8d-e2dd-0acb-d9ab-6ac6852f311e}">
+      <Declaration><![CDATA[PROPERTY IsClosed : BOOL
+// HasFault, Name and FaultText now come from I_Diagnosable]]></Declaration>
+      <Get Name="Get" Id="{ead86222-df4c-ad37-11bb-24d7244f46a7}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

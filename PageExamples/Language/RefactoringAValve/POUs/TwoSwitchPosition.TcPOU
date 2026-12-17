@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="TwoSwitchPosition" Id="{ad40fa4d-3584-ae65-a6fa-5e76f3b8389d}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Refactoring: one valve, three kinds", section "Step 3: Give
+    what differs a block of its own".
+    https://mccluretc.github.io/GettingStarted/refactoring-a-valve/
+
+    The rinse valve's branch, two switches:
+
+    Used here by: MAIN.
+*)
+FUNCTION_BLOCK TwoSwitchPosition IMPLEMENTS I_ValvePosition
+VAR
+    _OpenSwitch   : REFERENCE TO BOOL;
+    _ClosedSwitch : REFERENCE TO BOOL;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    TwoSwitchPosition
+
+    An open switch and a closed switch. Reached only when both agree with the
+    command; both on at once never counts as reached.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{fe2d843b-9949-01ef-ed73-e1b8264b446c}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    OpenSwitch   : REFERENCE TO BOOL;
+    ClosedSwitch : REFERENCE TO BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_OpenSwitch REF= OpenSwitch;
+_ClosedSwitch REF= ClosedSwitch;
+_IsConfigured := __ISVALIDREF(OpenSwitch) AND __ISVALIDREF(ClosedSwitch);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsReached" Id="{8c9d93a6-d0bc-2532-10d3-2b1846767a89}">
+      <Declaration><![CDATA[METHOD PUBLIC IsReached : BOOL
+VAR_INPUT
+    CommandedOpen : BOOL;
+    CommandedFor  : LTIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsReached := _IsConfigured AND_THEN ((_OpenSwitch = CommandedOpen) AND (_ClosedSwitch = NOT CommandedOpen));
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

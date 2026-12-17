@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="E_CommandSource" Id="{4dccf513-d976-ebd2-a25e-ccd82c6d789e}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Proxy", section "Structured Text / 2. Who may command".
+    https://mccluretc.github.io/DesignPatterns/patterns/proxy/
+
+    Used here by: AuthorityStub, GuardedValve,
+    GuardedValveRefusesOpenButNeverCloseTest, I_CommandAuthority,
+    ModeAuthority, ProxyMain.
+*)
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_CommandSource :
+(
+    Undefined := 0,
+    Sequence  := 1,
+    Manual    := 2
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

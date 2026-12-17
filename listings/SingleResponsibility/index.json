@@ -1,0 +1,10 @@
+{
+  "AnalogLevelSensor": "PageExamples/SOLID/SingleResponsibility/POUs/AnalogLevelSensor.TcPOU",
+  "E_FillStep": "PageExamples/SOLID/SingleResponsibility/Types/E_FillStep.TcDUT",
+  "FillLogger": "PageExamples/SOLID/SingleResponsibility/POUs/FillLogger.TcPOU",
+  "FillSequence": "PageExamples/SOLID/SingleResponsibility/POUs/FillSequence.TcPOU",
+  "FillStation": "PageExamples/SOLID/SingleResponsibility/POUs/FillStation.TcPOU",
+  "FillStationMain": "PageExamples/SOLID/SingleResponsibility/POUs/FillStationMain.TcPOU",
+  "GVL_Io": "PageExamples/SOLID/SingleResponsibility/Support/GVL_Io.TcGVL",
+  "SolenoidValve": "PageExamples/SOLID/SingleResponsibility/POUs/SolenoidValve.TcPOU"
+}

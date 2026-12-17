@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="ConfigurationSpy" Id="{43813bee-f05e-9387-d930-cebc880e28c7}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Test doubles /
+    ConfigurationSpy".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Stands in for I_SlaveConfiguration in the Facade test, and counts the
+    verifications it's asked to start.
+
+    Used here by: SlaveStatusReportsTheCauseTest.
+*)
+FUNCTION_BLOCK ConfigurationSpy IMPLEMENTS I_SlaveConfiguration
+VAR
+    _IsVerified : BOOL;
+    _IsBusy     : BOOL;
+    _StartCalls : DINT;
+END_VAR
+(*
+    ConfigurationSpy
+
+    Reports busy and verified as the test last set, and counts the
+    verifications it was asked to start. A verification that has finished
+    without passing is its fault.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="StartVerification" Id="{cb059cd9-d3d9-7739-3214-5933ca3bda62}">
+      <Declaration><![CDATA[METHOD PUBLIC StartVerification
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_StartCalls := _StartCalls + 1;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetVerified" Id="{08d16cc1-3c32-b703-fca4-3ead94ca990b}">
+      <Declaration><![CDATA[METHOD PUBLIC SetVerified
+VAR_INPUT
+    IsVerified : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsVerified := IsVerified;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetBusy" Id="{b6fc79d7-d437-1ec6-f159-692fe597165e}">
+      <Declaration><![CDATA[METHOD PUBLIC SetBusy
+VAR_INPUT
+    IsBusy : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsBusy := IsBusy;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="StartCalls" Id="{d1eb4787-53d0-7e0a-d5ad-142542b3229d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC StartCalls : DINT]]></Declaration>
+      <Get Name="Get" Id="{fa99c8d7-0e96-8ae4-5328-5ef47af621a9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[StartCalls := _StartCalls;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsBusy" Id="{e6cec6c1-2501-38d4-e94c-6748bc850e97}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsBusy : BOOL]]></Declaration>
+      <Get Name="Get" Id="{6ce64a0f-541e-309e-98f2-8ef4c8c48557}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsBusy := _IsBusy;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsVerified" Id="{0d4e8c13-3f7d-0aa5-a30e-c128e6f258d5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsVerified : BOOL]]></Declaration>
+      <Get Name="Get" Id="{abb77b5a-7da4-ccab-3316-ba085e089d89}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsVerified := _IsVerified;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{e8e77032-2bf3-7876-07b5-286b1a1f8850}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{bbd71dd0-382a-bfd7-ca9b-ae8525596b2b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsBusy AND NOT _IsVerified;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{7e72a674-2b49-45f9-4b6a-7d2e329058c7}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{1a13e71a-dcca-09a9-1799-167c3dad7cf4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF NOT _IsBusy AND NOT _IsVerified THEN
+    FaultText := 'Parameters differ from the configuration';
+ELSE
+    FaultText := '';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{a77e69b3-28be-7508-6473-7fe5b030ddbf}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{a098cb11-7a88-4ac9-a82f-0c015bd208be}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Configuration spy';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

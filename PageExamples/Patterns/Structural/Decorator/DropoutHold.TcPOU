@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="DropoutHold" Id="{cb928b72-3b86-b1bb-b79b-bf1da8fd4e0b}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Decorator", section "Structured Text / 3. A dropout hold".
+    https://mccluretc.github.io/DesignPatterns/patterns/decorator/
+
+    Role in the pattern: ConcreteDecorator. Adds one behavior, and forwards
+    everything else.
+
+    The hold measures time, so it takes the injected clock from the Testing
+    section. That makes its exact hold time testable without waiting.
+
+    Used here by: DecoratorMain, DropoutHoldRidesThroughShortDropoutsTest.
+*)
+FUNCTION_BLOCK DropoutHold IMPLEMENTS I_LevelSensor
+VAR
+    _Inner         : I_LevelSensor;
+    _Clock         : I_Clock;
+    _HoldTime      : LTIME;
+    _LastGoodLevel : REAL;
+    _LostAt        : LTIME;
+    _IsHolding     : BOOL;
+    _IsValid       : BOOL;
+    _IsConfigured  : BOOL;
+END_VAR
+(*
+    DropoutHold
+
+    Decorator for I_LevelSensor. When the wrapped sensor goes invalid,
+    keeps reporting its last good level, as valid, for at most HoldTime.
+    If the sensor is still invalid after that, reports invalid. Call
+    CyclicLogic() once per scan, after the sensor it wraps.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{c9ec7568-6219-b7d4-e6fa-19eb3622c9a7}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Inner        : I_LevelSensor;
+    Clock        : I_Clock;
+    HoldTime     : LTIME;         // longest dropout to ride through
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Inner := Inner;
+_Clock := Clock;
+_HoldTime := HoldTime;
+_IsConfigured := Inner <> 0 AND Clock <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{db4940f1-1d1b-2c7f-7b18-d984ee1128f2}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    _IsValid := FALSE;
+    RETURN;
+END_IF
+
+IF _Inner.IsValid THEN
+    _LastGoodLevel := _Inner.Level;
+    _IsHolding := FALSE;
+    _IsValid := TRUE;
+ELSIF _IsValid AND NOT _IsHolding THEN
+    _LostAt := _Clock.Now;        // the dropout starts on this scan
+    _IsHolding := TRUE;
+END_IF
+
+IF _IsHolding THEN
+    _IsValid := (_Clock.Now - _LostAt) < _HoldTime;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Level" Id="{96309081-a3c6-9edc-a20d-01cef192857b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{c219e81e-6ef7-bdc2-7cc9-a0a5c215b7ab}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Level := _LastGoodLevel;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{ea1bd088-e4ea-9b91-b778-23998ae1f58d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{a7e6c109-a4ae-2fe1-2634-4ebdc4e7de8d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsHolding" Id="{0504c389-d2f3-a761-e6fc-65b5fce9b38b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsHolding : BOOL      // not part of I_LevelSensor: for diagnostics and the HMI]]></Declaration>
+      <Get Name="Get" Id="{61c4ecd3-5c79-b85e-f1a9-58e2ed1ac167}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsHolding := _IsHolding AND _IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

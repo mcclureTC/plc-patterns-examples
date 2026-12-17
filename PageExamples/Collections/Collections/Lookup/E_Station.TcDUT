@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="E_Station" Id="{08ebc315-3572-fb82-fdc9-a02a0311ae59}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Finding by key", section "An array indexed by an
+    enumeration".
+    https://mccluretc.github.io/Collections/lookup/
+
+    The best dictionary a PLC has. When the keys are a fixed set, such as the
+    stations of a line, make them an enumeration with consecutive values, and
+    use the value as the index:
+
+    Nothing else in this project uses it.
+*)
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_Station :
+(
+    Infeed  := 0,
+    Filler  := 1,
+    Capper  := 2,
+    Outfeed := 3
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

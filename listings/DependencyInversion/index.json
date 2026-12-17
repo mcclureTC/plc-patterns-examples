@@ -1,0 +1,17 @@
+{
+  "E_FillStep": "PageExamples/SOLID/DependencyInversion/Types/E_FillStep.TcDUT",
+  "FakeValve": "PageExamples/SOLID/DependencyInversion/POUs/FakeValve.TcPOU",
+  "FieldbusLevelSensor": "PageExamples/SOLID/DependencyInversion/Shared/FieldbusLevelSensor.TcPOU",
+  "FillSequence": "PageExamples/SOLID/DependencyInversion/POUs/FillSequence.TcPOU",
+  "FillSequenceTest": "PageExamples/SOLID/DependencyInversion/POUs/FillSequenceTest.TcPOU",
+  "FillStationMain": "PageExamples/SOLID/DependencyInversion/POUs/FillStationMain.TcPOU",
+  "GVL_Io": "PageExamples/SOLID/DependencyInversion/Support/GVL_Io.TcGVL",
+  "I_Cyclic": "PageExamples/SOLID/DependencyInversion/Shared/I_Cyclic.TcIO",
+  "I_Diagnosable": "PageExamples/SOLID/DependencyInversion/Shared/I_Diagnosable.TcIO",
+  "I_FillValve": "PageExamples/SOLID/DependencyInversion/Shared/I_FillValve.TcIO",
+  "I_LevelSensor": "PageExamples/SOLID/DependencyInversion/Shared/I_LevelSensor.TcIO",
+  "I_Resettable": "PageExamples/SOLID/DependencyInversion/Shared/I_Resettable.TcIO",
+  "SimulatedLevelSensor": "PageExamples/SOLID/DependencyInversion/Shared/SimulatedLevelSensor.TcPOU",
+  "SolenoidValve": "PageExamples/SOLID/DependencyInversion/Shared/SolenoidValve.TcPOU",
+  "TestBase": "PageExamples/SOLID/DependencyInversion/Shared/TestBase.TcPOU"
+}

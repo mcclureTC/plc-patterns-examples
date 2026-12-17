@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="TaskClock" Id="{33a1c183-af6b-6c52-7407-52c6b842cdf3}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Testing time", section "3. Inject a clock / The machine's
+    clock".
+    https://mccluretc.github.io/Testing/testing-time/
+
+    The real clock advances once per scan. The simplest version adds the
+    task's cycle time; the composition root declares one and passes it to
+    everything that needs time:
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK TaskClock IMPLEMENTS I_Clock
+VAR
+    _CycleTime : LTIME;
+    _Now       : LTIME;
+END_VAR
+(*
+    TaskClock
+
+    Advances by the task's cycle time on every CyclicLogic() call. Call it
+    once per scan, first, before anything that reads Now.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{73d6a473-bb13-6b7c-0967-b84508e26379}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    CycleTime    : LTIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_CycleTime := CycleTime;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{cbca059c-713f-2efd-a7e7-2248b4c08441}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Now := _Now + _CycleTime;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Now" Id="{5351b0ce-1916-ade8-5017-30151602df07}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Now : LTIME]]></Declaration>
+      <Get Name="Get" Id="{d630543e-afdb-e051-554b-40142aaa682c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Now := _Now;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="Gripper" Id="{e7b073cc-6d84-637e-8de9-6189236a084c}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Template Method", section "Structured Text / 3. The
+    actuators".
+    https://mccluretc.github.io/DesignPatterns/patterns/template-method/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Role in the pattern: ConcreteClass. Implements the steps that differ.
+
+    The two IsAtPosition implementations happen to match. They stay separate
+    because the next actuator, with a single sensor or an analog position
+    transducer, will do it differently.
+
+    The gripper is a single-solenoid cylinder with one difference, so it
+    extends that block and overrides only the hook:
+
+    Used here by: CompositeMain, MAIN.
+*)
+FUNCTION_BLOCK Gripper EXTENDS SingleSolenoidCylinder
+(*
+    Gripper
+
+    A single-solenoid gripper: Extend closes, Retract opens. After the closed
+    sensor confirms, the jaws need a moment to build full grip pressure.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Property Name="SettleTime" Id="{3c31d6ae-3030-88c2-5a40-f1f21c0e6215}">
+      <Declaration><![CDATA[PROPERTY PROTECTED SettleTime : TIME]]></Declaration>
+      <Get Name="Get" Id="{c2d80469-3548-25ea-7957-be9c6c508399}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[SettleTime := T#150MS;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

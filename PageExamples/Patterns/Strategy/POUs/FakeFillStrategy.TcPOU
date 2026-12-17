@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FakeFillStrategy" Id="{f01ff9c4-063b-f8d0-42e2-b4e00a8de52a}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Strategy", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/strategy/
+
+    The sequence and the strategies are tested separately. A fake strategy
+    lets you test the sequence without a sensor in sight:
+
+    Used here by: FillSequenceStrategyTest.
+*)
+FUNCTION_BLOCK FakeFillStrategy IMPLEMENTS I_FillStrategy
+VAR
+    _WasStartCalled : BOOL;
+    _LastTarget     : REAL;
+    _IsComplete     : BOOL;
+    _IsValid        : BOOL := TRUE;
+END_VAR
+(*
+    FakeFillStrategy
+
+    Test double for I_FillStrategy. Records Start(); the test decides when
+    the fill is complete and whether the measurement is valid.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Start" Id="{078590c2-64e4-9abc-fd99-c97900ec85a5}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+VAR_INPUT
+    Target : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_WasStartCalled := TRUE;
+_LastTarget := Target;
+_IsComplete := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SimulateComplete" Id="{ca242517-5d7d-848f-d9da-ebd9c7504114}">
+      <Declaration><![CDATA[METHOD PUBLIC SimulateComplete
+VAR_INPUT
+    Value : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsComplete := Value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsComplete" Id="{b367e87c-f901-f5a1-ec74-e8696e2a1d39}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsComplete : BOOL]]></Declaration>
+      <Get Name="Get" Id="{9e552b00-0c9c-91a7-14c8-ef28d60071be}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsComplete := _IsComplete;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsMeasurementValid" Id="{0128d0d0-d8fe-6700-fc6a-44e8ebe0203e}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsMeasurementValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{e92afe4e-0078-d070-e401-d76796a93a7d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsMeasurementValid := _IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Progress" Id="{ef38c1c2-66f3-cfb6-ea27-32b48ca12cad}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Progress : REAL]]></Declaration>
+      <Get Name="Get" Id="{1cc13251-441b-f5b4-a9d7-4a81ea897205}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Progress := 0.0;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Unit" Id="{f938d79f-83ef-c723-f7a4-98016ea67166}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Unit : STRING(8)]]></Declaration>
+      <Get Name="Get" Id="{aa86ee48-51b7-5696-90d4-69ab3fc32d34}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Unit := '';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{0a282716-8287-282d-36dc-e47b0d0aff4e}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING(32)]]></Declaration>
+      <Get Name="Get" Id="{5b849452-4927-4453-34cb-41b56d39be56}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Fake';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="WasStartCalled" Id="{406c7d0d-86f1-a92e-c425-0f8b468b0a2c}">
+      <Declaration><![CDATA[PROPERTY PUBLIC WasStartCalled : BOOL]]></Declaration>
+      <Get Name="Get" Id="{5398c95a-0be9-ad20-c7ad-76d4d323c273}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[WasStartCalled := _WasStartCalled;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="LastTarget" Id="{2c7b46cb-303c-24f8-02e4-6d4575cf02de}">
+      <Declaration><![CDATA[PROPERTY PUBLIC LastTarget : REAL]]></Declaration>
+      <Get Name="Get" Id="{3fdeb1b1-1856-409c-a787-1be4d71f4a37}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[LastTarget := _LastTarget;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

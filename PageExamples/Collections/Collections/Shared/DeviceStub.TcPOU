@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="DeviceStub" Id="{ba904bcd-8f9e-2c1b-3f15-2cc5402dce7c}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Composite", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/composite/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    The group is tested with stub devices whose faults the test controls, and
+    which count their resets. A real two-level tree in the test shows the
+    recursion working.
+
+    Used here by: DeviceListKeepsOrderOnRemoveTest.
+*)
+FUNCTION_BLOCK DeviceStub IMPLEMENTS I_Diagnosable, I_Resettable
+VAR
+    _Name       : STRING(32);
+    _HasFault   : BOOL;
+    _FaultText  : STRING(80);
+    _ResetCalls : UINT;
+END_VAR
+(*
+    DeviceStub
+
+    A device whose fault is set by the test. Reset() clears it and is
+    counted.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{2e258821-2a7d-a989-ab04-d266510f8b0b}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetFault" Id="{7a136de2-be89-7a52-df7b-0832a574c3fe}">
+      <Declaration><![CDATA[METHOD PUBLIC SetFault
+VAR_INPUT
+    FaultText : STRING(80);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_HasFault := TRUE;
+_FaultText := FaultText;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{cdc6f215-d8a3-6633-cd92-830e7bf4d89c}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_ResetCalls := _ResetCalls + 1;
+_HasFault := FALSE;
+_FaultText := '';
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{667a56d3-f698-89b9-0160-1d09054aa6ee}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{e0560cd1-fc55-8f20-8b4d-fc32019caee6}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{d134a1a9-c067-3a03-79b4-bf024f64abe5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{cf649eef-aa7a-35d6-5963-9276ce2a91fc}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := _HasFault;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{cb242a99-1f94-61be-9516-e67399e7de0f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{2ac7c5d2-8db4-1d08-a1a0-ad5698875fe2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="ResetCalls" Id="{1a07435f-956b-1d44-28d9-03c62100dc2a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ResetCalls : UINT]]></Declaration>
+      <Get Name="Get" Id="{fa43196c-aeea-bf18-8dce-f8bc09323668}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ResetCalls := _ResetCalls;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

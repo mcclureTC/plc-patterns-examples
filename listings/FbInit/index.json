@@ -1,0 +1,5 @@
+{
+  "DeviceBase": "PageExamples/Language/FbInit/POUs/DeviceBase.TcPOU",
+  "ST_ValveParameters": "PageExamples/Language/FbInit/Types/ST_ValveParameters.TcDUT",
+  "Valve": "PageExamples/Language/FbInit/POUs/Valve.TcPOU"
+}

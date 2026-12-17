@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="DigitalLamp" Id="{7da96b17-062d-625e-4ffd-e14c40aaa2da}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Why 100 lines to turn on a light?", section "The object
+    version".
+    https://mccluretc.github.io/GettingStarted/why-100-lines/
+
+    A lamp on a digital output, with the terminal's open-load diagnostic:
+
+    Used here by: MAIN, Test_LampBlinks.
+*)
+FUNCTION_BLOCK DigitalLamp IMPLEMENTS I_Lamp
+VAR CONSTANT
+    BlinkHalfPeriod : LTIME := LTIME#500MS;
+END_VAR
+VAR
+    _Output       : REFERENCE TO BOOL;
+    _OpenLoad     : REFERENCE TO BOOL;     // diagnostic bit from the output terminal
+    _Clock        : I_Clock;
+    _Pattern      : E_LampPattern;
+    _PatternSince : LTIME;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    DigitalLamp
+
+    A lamp on a digital output: steady, off, or blinking at one second per
+    cycle. Reports a broken lamp from the output terminal's open-load bit.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{082e2b94-d9ac-212b-5646-5222bdb69f78}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Output       : REFERENCE TO BOOL;
+    OpenLoad     : REFERENCE TO BOOL;
+    Clock        : I_Clock;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Output REF= Output;
+_OpenLoad REF= OpenLoad;
+_Clock := Clock;
+_IsConfigured := __ISVALIDREF(Output) AND __ISVALIDREF(OpenLoad) AND Clock <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Show" Id="{ce41d10d-5808-dc16-142e-bc53723063d8}">
+      <Declaration><![CDATA[METHOD PUBLIC Show
+VAR_INPUT
+    Pattern : E_LampPattern;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+IF Pattern <> _Pattern THEN
+    _Pattern := Pattern;
+    _PatternSince := _Clock.Now;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{0f973225-1a46-1279-ed21-7509a1f31765}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+VAR
+    HalfPeriods : ULINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+CASE _Pattern OF
+    E_LampPattern.On:
+        _Output := TRUE;
+    E_LampPattern.Blink:
+        HalfPeriods := LTIME_TO_ULINT(_Clock.Now - _PatternSince) / LTIME_TO_ULINT(BlinkHalfPeriod);
+        _Output := (HalfPeriods MOD 2) = 0;
+ELSE
+    _Output := FALSE;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsBroken" Id="{395c8110-f4c0-cb1f-29ee-5dde40fe7415}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsBroken : BOOL]]></Declaration>
+      <Get Name="Get" Id="{38e23804-4b13-e177-c598-3cf1d91676a7}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsBroken := _IsConfigured AND_THEN (_Output AND _OpenLoad);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

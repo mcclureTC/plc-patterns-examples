@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="TaskClock" Id="{7822328a-557b-1ec0-2d0d-a2a6f97962e3}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Testing time", section "3. Inject a clock / The machine's
+    clock".
+    https://mccluretc.github.io/Testing/testing-time/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    The real clock advances once per scan. The simplest version adds the
+    task's cycle time; the composition root declares one and passes it to
+    everything that needs time:
+
+    Used here by: MAIN.
+*)
+FUNCTION_BLOCK TaskClock IMPLEMENTS I_Clock
+VAR
+    _CycleTime : LTIME;
+    _Now       : LTIME;
+END_VAR
+(*
+    TaskClock
+
+    Advances by the task's cycle time on every CyclicLogic() call. Call it
+    once per scan, first, before anything that reads Now.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{cac81afc-41cb-6535-ac3f-ae315c033d2d}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    CycleTime    : LTIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_CycleTime := CycleTime;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{b6a61878-be2e-f80f-c868-86aaab0497ab}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Now := _Now + _CycleTime;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Now" Id="{c271bac6-0701-39ad-885e-5bfa91812947}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Now : LTIME]]></Declaration>
+      <Get Name="Get" Id="{ea1ac49b-bac0-27d1-ade2-4522153b8b78}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Now := _Now;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,3 +1,12 @@
+(*
+    E_PickStep
+
+    The steps of PickAndPlaceSequence, in the order they run. Steps are
+    numbered in tens so one can be added between two others without
+    renumbering: ClampPart (65) and ReleaseFixture (85) sit in such gaps. Zero
+    is Undefined, so a variable that was never set isn't mistaken for a real
+    step.
+*)
 {attribute 'qualified_only'}
 {attribute 'strict'}
 {attribute 'to_string'}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="E_FillMethod" Id="{2be1e0db-3ddf-0d0f-506e-60c5a99ba326}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Strategy", section "Structured Text / 5. Choosing a
+    strategy".
+    https://mccluretc.github.io/DesignPatterns/patterns/strategy/
+
+    The choice has to be made somewhere. Like the sensor choice on the
+    Open/Closed page, it happens in one place: the program that owns the
+    station. The recipe arrives as data:
+
+    Used here by: ST_FillRecipe, StrategyMain.
+*)
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_FillMethod :
+(
+    Undefined := 0,
+    ByLevel   := 10,
+    ByWeight  := 20,
+    ByVolume  := 30
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

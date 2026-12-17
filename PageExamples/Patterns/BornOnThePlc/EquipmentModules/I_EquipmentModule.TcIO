@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_EquipmentModule" Id="{b4a82831-7e27-56bb-e807-6005c50d4699}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Equipment modules", section "Structured Text / 1. The
+    equipment module interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/equipment-modules/
+
+    IsCycleDone is not "the sequence is in its Done step". A sequence that
+    finished the last bottle is still at Done when the machine asks for the
+    next one, so a machine that waited for Done would see it at once and move
+    on. The module answers FALSE from the moment a cycle is requested until
+    that cycle has finished.
+
+    Used here by: FakeEquipmentModule, FillingModule, LineModule,
+    PickAndPlaceModule.
+*)
+INTERFACE I_EquipmentModule EXTENDS I_Diagnosable
+]]></Declaration>
+    <Method Name="StartCycle" Id="{4ea5e740-7dbb-0982-d277-e2812196b594}">
+      <Declaration><![CDATA[METHOD StartCycle                   // one cycle; taken up as soon as the module is ready
+]]></Declaration>
+    </Method>
+    <Property Name="IsCycleDone" Id="{bdf137e3-9db7-e02c-d1e5-3ca3ca01b1b8}">
+      <Declaration><![CDATA[PROPERTY IsCycleDone : BOOL]]></Declaration>
+      <Get Name="Get" Id="{bcbea488-4150-23e3-0304-d7d98af4ad12}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

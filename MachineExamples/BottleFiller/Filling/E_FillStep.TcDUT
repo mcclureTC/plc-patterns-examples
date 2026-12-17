@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
   <DUT Name="E_FillStep" Id="{1fd7d39b-76d7-48c7-bb74-e46758d835c3}">
-    <Declaration><![CDATA[{attribute 'qualified_only'}
+    <Declaration><![CDATA[(*
+    E_FillStep
+
+    The steps of FillSequence, in the order they run. Steps are numbered in
+    tens so one can be added between two others without renumbering. Zero is
+    Undefined, so a variable that was never set isn't mistaken for a real
+    step. Error is 900 in every step list of this project.
+*)
+{attribute 'qualified_only'}
 {attribute 'strict'}
 {attribute 'to_string'}
 TYPE E_FillStep :

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_FillStrategy" Id="{19e09b98-3aaa-7823-61cc-2f71f1ec7135}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Designing and evolving interfaces", section "Start from the
+    caller / Write the contract down".
+    https://mccluretc.github.io/Interfaces/designing/
+
+    The compiler checks names and types. Everything else a caller relies on
+    has to be written in the interface's comments, or it isn't part of the
+    contract:
+
+    Nothing else in this project uses it.
+*)
+INTERFACE I_FillStrategy EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="Start" Id="{b43fd039-cfe7-a4c6-3c52-4ea3d8ba61c9}">
+      <Declaration><![CDATA[// Prepare a new fill: take the starting measurement (tare, totalizer).
+// Target is in this strategy's own unit; see Unit.
+METHOD Start
+VAR_INPUT
+    Target : REAL;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="IsComplete" Id="{68f6e348-3993-9ad3-0b22-82597a364cdb}">
+      <Declaration><![CDATA[// TRUE once the target is reached, until the next Start.
+PROPERTY IsComplete : BOOL]]></Declaration>
+      <Get Name="Get" Id="{2f780f32-e563-e812-a8af-0902dfd3a6fd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

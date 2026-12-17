@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_SdoAccess" Id="{58be423b-a340-f8f3-8f4f-e1b7aac915e7}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Execute / Busy / Done / Error", section "Structured Text /
+    1. The contract for one SDO read".
+    https://mccluretc.github.io/DesignPatterns/patterns/execute-busy-done-error/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Used here by: CoeVerification, EcCoeSdoAccess.
+*)
+INTERFACE I_SdoAccess EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="StartRead" Id="{84d6c778-4d15-d150-9c08-65f687f69a9c}">
+      <Declaration><![CDATA[// Start reading one CoE object. Ignored while a read is Busy.
+METHOD StartRead
+VAR_INPUT
+    Index    : WORD;
+    SubIndex : BYTE;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="CyclicLogic" Id="{c15c2c9b-9683-3fe0-e575-458b6505b98d}">
+      <Declaration><![CDATA[METHOD CyclicLogic                  // call once per scan, by the block that owns this access
+]]></Declaration>
+    </Method>
+    <Property Name="State" Id="{645a4c78-bb52-1dad-a8ef-9a04cb6a2dba}">
+      <Declaration><![CDATA[PROPERTY State : E_OperationState]]></Declaration>
+      <Get Name="Get" Id="{1ff71122-087b-08b6-310c-78a2cc0d3f83}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="Value" Id="{f384e0ae-381a-bf95-02a8-4bb3a586e396}">
+      <Declaration><![CDATA[PROPERTY Value : UDINT              // GET: the value read; valid in Done only]]></Declaration>
+      <Get Name="Get" Id="{2ccbe385-0ff7-7564-2c2f-5dcd3c2f02c6}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="ErrorId" Id="{02d95cbc-4ed9-35f7-cf73-bb5545c4f778}">
+      <Declaration><![CDATA[PROPERTY ErrorId : UDINT            // GET: the ADS error code; valid in Error only]]></Declaration>
+      <Get Name="Get" Id="{cbcb11a3-5b7c-45eb-235f-0f7086957c79}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

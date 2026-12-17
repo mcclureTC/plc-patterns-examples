@@ -60,7 +60,7 @@ ELSIF _DrainValve.HasFault THEN
     Finish(Outcome := E_OperationState.Error, Text := _DrainValve.FaultText);
 ELSIF _Level.Level <= EmptyLevel THEN
     Finish(Outcome := E_OperationState.Done, Text := '');
-ELSIF _Clock.Now - _StartedAt >= _Timeout THEN
+ELSIF (_Clock.Now - _StartedAt) >= _Timeout THEN
     Finish(Outcome := E_OperationState.Error, Text := 'Tank did not empty in time');
 END_IF
 

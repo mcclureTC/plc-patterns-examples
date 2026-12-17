@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Actuator" Id="{188080e3-53e7-e4c3-e5da-fe96608f52e7}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Template Method", section "Structured Text / 1. The
+    interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/template-method/
+
+    Code that uses an actuator depends on this, and on nothing else. It reuses
+    I_Diagnosable and I_Resettable from the Interface Segregation page, so
+    HasFault, FaultText, Name and Reset() are declared once.
+
+    Used here by: ActuatorBase, ActuatorSelector, ClampedPickAndPlaceSequence,
+    NullActuator, PickAndPlaceSequence, PressStation.
+*)
+INTERFACE I_Actuator EXTENDS I_Diagnosable, I_Resettable
+]]></Declaration>
+    <Method Name="Extend" Id="{e7b59565-5b96-4249-52b9-f73628735e92}">
+      <Declaration><![CDATA[METHOD Extend
+]]></Declaration>
+    </Method>
+    <Method Name="Retract" Id="{77216af7-21d0-a6b8-6d38-478bb73949de}">
+      <Declaration><![CDATA[METHOD Retract
+]]></Declaration>
+    </Method>
+    <Property Name="IsExtended" Id="{81ac2537-07b1-62f2-d32b-131a5aa6abb3}">
+      <Declaration><![CDATA[PROPERTY IsExtended : BOOL     // GET: at the extended end, confirmed and settled]]></Declaration>
+      <Get Name="Get" Id="{8844e7e4-7d3c-7573-0506-deb9e1cdf8c3}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsRetracted" Id="{750977c5-b34a-7060-f205-a64efded2c59}">
+      <Declaration><![CDATA[PROPERTY IsRetracted : BOOL    // GET: at the retracted end, confirmed and settled]]></Declaration>
+      <Get Name="Get" Id="{a2f467ad-95c6-1743-2f18-622171ae0705}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <GVL Name="GVL_Mes" Id="{29ad9145-3588-e2bb-8ce0-e78d2e736397}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS VARIABLE LIST
+    From the page "Singleton", section "The usual version".
+    https://mccluretc.github.io/DesignPatterns/patterns/singleton/
+
+    One reporter and one recipe, in global variable lists, used directly
+    wherever they're needed:
+
+    Nothing else in this project uses it: it is the version the page starts
+    from, kept so it can be compared with what replaces it.
+*)
+VAR_GLOBAL                       // GVL_Mes
+    Reporter : MesReporter;
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="E_CleanStep" Id="{d9f0111f-69ae-84d7-3313-a80c4b5a4d0d}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Stacks", section "Structured Text".
+    https://mccluretc.github.io/Collections/stacks/
+
+    The return-step stack holds the steps of one sequence's enumeration:
+
+    Used here by: ReturnStack, ReturnStackReturnsInReverseOrderTest.
+*)
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_CleanStep :
+(
+    Undefined   := 0,
+    RinseTank   := 10,
+    RinseLines  := 20,
+    DrainTank   := 30,
+    FlushStart  := 100,
+    FlushDone   := 190,
+    Done        := 500,
+    Error       := 900
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

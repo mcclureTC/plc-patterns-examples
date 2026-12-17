@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_OperationCounter" Id="{c8d52f38-c627-ace8-d822-e721a872c649}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Designing and evolving interfaces", section "Adding a
+    member".
+    https://mccluretc.github.io/Interfaces/designing/
+
+    Every block that implements an interface must implement every member, and
+    a TwinCAT interface can't provide a default. So adding a member to an
+    interface is a breaking change for every block that implements it.
+
+    - Inside one project, that's often fine. The compiler lists every block
+      that's now missing the member, and Implement interfaces adds it to each
+      one. Fill them in, and test.
+    - In a library that other projects use, it isn't fine. Every project that
+      implements the interface stops compiling when it updates the library.
+      Add a new interface for the new ability instead, and leave the old one
+      alone:
+
+    Nothing else in this project uses it.
+*)
+INTERFACE I_OperationCounter EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Property Name="OpenCount" Id="{f31b2d27-87e5-2278-6996-08824543f3ff}">
+      <Declaration><![CDATA[PROPERTY OpenCount : UDINT      // GET: how many times the valve has been commanded open]]></Declaration>
+      <Get Name="Get" Id="{e2940edf-4624-cae2-2d38-70e12c93f3c7}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

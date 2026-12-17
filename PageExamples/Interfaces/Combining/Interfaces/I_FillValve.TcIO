@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_FillValve" Id="{59781762-a770-b94a-f3a6-d745aaa32b09}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Combining interfaces", section "When two interfaces use the
+    same name / Declare each member once".
+    https://mccluretc.github.io/Interfaces/combining/
+
+    The way to avoid all three cases is to give each promise one home. When
+    two interfaces need the same member, it belongs in a third, smaller one,
+    which both extend:
+
+    Nothing else in this project uses it.
+*)
+INTERFACE I_FillValve EXTENDS I_Diagnosable
+]]></Declaration>
+    <Method Name="Open" Id="{ae19eec2-5fb5-53f5-34d4-bae2137beb43}">
+      <Declaration><![CDATA[METHOD Open
+]]></Declaration>
+    </Method>
+    <Method Name="Close" Id="{16e64911-1425-717c-c565-81a8178da99c}">
+      <Declaration><![CDATA[METHOD Close
+]]></Declaration>
+    </Method>
+    <Property Name="IsOpen" Id="{8a09dc3d-4baf-74df-82ce-854315c074fe}">
+      <Declaration><![CDATA[PROPERTY IsOpen : BOOL
+// HasFault comes from I_Diagnosable; it isn't declared again here]]></Declaration>
+      <Get Name="Get" Id="{c241ce75-104b-0d49-451d-33469de3b3ed}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SimulatedValve" Id="{9bea8f7b-bd0b-47b7-a423-e141222f28b5}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Simulation by interface swap", section "Structured Text /
+    2. A simulation worth having".
+    https://mccluretc.github.io/DesignPatterns/patterns/simulation-by-interface-swap/
+
+    Role in the pattern: Fake. A working, simplified implementation. In Gerard
+    Meszaros's vocabulary for test doubles, a simulation is a fake.
+
+    A simulated valve should fail the way a real one does, or the sequence's
+    timeouts and fault handling are never exercised:
+
+    Used here by: GVL_Devices, SimulatedValveTakesItsTravelTimeTest,
+    SimulationMain.
+*)
+FUNCTION_BLOCK SimulatedValve IMPLEMENTS I_FillValve, I_Cyclic
+VAR
+    _Name         : STRING(32);
+    _Clock        : I_Clock;
+    _TravelTime   : LTIME;
+    _IsCommanded  : BOOL;              // TRUE: open requested
+    _IsStuck      : BOOL;
+    _IsAtOpen     : BOOL;
+    _IsAtClosed   : BOOL := TRUE;
+    _MoveStart    : LTIME;
+    _IsMoving     : BOOL;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    SimulatedValve
+
+    Stands in for a valve with position feedback. Reaches the commanded
+    position after TravelTime, with neither end reported while it moves.
+    SetStuck() makes it stop answering commands, as a sticking valve does.
+    Has no I/O.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{55f2bf64-7228-e65c-0d07-4cf5b6927897}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);
+    Clock        : I_Clock;
+    TravelTime   : LTIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+_Clock := Clock;
+_TravelTime := TravelTime;
+_IsConfigured := Clock <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Open" Id="{2819271b-632f-ba25-9b77-fa4d429c6078}">
+      <Declaration><![CDATA[METHOD PUBLIC Open
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsCommanded := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Close" Id="{4d65a8be-e654-4307-ce74-d4e00742c14f}">
+      <Declaration><![CDATA[METHOD PUBLIC Close
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsCommanded := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetStuck" Id="{56d7b5c4-78f2-acd3-40c1-af82e22c9e40}">
+      <Declaration><![CDATA[METHOD PUBLIC SetStuck
+VAR_INPUT
+    IsStuck : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsStuck := IsStuck;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{44dd9cb7-b081-4333-1baa-9e29f2c4dafb}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured OR _IsStuck THEN
+    RETURN;
+END_IF
+IF _IsCommanded <> _IsAtOpen AND NOT _IsMoving THEN
+    _IsMoving := TRUE;                 // a new command: leave the end position
+    _MoveStart := _Clock.Now;
+    _IsAtOpen := FALSE;
+    _IsAtClosed := FALSE;
+END_IF
+IF _IsMoving AND_THEN (_Clock.Now - _MoveStart) >= _TravelTime THEN
+    _IsMoving := FALSE;
+    _IsAtOpen := _IsCommanded;
+    _IsAtClosed := NOT _IsCommanded;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsOpen" Id="{335a005d-9e23-c9b8-7d70-4ea2d24234ac}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{ebc3f191-9fe6-63c0-fa9c-93b244b99c7a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsOpen := _IsAtOpen;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsClosed" Id="{1bb61e3d-77dc-c9bd-4d72-7780066464b5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsClosed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{22efeb90-2f15-a1b1-82c9-53b7e73e5d2c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsClosed := _IsAtClosed;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{954a21be-df67-9a9f-90e3-1248c8b0d59a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{f0c4417e-13cc-e9d3-314c-f8f03f3c6c9f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{c721e3c1-7963-59c6-f1c7-217db378603b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{864ff461-cca8-0226-1ef8-a40511021b3d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsConfigured;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{d36a9dea-96fc-671f-008b-8f66e47756f0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{e4299488-3923-51c2-61bb-8aa1d6a38295}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := SEL(_IsConfigured, 'Simulated valve has no clock', '');
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

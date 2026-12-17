@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="DrainTankCommand" Id="{421f2d83-3553-8e52-e03f-88eb9e7b2d0e}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Command", section "Structured Text / 2. A concrete
+    command".
+    https://mccluretc.github.io/DesignPatterns/patterns/command/
+
+    Role in the pattern: ConcreteCommand. One operation each. It knows which
+    Receivers to use, and how.
+
+    - One way out. Done, Error and Abort() all go through Finish(), and
+      Finish() closes the valve. A command with three exits and three cleanups
+      will one day have a fourth exit and no cleanup.
+    - A bound on Busy. The timeout is measured on the injected clock, so a
+      test can check it without waiting.
+    - Its devices come from outside. The command is given its valve, sensor
+      and clock through FB_init, like any other block, so it runs against
+      fakes in a test and against the real station on the machine.
+
+    Used here by: CommandMain.
+*)
+FUNCTION_BLOCK DrainTankCommand IMPLEMENTS I_Command
+VAR CONSTANT
+    EmptyLevel : REAL := 2.0;          // percent
+END_VAR
+VAR
+    _DrainValve   : I_FillValve;
+    _Level        : I_LevelSensor;
+    _Clock        : I_Clock;
+    _Timeout      : LTIME;
+    _StartedAt    : LTIME;
+    _State        : E_OperationState;
+    _FaultText    : STRING;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    DrainTankCommand
+
+    Opens the drain valve until the tank reads empty. Ends in Error if the
+    level sensor is invalid, the valve faults, or the tank isn't empty
+    within the timeout. Every ending closes the drain valve.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{c4ed4029-297c-b58b-9f78-d7a06c0fd936}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    DrainValve   : I_FillValve;     // any on/off valve with feedback fits this contract
+    Level        : I_LevelSensor;
+    Clock        : I_Clock;
+    Timeout      : LTIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_DrainValve := DrainValve;
+_Level := Level;
+_Clock := Clock;
+_Timeout := Timeout;
+_IsConfigured := DrainValve <> 0 AND Level <> 0 AND Clock <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{53ddbb27-8835-2b78-81cf-7cf576c21a24}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State = E_OperationState.Busy THEN
+    RETURN;
+END_IF
+IF NOT _IsConfigured THEN
+    _State := E_OperationState.Error;
+    _FaultText := 'Drain command not wired';
+    RETURN;
+END_IF
+_StartedAt := _Clock.Now;
+_FaultText := '';
+_State := E_OperationState.Busy;
+_DrainValve.Open();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{04e38b8e-a8d2-fcc0-9882-b7afae8d58d3}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State <> E_OperationState.Busy THEN
+    RETURN;
+END_IF
+
+IF NOT _Level.IsValid THEN
+    Finish(Outcome := E_OperationState.Error, Text := 'Level sensor invalid');
+ELSIF _DrainValve.HasFault THEN
+    Finish(Outcome := E_OperationState.Error, Text := _DrainValve.FaultText);
+ELSIF _Level.Level <= EmptyLevel THEN
+    Finish(Outcome := E_OperationState.Done, Text := '');
+ELSIF (_Clock.Now - _StartedAt) >= _Timeout THEN
+    Finish(Outcome := E_OperationState.Error, Text := 'Tank did not empty in time');
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Abort" Id="{c58c36d5-fcc2-73b3-881d-8fce5a8606b6}">
+      <Declaration><![CDATA[METHOD PUBLIC Abort
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State = E_OperationState.Busy THEN
+    Finish(Outcome := E_OperationState.Error, Text := 'Aborted');
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Finish" Id="{bb7048a3-ff93-1b2e-b4fc-eb3ada7ec582}">
+      <Declaration><![CDATA[METHOD PRIVATE Finish
+VAR_INPUT
+    Outcome : E_OperationState;
+    Text    : STRING;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_DrainValve.Close();                 // every ending, good or bad, leaves the drain closed
+_State := Outcome;
+_FaultText := Text;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{9599aad7-c0d8-63c4-524d-2908a041e902}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{8e8cb982-e90e-77d5-e1f6-3052296c725d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Drain tank';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="State" Id="{a0cb1bb9-0d62-9a63-f431-cb0c9496a161}">
+      <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
+      <Get Name="Get" Id="{488ba866-2cc7-3639-4c91-aa4772dc7fe9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[State := _State;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{15e3e4e1-85f9-e3e6-9055-82a90c3259c3}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{f0a7d09d-2c90-d4e7-0501-f5cc7e55c503}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

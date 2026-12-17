@@ -2,6 +2,15 @@
 <TcPlcObject Version="1.1.0.1">
   <Itf Name="I_FillValve" Id="{6afaa988-396f-4c42-8a97-f9acf02797c2}">
     <Declaration><![CDATA[INTERFACE I_FillValve EXTENDS I_Diagnosable
+(*
+    I_FillValve
+
+    What a sequence needs from a valve: open it, close it, and read its
+    confirmed position. IsOpen and IsClosed mean confirmed, not commanded, so
+    both are FALSE while the valve moves. Close() must be honored in every
+    state. Implemented by SolenoidValve (real), SimulatedValve, and
+    FillValveRouter, which forwards to one of them.
+*)
 ]]></Declaration>
     <Method Name="Open" Id="{da2bbfd5-35f4-49e0-9d55-92f89caa1fc8}">
       <Declaration><![CDATA[METHOD Open

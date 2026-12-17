@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="AlarmHistory" Id="{c4fcf516-98e2-4f73-fe61-4a40b376af90}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Observer", section "Structured Text / 3. Two listeners".
+    https://mccluretc.github.io/DesignPatterns/patterns/observer/
+
+    Role in the pattern: ConcreteObserver. Reacts to a notification in its own
+    way.
+
+    Neither listener knows the other exists, or which devices are watched.
+    StackLight doesn't know there's an HMI; AlarmHistory doesn't know there's
+    a lamp.
+
+    Used here by: ObserverMain.
+*)
+FUNCTION_BLOCK AlarmHistory IMPLEMENTS I_AlarmListener
+VAR CONSTANT
+    Capacity : DINT := 20;
+END_VAR
+VAR
+    _Entries : ARRAY[0..Capacity - 1] OF ST_AlarmEvent;
+    _Next    : DINT;
+    _Count   : DINT;
+END_VAR
+(*
+    AlarmHistory
+
+    The last Capacity alarm events, newest last, for the HMI's alarm list.
+    Older events are overwritten.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="OnAlarm" Id="{1c9e35f2-e597-113c-aad8-22f43d85e88d}">
+      <Declaration><![CDATA[METHOD PUBLIC OnAlarm
+VAR_INPUT
+    Event : ST_AlarmEvent;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Entries[_Next] := Event;
+_Next := (_Next + 1) MOD Capacity;
+_Count := MIN(_Count + 1, Capacity);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Entry" Id="{80192a0b-72a5-86fd-c892-0bc1f785196b}">
+      <Declaration><![CDATA[METHOD PUBLIC Entry : ST_AlarmEvent
+VAR_INPUT
+    Age : DINT;                       // 0 = newest
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Age >= 0 AND Age < _Count THEN
+    Entry := _Entries[(_Next + Capacity - 1 - Age) MOD Capacity];
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Count" Id="{7062a9a4-0ba1-0624-7a71-e0b591de14da}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
+      <Get Name="Get" Id="{7f2aa089-0daa-d487-a060-1a2e9e18b1a9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Count := _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

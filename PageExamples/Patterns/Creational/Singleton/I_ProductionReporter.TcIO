@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_ProductionReporter" Id="{fdec4766-1706-4e6f-3fb2-23919caded59}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Singleton", section "Structured Text / 1. The data and the
+    interfaces".
+    https://mccluretc.github.io/DesignPatterns/patterns/singleton/
+
+    Three roles, three interfaces:
+
+    Used here by: FakeReporter, FillStation, MesReporter.
+*)
+INTERFACE I_ProductionReporter EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="ReportResult" Id="{10c02b84-7224-ffb5-2b6a-648c19470ab8}">
+      <Declaration><![CDATA[// Queue a result for the MES. Returns FALSE if it couldn't be queued;
+// the caller must then raise an alarm, not drop the result.
+METHOD ReportResult : BOOL
+VAR_INPUT
+    Result : ST_FillResult;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="IsConnected" Id="{025ba962-72ee-2cb9-db14-8efca4f76ec9}">
+      <Declaration><![CDATA[PROPERTY IsConnected : BOOL]]></Declaration>
+      <Get Name="Get" Id="{e69c4c20-bf8c-8728-1df7-e3b34eeed1a9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="ST_VDrvIo" Id="{aba4b877-4f9f-5383-9050-b9a157947da6}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Supporting code", section "Vendor stand-ins / ST_VDrvIo".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+
+    The Adapter page's vendor drive library defines the process image its
+    block expects. To compile the example without that library, use this
+    stand-in:
+
+    Nothing else in this project uses it.
+*)
+TYPE ST_VDrvIo :                     // stand-in for the vendor library's type
+STRUCT
+    wControl    : WORD;              // to the drive
+    nSetpoint   : INT;               // to the drive: rpm
+    wStatus     : WORD;              // from the drive
+    nActual     : INT;               // from the drive: rpm
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

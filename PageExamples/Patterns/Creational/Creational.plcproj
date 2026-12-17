@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <FileVersion>1.0.0.0</FileVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{d26e6049-b032-4193-9456-9267cfaf152a}</ProjectGuid>
+    <SubObjectsSortedByName>True</SubObjectsSortedByName>
+    <DownloadApplicationInfo>true</DownloadApplicationInfo>
+    <WriteProductVersion>true</WriteProductVersion>
+    <GenerateTpy>false</GenerateTpy>
+    <Name>Creational</Name>
+    <ProgramVersion>3.1.4026.21</ProgramVersion>
+    <Application>{464286e5-c809-496c-bda5-f7b0bbec0224}</Application>
+    <TypeSystem>{4fd69e2c-5250-4aa0-8d0a-030f97640960}</TypeSystem>
+    <Implicit_Task_Info>{35899ba9-e991-4769-8b1a-733ec37efbb1}</Implicit_Task_Info>
+    <Implicit_KindOfTask>{d54d4c16-a029-4bc4-9be2-f369090cd877}</Implicit_KindOfTask>
+    <Implicit_Jitter_Distribution>{5fe42d18-bd09-4a70-acd8-09d73a2bf8fe}</Implicit_Jitter_Distribution>
+    <LibraryReferences>{6f35ee4e-269f-4826-a271-ecb5aa7bd202}</LibraryReferences>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="PlcTask.TcTTO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\E_FillMethod.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\RecipeScreen.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\TestBase.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\FakeReporter.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\FillStation.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\FillStationTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\GVL_Mes.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\GVL_Recipe.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\I_ProductionReporter.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\I_RecipeControl.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\I_RecipeSource.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\MesReporter.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\RecipeManager.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\ST_FillRecipe.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\ST_FillResult.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Singleton\SingletonMain.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Support\GVL_Hmi.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Shared" />
+    <Folder Include="Singleton" />
+    <Folder Include="Support" />
+  </ItemGroup>
+  <ItemGroup>
+    <PlaceholderReference Include="Tc2_Standard">
+      <DefaultResolution>Tc2_Standard, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc2_Standard</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc3_Module">
+      <DefaultResolution>Tc3_Module, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc3_Module</Namespace>
+      <SystemLibrary>true</SystemLibrary>
+    </PlaceholderReference>
+  </ItemGroup>
+  <ProjectExtensions>
+    <PlcProjectOptions>
+      <XmlArchive>
+  <Data>
+    <o xml:space="preserve" t="OptionKey">
+      <v n="Name">"&lt;ProjectRoot&gt;"</v>
+      <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
+        <v>{29BD8D0C-3586-4548-BB48-497B9A01693F}</v>
+        <o>
+          <v n="Name">"{29BD8D0C-3586-4548-BB48-497B9A01693F}"</v>
+          <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
+            <v>NamingConventions</v>
+            <o>
+              <v n="Name">"NamingConventions"</v>
+              <d n="SubKeys" t="Hashtable" />
+              <d n="Values" t="Hashtable" />
+            </o>
+            <v>Rules</v>
+            <o>
+              <v n="Name">"Rules"</v>
+              <d n="SubKeys" t="Hashtable" />
+              <d n="Values" t="Hashtable" />
+            </o>
+          </d>
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{40450F57-0AA3-4216-96F3-5444ECB29763}</v>
+        <o>
+          <v n="Name">"{40450F57-0AA3-4216-96F3-5444ECB29763}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{8A0FB252-96EB-4DCC-A5B4-B4804D05E2D6}</v>
+        <o>
+          <v n="Name">"{8A0FB252-96EB-4DCC-A5B4-B4804D05E2D6}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>WriteLineIDs</v>
+            <v>False</v>
+          </d>
+        </o>
+        <v>{8F99A816-E488-41E4-9FA3-846536012284}</v>
+        <o>
+          <v n="Name">"{8F99A816-E488-41E4-9FA3-846536012284}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="String">
+            <v>DisabledWarningIds</v>
+            <v>410,5410</v>
+          </d>
+        </o>
+        <v>{eeeeeeee-3909-4298-8022-501ac3238667}</v>
+        <o>
+          <v n="Name">"{eeeeeeee-3909-4298-8022-501ac3238667}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{F66C7017-BDD8-4114-926C-81D6D687E35F}</v>
+        <o>
+          <v n="Name">"{F66C7017-BDD8-4114-926C-81D6D687E35F}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>CalcActiveTransOnly</v>
+            <v>True</v>
+          </d>
+        </o>
+      </d>
+      <d n="Values" t="Hashtable" />
+    </o>
+  </Data>
+  <TypeList>
+    <Type n="Boolean">System.Boolean</Type>
+    <Type n="Hashtable">System.Collections.Hashtable</Type>
+    <Type n="OptionKey">{54dd0eac-a6d8-46f2-8c27-2f43c7e49861}</Type>
+    <Type n="String">System.String</Type>
+  </TypeList>
+</XmlArchive>
+    </PlcProjectOptions>
+  </ProjectExtensions>
+</Project>

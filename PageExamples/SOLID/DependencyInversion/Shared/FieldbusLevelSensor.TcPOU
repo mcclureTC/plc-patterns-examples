@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FieldbusLevelSensor" Id="{8e7a52d0-208a-6949-b005-34dc873f6946}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "O: Open/Closed", section "Applying it".
+    https://mccluretc.github.io/SOLID/open-closed/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Describe what the rest of the program needs from a level sensor, as an
+    interface:
+
+    Used here by: FillStationMain.
+*)
+FUNCTION_BLOCK FieldbusLevelSensor IMPLEMENTS I_LevelSensor
+VAR
+    _FieldbusLevel     : REFERENCE TO DINT;
+    _IsCommunicationOk : REFERENCE TO BOOL;
+    _TankHeight        : REAL;
+    _IsConfigured      : BOOL;
+END_VAR
+(* FieldbusLevelSensor: a level sensor that reports its reading over a fieldbus, in 0.1 mm. *)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{ea4ab645-fe60-9c39-0c32-9e049731680e}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains      : BOOL;
+    bInCopyCode       : BOOL;
+    FieldbusLevel     : REFERENCE TO DINT;   // process data from the sensor, 0.1 mm
+    IsCommunicationOk : REFERENCE TO BOOL;
+    TankHeight        : REAL;                // mm
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_FieldbusLevel REF= FieldbusLevel;
+_IsCommunicationOk REF= IsCommunicationOk;
+_TankHeight := TankHeight;
+_IsConfigured := __ISVALIDREF(FieldbusLevel) AND __ISVALIDREF(IsCommunicationOk) AND TankHeight > 0.0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsValid" Id="{703b5cd0-4f8d-e690-6cfd-c2dff39ad9ad}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{ca1243d3-e768-23d0-88a4-d395865f7215}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsConfigured AND_THEN _IsCommunicationOk;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Level" Id="{b728bbc4-80bf-5930-14ed-a5c25257b4a3}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{4f859f4f-2b8a-0a8d-2a4c-d174283f9f43}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF IsValid THEN
+    Level := LIMIT(0.0, DINT_TO_REAL(_FieldbusLevel) / 10.0 / _TankHeight * 100.0, 100.0);
+ELSE
+    Level := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

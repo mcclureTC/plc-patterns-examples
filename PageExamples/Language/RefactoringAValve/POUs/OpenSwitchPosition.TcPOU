@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="OpenSwitchPosition" Id="{6f268675-df00-cbfc-c709-94203b1496b3}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Refactoring: one valve, three kinds", section "Step 3: Give
+    what differs a block of its own".
+    https://mccluretc.github.io/GettingStarted/refactoring-a-valve/
+
+    Each branch of the old IF chain moves, unchanged, into a block that
+    implements it. The tank valve's branch, one switch:
+
+    Used here by: MAIN.
+*)
+FUNCTION_BLOCK OpenSwitchPosition IMPLEMENTS I_ValvePosition
+VAR
+    _OpenSwitch   : REFERENCE TO BOOL;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    OpenSwitchPosition
+
+    One switch that closes when the valve is open.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{13d6e65d-ed5a-8131-335a-dadf40e1f098}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    OpenSwitch   : REFERENCE TO BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_OpenSwitch REF= OpenSwitch;
+_IsConfigured := __ISVALIDREF(OpenSwitch);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsReached" Id="{0263da65-d9c8-81a4-ee54-24f60f632f7b}">
+      <Declaration><![CDATA[METHOD PUBLIC IsReached : BOOL
+VAR_INPUT
+    CommandedOpen : BOOL;
+    CommandedFor  : LTIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsReached := _IsConfigured AND_THEN (_OpenSwitch = CommandedOpen);
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

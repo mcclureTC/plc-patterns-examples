@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="Test_ClassicCounterCountsParts" Id="{5418a263-097e-b7c5-ab1c-8ba9ea9f3ea8}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Your first tests, part by part", section "Test 2: a classic
+    function block".
+    https://mccluretc.github.io/Testing/first-tests/
+
+    The test lets two parts pass, the second one slowly, and checks that two
+    were counted:
+
+    No program in this project runs this test. To run it, declare it in a test
+    program and call it there.
+*)
+{ attribute 'Name'     := 'Each part is counted once, however long the sensor is on' }
+{ attribute 'Category' := 'Basics/Counting' }
+FUNCTION_BLOCK Test_ClassicCounterCountsParts EXTENDS FB_TestCaseBase
+VAR
+    _Counter  : ClassicPartCounter;
+    _Actual   : DINT;
+    _Expected : DINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange: count from zero, with the sensor clear
+_Counter(PartSensor := FALSE, Reset := TRUE);
+_Counter(PartSensor := FALSE, Reset := FALSE);
+
+// Act: two parts pass; the second keeps the sensor on for two scans
+_Counter(PartSensor := TRUE);       // part 1 arrives
+_Counter(PartSensor := FALSE);      // part 1 has gone
+_Counter(PartSensor := TRUE);       // part 2 arrives
+_Counter(PartSensor := TRUE);       // part 2 is still there
+
+// Assert
+_Actual := _Counter.Count;
+_Expected := 2;
+AssertEqual(anyActual := _Actual, anyExpected := _Expected, sMessage := 'two parts are counted');
+Succeed();
+]]></ST>
+    </Implementation>
+    <Method Name="CleanUp" Id="{82e8caaf-efce-ec97-67b0-cb95ebb5a608}">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

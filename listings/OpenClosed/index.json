@@ -1,0 +1,8 @@
+{
+  "AnalogLevelSensor": "PageExamples/SOLID/OpenClosed/POUs/AnalogLevelSensor.TcPOU",
+  "E_LevelSensorType": "PageExamples/SOLID/OpenClosed/Types/E_LevelSensorType.TcDUT",
+  "FieldbusLevelSensor": "PageExamples/SOLID/OpenClosed/POUs/FieldbusLevelSensor.TcPOU",
+  "I_LevelSensor": "PageExamples/SOLID/OpenClosed/Interfaces/I_LevelSensor.TcIO",
+  "LevelSensor": "PageExamples/SOLID/OpenClosed/POUs/LevelSensor.TcPOU",
+  "SimulatedLevelSensor": "PageExamples/SOLID/OpenClosed/POUs/SimulatedLevelSensor.TcPOU"
+}

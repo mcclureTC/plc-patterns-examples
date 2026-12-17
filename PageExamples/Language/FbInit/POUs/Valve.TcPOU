@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="Valve" Id="{bf025b5a-f31f-2a76-733f-409843ba2ba7}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "FB_init in detail", section "Inheritance / Example: three
+    levels".
+    https://mccluretc.github.io/GettingStarted/fb-init/
+
+    A valve extends it. Its FB_init repeats Name, which it never uses, because
+    the base needs it, and adds its own Output:
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK Valve EXTENDS DeviceBase
+VAR
+    _Output       : REFERENCE TO BOOL;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    Valve
+
+    One output-driven valve. Name is handled by DeviceBase.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{62ff7092-9fca-e6ac-1f8b-c27cdbbda767}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);         // required by DeviceBase.FB_init; not used here
+    Output       : REFERENCE TO BOOL;  // Valve's own parameter
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// No SUPER^.FB_init(): DeviceBase.FB_init has already run, with the same Name.
+_Output REF= Output;
+_IsConfigured := __ISVALIDREF(Output);
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FillSettings" Id="{582e41ff-d3d4-5a67-badb-606040030b7f}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Memento", section "Structured Text / 2. The originator".
+    https://mccluretc.github.io/DesignPatterns/patterns/memento/
+
+    Role in the pattern: Originator. Creates a memento of its state, and
+    restores its state from one.
+
+    - Only it knows what's inside. Snapshot() and Apply() are the only ways in
+      and out of the whole set. The blocks that use the settings read them
+      through the properties.
+    - A set is applied whole, or not at all. A snapshot that fails one check
+      changes nothing. There's no moment where half the new values and half
+      the old ones are in use.
+    - Restoring is applying. A snapshot from the history, from the approved
+      set, or from the HMI's edit screen goes through the same checks. A
+      snapshot can't be trusted just because the PLC made it: the limits may
+      have changed since.
+
+    Used here by: MementoMain, UndoGoesBackOneEditAtATimeTest.
+*)
+FUNCTION_BLOCK FillSettings
+VAR CONSTANT
+    CurrentVersion : UINT := 1;
+END_VAR
+VAR
+    _Current : ST_FillSettings := (Version := 1, TargetLevel := 80.0, OpenTimeout := T#5S,
+                                   FilterGain := 0.1, HighLimit := 95.0);
+    _Refused : UDINT;
+END_VAR
+(*
+    FillSettings
+
+    Owns the fill's tunable settings. Snapshot() returns a copy; Apply()
+    takes a whole set, checks it, and either uses all of it or none of it.
+    Edits from the HMI and restores from a snapshot go through the same
+    Apply(), so both are checked the same way.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Snapshot" Id="{6030289e-68ba-688e-5e60-8b5e2cb9f6cb}">
+      <Declaration><![CDATA[METHOD PUBLIC Snapshot : ST_FillSettings
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Snapshot := _Current;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Apply" Id="{ffd10fc9-f199-8b0a-9f57-4554e48ee2be}">
+      <Declaration><![CDATA[METHOD PUBLIC Apply : BOOL
+VAR_INPUT
+    Settings : ST_FillSettings;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Settings.Version <> CurrentVersion
+   OR Settings.HighLimit > 100.0
+   OR Settings.TargetLevel <= 0.0
+   OR Settings.TargetLevel >= Settings.HighLimit
+   OR Settings.FilterGain <= 0.0
+   OR Settings.FilterGain > 1.0
+   OR Settings.OpenTimeout < T#500MS THEN
+    _Refused := _Refused + 1;
+    Apply := FALSE;
+    RETURN;                                   // nothing is changed
+END_IF
+_Current := Settings;
+Apply := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="TargetLevel" Id="{f669c531-2f19-6d97-8e70-edbe97dad86c}">
+      <Declaration><![CDATA[PROPERTY PUBLIC TargetLevel : REAL]]></Declaration>
+      <Get Name="Get" Id="{2dddf0c8-858b-c759-6bff-4e20b42a51f9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[TargetLevel := _Current.TargetLevel;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="OpenTimeout" Id="{49382999-55f8-0cd8-9a23-ad08fc608b60}">
+      <Declaration><![CDATA[PROPERTY PUBLIC OpenTimeout : TIME]]></Declaration>
+      <Get Name="Get" Id="{7b2c6f7b-bcda-024a-78f3-5d61dc6c5d59}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[OpenTimeout := _Current.OpenTimeout;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FilterGain" Id="{d366c0a6-5d01-1e0c-f390-7330069cfe80}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FilterGain : REAL]]></Declaration>
+      <Get Name="Get" Id="{a23cf37c-fc7e-40ab-30b5-8801a8b2475a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FilterGain := _Current.FilterGain;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HighLimit" Id="{11b2643f-818e-0fa4-d50e-e4bb768de7f0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HighLimit : REAL]]></Declaration>
+      <Get Name="Get" Id="{f5c726c1-254b-dee3-8599-ee8bc70b8203}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HighLimit := _Current.HighLimit;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="RefusedCount" Id="{becba1af-8538-73d1-381f-926c0339b51f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC RefusedCount : UDINT]]></Declaration>
+      <Get Name="Get" Id="{f66f459d-a4a0-ed5a-17c9-4ec72f51fb0f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[RefusedCount := _Refused;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

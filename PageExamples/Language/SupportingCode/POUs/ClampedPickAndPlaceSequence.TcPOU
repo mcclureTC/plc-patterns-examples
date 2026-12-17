@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="ClampedPickAndPlaceSequence" Id="{8f9bd124-1e7d-52f6-18a5-4199c9d014c8}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Commands and sequences /
+    ClampedPickAndPlaceSequence".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+
+    The Null Object and Variant management pages add a clamp that holds the
+    part in the fixture while the gripper opens and lifts away. On a machine
+    without one, the clamp is a NullActuator, and the same steps run. It's
+    PickAndPlaceSequence with a fourth actuator and two more steps, ClampPart
+    and ReleaseFixture.
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK ClampedPickAndPlaceSequence
+VAR
+    _Lift            : I_Actuator;
+    _Slide           : I_Actuator;
+    _Gripper         : I_Actuator;
+    _Clamp           : I_Actuator;
+    _CurrentStep      : E_ClampedPickStep;
+    _FaultText        : STRING;
+    _IsStartRequested : BOOL;
+    _IsResetRequested : BOOL;
+    _IsConfigured     : BOOL;
+END_VAR
+(*
+    ClampedPickAndPlaceSequence
+
+    Picks a part, slides across, places it and slides back. A clamp holds
+    the part in the fixture while the gripper opens and lifts away. Moves
+    four I_Actuator, injected through FB_init, and never knows what kind
+    each one is: on a machine without a clamp, it is given a NullActuator.
+
+    Call CyclicLogic() once per cycle. Start() and Reset() are requests,
+    seen during the next CyclicLogic() call. After a reset it returns home the way a cycle ends:
+    lift up, then slide in.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{563deff3-4885-36e0-e525-978ef6191fcd}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Lift         : I_Actuator;      // extended = down
+    Slide        : I_Actuator;      // extended = over the place position
+    Gripper      : I_Actuator;      // extended = closed
+    Clamp        : I_Actuator;      // extended = holding the part in the fixture
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Lift := Lift;
+_Slide := Slide;
+_Gripper := Gripper;
+_Clamp := Clamp;
+_IsConfigured := Lift <> 0 AND Slide <> 0 AND Gripper <> 0 AND Clamp <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{b3b2d616-81b3-9e5e-e08b-4e86764bda2c}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsStartRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{cd79a8bf-ad34-728c-8740-0505c59ba78e}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsResetRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{83d7c482-8361-9c14-86bb-f35ccbe67716}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    _CurrentStep := E_ClampedPickStep.Error;      // not wired: never call through 0
+    _FaultText := 'Pick and place not wired';
+    RETURN;
+END_IF
+
+CASE _CurrentStep OF
+    E_ClampedPickStep.Undefined:
+        _CurrentStep := E_ClampedPickStep.Idle;
+
+    E_ClampedPickStep.Idle, E_ClampedPickStep.Done:
+        IF _IsStartRequested THEN
+            _CurrentStep := E_ClampedPickStep.LowerToPick;
+        END_IF
+
+    E_ClampedPickStep.LowerToPick:    ExtendThen(Actuator := _Lift, NextStep := E_ClampedPickStep.Grip);
+    E_ClampedPickStep.Grip:           ExtendThen(Actuator := _Gripper, NextStep := E_ClampedPickStep.RaiseWithPart);
+    E_ClampedPickStep.RaiseWithPart:  RetractThen(Actuator := _Lift, NextStep := E_ClampedPickStep.SlideOut);
+    E_ClampedPickStep.SlideOut:       ExtendThen(Actuator := _Slide, NextStep := E_ClampedPickStep.LowerToPlace);
+    E_ClampedPickStep.LowerToPlace:   ExtendThen(Actuator := _Lift, NextStep := E_ClampedPickStep.ClampPart);
+    E_ClampedPickStep.ClampPart:      ExtendThen(Actuator := _Clamp, NextStep := E_ClampedPickStep.OpenGripper);
+    E_ClampedPickStep.OpenGripper:    RetractThen(Actuator := _Gripper, NextStep := E_ClampedPickStep.RaiseEmpty);
+    E_ClampedPickStep.RaiseEmpty:     RetractThen(Actuator := _Lift, NextStep := E_ClampedPickStep.ReleaseFixture);
+    E_ClampedPickStep.ReleaseFixture: RetractThen(Actuator := _Clamp, NextStep := E_ClampedPickStep.SlideIn);
+    E_ClampedPickStep.SlideIn:        RetractThen(Actuator := _Slide, NextStep := E_ClampedPickStep.Done);
+
+    E_ClampedPickStep.Error:
+        IF _IsResetRequested THEN
+            _Lift.Reset(); _Slide.Reset(); _Gripper.Reset(); _Clamp.Reset();
+            _FaultText := '';
+            _CurrentStep := E_ClampedPickStep.RaiseEmpty;   // go home the way a cycle ends
+        END_IF
+END_CASE
+
+_IsStartRequested := FALSE;
+_IsResetRequested := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ExtendThen" Id="{56cc3d49-ad85-c3e1-b89a-96869b201ece}">
+      <Declaration><![CDATA[METHOD PRIVATE ExtendThen
+VAR_INPUT
+    Actuator : I_Actuator;
+    NextStep : E_ClampedPickStep;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Actuator.Extend();
+IF Actuator.IsExtended THEN
+    _CurrentStep := NextStep;
+ELSIF Actuator.HasFault THEN
+    Fail(Actuator := Actuator);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="RetractThen" Id="{77c204a7-7a46-9875-6539-a3a7da5d685c}">
+      <Declaration><![CDATA[METHOD PRIVATE RetractThen
+VAR_INPUT
+    Actuator : I_Actuator;
+    NextStep : E_ClampedPickStep;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Actuator.Retract();
+IF Actuator.IsRetracted THEN
+    _CurrentStep := NextStep;
+ELSIF Actuator.HasFault THEN
+    Fail(Actuator := Actuator);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Fail" Id="{bc17a585-fdd2-56b1-229e-8c820be9c1eb}">
+      <Declaration><![CDATA[METHOD PRIVATE Fail
+VAR_INPUT
+    Actuator : I_Actuator;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_FaultText := CONCAT(CONCAT(Actuator.Name, ': '), Actuator.FaultText);
+_CurrentStep := E_ClampedPickStep.Error;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="CurrentStep" Id="{f40d1039-c7aa-1802-cb68-61e6466e40ca}">
+      <Declaration><![CDATA[PROPERTY PUBLIC CurrentStep : E_ClampedPickStep]]></Declaration>
+      <Get Name="Get" Id="{519a1bf6-2003-987a-6e84-75bb98a5aa99}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[CurrentStep := _CurrentStep;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsBusy" Id="{766482d9-e299-34b3-10be-9dc1707adbbd}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsBusy : BOOL]]></Declaration>
+      <Get Name="Get" Id="{3f2187e0-cbf0-389c-efaf-7576d3fb0e20}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsBusy := _CurrentStep <> E_ClampedPickStep.Undefined AND _CurrentStep <> E_ClampedPickStep.Idle
+            AND _CurrentStep <> E_ClampedPickStep.Done AND _CurrentStep <> E_ClampedPickStep.Error;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{e497cafb-0fe5-c289-62d3-82cfaaaffc4b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{2028b6ce-6807-a0b3-be07-e85735fba976}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _IsConfigured THEN
+    HasFault := _Lift.HasFault OR _Slide.HasFault OR _Gripper.HasFault OR _Clamp.HasFault;
+END_IF
+HasFault := HasFault OR _CurrentStep = E_ClampedPickStep.Error;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{77ac807a-6896-e685-1f3a-b219f8a42b20}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{ea12b1be-1809-0511-cc8f-ab92ee9a9976}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Resettable" Id="{353300d5-4fd5-e5ff-4547-2ea83f78fdff}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Interfaces on a PLC", section "Upcasting, downcasting and
+    cross-casting".
+    https://mccluretc.github.io/Interfaces/basics/
+
+    Role in the pattern: Cross-cast. __QUERYINTERFACE | On the machine | Yes
+
+    The examples in this section use three interfaces and one block:
+
+    Nothing else in this project uses it.
+*)
+INTERFACE I_Resettable EXTENDS __SYSTEM.IQueryInterface    // Reset; unrelated to the other two
+]]></Declaration>
+  </Itf>
+</TcPlcObject>

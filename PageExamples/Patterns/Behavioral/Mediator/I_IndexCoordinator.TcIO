@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_IndexCoordinator" Id="{19f58479-d4e2-377f-e213-2ae6462c5ac0}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Mediator", section "Structured Text / 1. The interfaces".
+    https://mccluretc.github.io/DesignPatterns/patterns/mediator/
+
+    Role in the pattern: Mediator. What a colleague may ask the mediator.
+
+    Used here by: IndexCoordinator, PressStation.
+*)
+INTERFACE I_IndexCoordinator EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Property Name="Cycle" Id="{6ee0a420-9f39-64a6-550c-a42bc5f866a6}">
+      <Declaration><![CDATA[// The current table cycle. Increases by one each time the table stops in position.
+PROPERTY Cycle : UDINT]]></Declaration>
+      <Get Name="Get" Id="{2242be4c-0ee5-9213-edcd-78f23e67d627}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="MayWork" Id="{df0b4ab9-3d25-94fd-a431-9059ac9f53bf}">
+      <Declaration><![CDATA[// TRUE while the table is stopped in position and the stations may work.
+PROPERTY MayWork : BOOL]]></Declaration>
+      <Get Name="Get" Id="{74152855-da8f-1dc7-1529-f32861f1fe2f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

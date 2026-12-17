@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SolenoidValveNoSwitch" Id="{2e50c917-2fe2-66d0-027f-44e1b1d3a0a5}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Refactoring: one valve, three kinds", section "Two more
+    kinds of valve / The copy way: one block per kind".
+    https://mccluretc.github.io/GettingStarted/refactoring-a-valve/
+
+    The other quick change leaves the original alone. Copy SolenoidValve
+    twice, rename the copies, and change what's different. The drain valve's
+    copy loses its switch:
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK SolenoidValveNoSwitch
+VAR
+    _Output        : REFERENCE TO BOOL;
+    _Clock         : I_Clock;
+    _IsConfigured  : BOOL;
+    _CommandedOpen : BOOL;
+    _CommandedAt   : LTIME;
+    _HasFault      : BOOL;
+    _FaultDelay    : LTIME := LTIME#2S;
+    _TravelTime    : LTIME := LTIME#1S;
+END_VAR
+(*
+    SolenoidValveNoSwitch
+
+    Copied from SolenoidValve. No switch: open once the travel time has passed.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{7c23ce4e-a806-32af-69ff-0194f0b591a8}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Output       : REFERENCE TO BOOL;
+    Clock        : I_Clock;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Output REF= Output;
+_Clock := Clock;
+_IsConfigured := __ISVALIDREF(Output) AND Clock <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsInPosition" Id="{b8e47276-3164-c2b4-a289-75bc0684484d}">
+      <Declaration><![CDATA[METHOD PRIVATE IsInPosition : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsInPosition := (_Clock.Now - _CommandedAt) >= _TravelTime;
+
+// Open, Close, Reset, CyclicLogic, SetCommand, IsOpen, IsClosed, HasFault:
+// copied from SolenoidValve, unchanged
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

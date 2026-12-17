@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SolenoidValveRig" Id="{2fa49c65-f785-73e8-56dd-eba56b5c6788}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Contract tests", section "Giving the test a valve, and its
+    world".
+    https://mccluretc.github.io/Testing/contract-tests/
+
+    The rig for the SolenoidValve binds the valve's I/O to its own variables,
+    the cheapest double, and plays a healthy valve whose switch follows the
+    coil:
+
+    Used here by: ValveContractTests.
+*)
+FUNCTION_BLOCK SolenoidValveRig IMPLEMENTS I_ValveRig
+VAR
+    _Coil     : BOOL;
+    _Feedback : BOOL;
+    _Valve    : SolenoidValve(Output := _Coil, OpenFeedback := _Feedback, FaultDelay := T#10S);
+END_VAR
+(*
+    SolenoidValveRig
+
+    A SolenoidValve whose feedback switch follows its coil one scan later.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="CyclicLogic" Id="{16efafda-7f34-1440-c6f1-957ec261fe2e}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Valve.CyclicLogic();
+_Feedback := _Coil;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Valve" Id="{49527206-3231-b56f-f7be-6a6d95e13ab1}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Valve : I_FillValve]]></Declaration>
+      <Get Name="Get" Id="{b37e0b4d-de30-f894-7737-92a2f74d8854}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Valve := _Valve;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

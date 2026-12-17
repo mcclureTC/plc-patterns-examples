@@ -1,0 +1,14 @@
+{
+  "GVL_Io": "PageExamples/Language/RefactoringAValve/Support/GVL_Io.TcGVL",
+  "I_Clock": "PageExamples/Language/RefactoringAValve/Shared/I_Clock.TcIO",
+  "I_Cyclic": "PageExamples/Language/RefactoringAValve/Shared/I_Cyclic.TcIO",
+  "I_Valve": "PageExamples/Language/RefactoringAValve/Interfaces/I_Valve.TcIO",
+  "I_ValvePosition": "PageExamples/Language/RefactoringAValve/Interfaces/I_ValvePosition.TcIO",
+  "MAIN": "PageExamples/Language/RefactoringAValve/POUs/MAIN.TcPOU",
+  "NoSwitchPosition": "PageExamples/Language/RefactoringAValve/POUs/NoSwitchPosition.TcPOU",
+  "OpenSwitchPosition": "PageExamples/Language/RefactoringAValve/POUs/OpenSwitchPosition.TcPOU",
+  "SolenoidValve": "PageExamples/Language/RefactoringAValve/POUs/SolenoidValve.TcPOU",
+  "SolenoidValveNoSwitch": "PageExamples/Language/RefactoringAValve/POUs/SolenoidValveNoSwitch.TcPOU",
+  "TaskClock": "PageExamples/Language/RefactoringAValve/Shared/TaskClock.TcPOU",
+  "TwoSwitchPosition": "PageExamples/Language/RefactoringAValve/POUs/TwoSwitchPosition.TcPOU"
+}

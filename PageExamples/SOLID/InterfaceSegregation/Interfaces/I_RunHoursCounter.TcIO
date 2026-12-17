@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_RunHoursCounter" Id="{dd4ce0a3-9e29-ddd8-c1ef-3ed70d0b0025}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "I: Interface Segregation", section "Applying it".
+    https://mccluretc.github.io/SOLID/interface-segregation/
+
+    Look at who calls the interface, and give each of them their own small
+    interface:
+
+    - Fill sequence: Open/close, or start/stop, and the confirmed state
+    - HMI faceplate and alarm list: A name, whether there is a fault, and the
+      fault text
+    - Fault reset button: A way to reset
+    - Maintenance screen: Operating hours
+    - Speed control: Set and read the speed
+
+    Nothing else in this project uses it.
+*)
+INTERFACE I_RunHoursCounter EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Property Name="OperatingHours" Id="{865a03c3-ef14-e7bc-ca17-02f0e8557b70}">
+      <Declaration><![CDATA[PROPERTY OperatingHours : LREAL]]></Declaration>
+      <Get Name="Get" Id="{21cd53c1-c60a-95af-e70b-8032cb1f8a98}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

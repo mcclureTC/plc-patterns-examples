@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SimulatedScale" Id="{2823388b-ad0f-24fd-751e-4b9654e3e5b1}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Test doubles / SimulatedScale".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+
+    A weight set by a test, for the Strategy page's FillByWeightTest.
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK SimulatedScale IMPLEMENTS I_WeightSensor
+VAR
+    _Weight  : REAL;
+    _IsValid : BOOL := TRUE;
+END_VAR
+(*
+    SimulatedScale
+
+    A weight set by a test or a simulation, like SimulatedLevelSensor on
+    the Open/Closed page.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="SetWeight" Id="{dba91fab-90d2-48dc-19df-51ce647e6882}">
+      <Declaration><![CDATA[METHOD PUBLIC SetWeight
+VAR_INPUT
+    Value : REAL;                    // kg
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Weight := Value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetValid" Id="{d728bf6f-cbdb-5e7a-0615-53c316db4a68}">
+      <Declaration><![CDATA[METHOD PUBLIC SetValid
+VAR_INPUT
+    Value : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsValid := Value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Weight" Id="{a9ca95f1-fed8-63f5-fcde-84f4f97be581}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Weight : REAL]]></Declaration>
+      <Get Name="Get" Id="{1790ae20-c75c-77f5-160c-6937d764f766}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Weight := _Weight;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{0c561c64-0257-2738-2cec-d033146c21e1}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{1dfc519e-94a4-61e5-78d7-8f987e9d9390}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

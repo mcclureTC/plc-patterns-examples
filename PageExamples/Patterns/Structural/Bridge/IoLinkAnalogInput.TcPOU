@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="IoLinkAnalogInput" Id="{ac5bb85d-c61d-2e6d-f5e6-fbce7a01fac6}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Bridge", section "Structured Text / 3. The sources: where a
+    signal comes from".
+    https://mccluretc.github.io/DesignPatterns/patterns/bridge/
+
+    Role in the pattern: ConcreteImplementor. Where the signal comes from.
+
+    The status bits are linked to the terminal's status variables in the I/O
+    configuration, one BOOL each, so the block never decodes a status word by
+    bit position. The health comes from the Facade page's EtherCatSlaveHealth,
+    shared by every channel of the same slave. Without it, a slave that drops
+    out leaves its last value frozen in the process image, and the channel
+    would report it as valid.
+
+    Used here by: BridgeMain.
+*)
+FUNCTION_BLOCK IoLinkAnalogInput IMPLEMENTS I_AnalogInput
+VAR
+    _Value        : REFERENCE TO DINT;
+    _IsDeviceOk   : REFERENCE TO BOOL;
+    _RangeLow     : DINT;
+    _RangeHigh    : DINT;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    IoLinkAnalogInput
+
+    The measured value from an IO-Link device's process data. RangeLow
+    and RangeHigh are the process data values at the bottom and top of
+    the device's measuring range, from its documentation.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{732350c5-5ed5-4658-71db-ab8d75d6107a}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Value        : REFERENCE TO DINT;
+    IsDeviceOk   : REFERENCE TO BOOL;   // process data valid, device communicating
+    RangeLow     : DINT;
+    RangeHigh    : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Value REF= Value;
+_IsDeviceOk REF= IsDeviceOk;
+_RangeLow := RangeLow;
+_RangeHigh := RangeHigh;
+_IsConfigured := __ISVALIDREF(Value) AND __ISVALIDREF(IsDeviceOk) AND RangeHigh > RangeLow;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Fraction" Id="{ba40faa8-5f5e-133b-b28a-47f2d41a648b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Fraction : REAL]]></Declaration>
+      <Get Name="Get" Id="{8247b526-03db-eb45-10ac-df59de9406c4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _IsConfigured THEN
+    Fraction := LIMIT(0.0, DINT_TO_REAL(_Value - _RangeLow) / DINT_TO_REAL(_RangeHigh - _RangeLow), 1.0);
+ELSE
+    Fraction := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{bffd3a7c-e957-e1ad-1c59-5815ea46c0c7}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{494f38d0-54ef-4568-e20d-551187602f29}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsConfigured AND_THEN _IsDeviceOk;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

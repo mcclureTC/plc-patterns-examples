@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="AlarmListenerSpy" Id="{2194b8bf-c4b4-100d-64d9-eaeae747f94e}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Observer", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/observer/
+
+    The subject is tested with stub devices it can watch and a spy listener
+    that records what it was told. The listeners are tested on their own, by
+    calling OnAlarm() directly: they need no watcher at all.
+
+    Used here by: AlarmWatcherReportsChangesOnlyTest.
+*)
+FUNCTION_BLOCK AlarmListenerSpy IMPLEMENTS I_AlarmListener
+VAR
+    _Calls : UINT;
+    _Last  : ST_AlarmEvent;
+END_VAR
+(*
+    AlarmListenerSpy
+
+    Counts OnAlarm() calls and keeps the last event.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="OnAlarm" Id="{5e6c0811-fe37-de19-7c54-e4009b5ad524}">
+      <Declaration><![CDATA[METHOD PUBLIC OnAlarm
+VAR_INPUT
+    Event : ST_AlarmEvent;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Calls := _Calls + 1;
+_Last := Event;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Calls" Id="{0fe0b82a-7964-0819-dd57-67e4c9ac7c17}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Calls : UINT]]></Declaration>
+      <Get Name="Get" Id="{01179814-e1e1-6b78-38e9-52d2db7d3192}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Calls := _Calls;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Last" Id="{4186da97-ee42-fc7a-4a18-3659e8928197}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Last : ST_AlarmEvent]]></Declaration>
+      <Get Name="Get" Id="{7d7544c6-e431-c251-24d1-74502deeb751}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Last := _Last;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

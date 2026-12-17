@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="TestBase" Id="{185ada57-5246-6ada-c671-3bbc6d03b519}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Anatomy of a test", section "Check(): the smallest possible
+    framework".
+    https://mccluretc.github.io/Testing/anatomy/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    A test needs somewhere to record what passed and what didn't. Every
+    framework provides that, under names like Assert or AssertEqual. The pages
+    in this section use the smallest possible version, so they don't depend on
+    one. Only the TF1140 pages and the TestHarnessCore page, which adds to
+    TF1140, use a real framework:
+
+    Used here by: FillStationTest.
+*)
+FUNCTION_BLOCK ABSTRACT TestBase
+VAR
+    _CheckCount  : INT;
+    _FailedCount : INT;
+    _LastFailure : STRING(255);
+END_VAR
+(*
+    TestBase
+
+    Shared bookkeeping for framework-free tests. A derived test implements
+    Run() and calls Check() for everything it wants to verify.
+
+    Why it exists: these examples build with nothing but the standard
+    libraries, so their tests can't depend on a test framework. TestBase is
+    the least a test needs: a place to count checks and keep the last
+    failure. A program declares each test, calls Run() once, and reads
+    HasPassed, FailedCount and LastFailure.
+
+    On a real project, use a test framework instead, for example TF1140.
+    A test then extends the framework's base block, and Check() becomes
+    the framework's assertion.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Run" Id="{24aafca7-b95f-0bc1-4eff-6c33f1dea597}">
+      <Declaration><![CDATA[METHOD PUBLIC ABSTRACT Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Check" Id="{2f8cf7c6-b408-4bf8-4212-982817a9da48}">
+      <Declaration><![CDATA[METHOD PROTECTED Check
+VAR_INPUT
+    Condition : BOOL;
+    Message   : STRING(255);    // what should be true, not what went wrong
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_CheckCount := _CheckCount + 1;
+IF NOT Condition THEN
+    _FailedCount := _FailedCount + 1;
+    _LastFailure := Message;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="HasPassed" Id="{072cd72d-3451-a5de-0e10-f67e84bf1c56}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasPassed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{f5798bad-730b-8a14-c458-d1f6ce92c59f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasPassed := _CheckCount > 0 AND _FailedCount = 0;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FailedCount" Id="{5572330d-3ccd-4b29-cc78-9bba9db1b94b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FailedCount : INT]]></Declaration>
+      <Get Name="Get" Id="{176e430b-a45e-0516-0f09-836b7f4f76bd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FailedCount := _FailedCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="LastFailure" Id="{0a67ab39-4cae-7f6e-3145-411ec089cfda}">
+      <Declaration><![CDATA[PROPERTY PUBLIC LastFailure : STRING(255)]]></Declaration>
+      <Get Name="Get" Id="{e042821e-9f66-4aa1-b4b2-b7e085b51bfb}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[LastFailure := _LastFailure;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

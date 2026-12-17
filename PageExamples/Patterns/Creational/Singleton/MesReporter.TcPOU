@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="MesReporter" Id="{2e68736a-66b0-4c74-1859-86ae22dac07c}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Singleton", section "Structured Text / 2. The one MES
+    reporter".
+    https://mccluretc.github.io/DesignPatterns/patterns/singleton/
+
+    The queue is what makes "one instance" work with several callers. Two
+    stations can both report in the same cycle; the MES still sees one message
+    at a time.
+
+    Used here by: GVL_Mes, SingletonMain.
+*)
+FUNCTION_BLOCK MesReporter IMPLEMENTS I_ProductionReporter
+VAR CONSTANT
+    QueueSize : INT := 16;
+END_VAR
+VAR
+    _Queue       : ARRAY[0..QueueSize - 1] OF ST_FillResult;
+    _Head        : INT;                    // the next result to send
+    _Count       : INT;
+    _IsConnected : BOOL;
+END_VAR
+(*
+    MesReporter
+
+    The machine's one connection to the MES. Results from every station are
+    queued and sent one at a time over the single session. Declare exactly
+    one, in the composition root, and pass it to the stations that report.
+
+    The transport (TCP, OPC UA, a vendor MES library) lives in SendNext and
+    CheckConnection. It's platform-specific and isn't shown here.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="ReportResult" Id="{18a42aba-05c1-4217-d4c1-72a43ff7f192}">
+      <Declaration><![CDATA[METHOD PUBLIC ReportResult : BOOL
+VAR_INPUT
+    Result : ST_FillResult;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Count >= QueueSize THEN
+    ReportResult := FALSE;                 // full: the caller raises an alarm
+    RETURN;
+END_IF
+_Queue[(_Head + _Count) MOD QueueSize] := Result;
+_Count := _Count + 1;
+ReportResult := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{ae6c431a-421c-2f0d-e0d9-4af97483070a}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsConnected := CheckConnection();
+IF _IsConnected AND _Count > 0 THEN
+    IF SendNext(Result := _Queue[_Head]) THEN   // TRUE once the MES has acknowledged it
+        _Head := (_Head + 1) MOD QueueSize;
+        _Count := _Count - 1;
+    END_IF
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SendNext" Id="{9cf7d250-8c14-246c-d275-77e0eb2e0ec3}">
+      <Declaration><![CDATA[METHOD PRIVATE SendNext : BOOL
+VAR_INPUT
+    Result : ST_FillResult;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Send through your MES or communication library, over several cycles if
+// needed. Return TRUE once the MES has acknowledged this result.
+SendNext := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CheckConnection" Id="{96ebef6d-f142-2531-f256-df4c5d67823b}">
+      <Declaration><![CDATA[METHOD PRIVATE CheckConnection : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Return TRUE while the MES session is up.
+CheckConnection := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsConnected" Id="{e652f24e-f280-daba-1ded-38915a21bfc1}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsConnected : BOOL]]></Declaration>
+      <Get Name="Get" Id="{05ea3530-6d0b-0e8f-802e-4436d655f2b5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsConnected := _IsConnected;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

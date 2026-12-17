@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="E_ServiceRequest" Id="{afe9a98c-f8fa-23b4-b75f-662692d5347a}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Command / status handshake", section "Structured Text / 1.
+    The request and the response".
+    https://mccluretc.github.io/DesignPatterns/patterns/command-status-handshake/
+
+    Used here by: HandshakeMain, RequestPortAnswersEachRequestOnceTest,
+    ST_Request.
+*)
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_ServiceRequest :
+(
+    None       := 0,
+    DrainTank  := 1,
+    FlushLine  := 2
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

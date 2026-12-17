@@ -1,0 +1,19 @@
+{
+  "E_FillMethod": "PageExamples/Patterns/Creational/Shared/E_FillMethod.TcDUT",
+  "FakeReporter": "PageExamples/Patterns/Creational/Singleton/FakeReporter.TcPOU",
+  "FillStation": "PageExamples/Patterns/Creational/Singleton/FillStation.TcPOU",
+  "FillStationTest": "PageExamples/Patterns/Creational/Singleton/FillStationTest.TcPOU",
+  "GVL_Hmi": "PageExamples/Patterns/Creational/Support/GVL_Hmi.TcGVL",
+  "GVL_Mes": "PageExamples/Patterns/Creational/Singleton/GVL_Mes.TcGVL",
+  "GVL_Recipe": "PageExamples/Patterns/Creational/Singleton/GVL_Recipe.TcGVL",
+  "I_ProductionReporter": "PageExamples/Patterns/Creational/Singleton/I_ProductionReporter.TcIO",
+  "I_RecipeControl": "PageExamples/Patterns/Creational/Singleton/I_RecipeControl.TcIO",
+  "I_RecipeSource": "PageExamples/Patterns/Creational/Singleton/I_RecipeSource.TcIO",
+  "MesReporter": "PageExamples/Patterns/Creational/Singleton/MesReporter.TcPOU",
+  "RecipeManager": "PageExamples/Patterns/Creational/Singleton/RecipeManager.TcPOU",
+  "RecipeScreen": "PageExamples/Patterns/Creational/Shared/RecipeScreen.TcPOU",
+  "ST_FillRecipe": "PageExamples/Patterns/Creational/Singleton/ST_FillRecipe.TcDUT",
+  "ST_FillResult": "PageExamples/Patterns/Creational/Singleton/ST_FillResult.TcDUT",
+  "SingletonMain": "PageExamples/Patterns/Creational/Singleton/SingletonMain.TcPOU",
+  "TestBase": "PageExamples/Patterns/Creational/Shared/TestBase.TcPOU"
+}

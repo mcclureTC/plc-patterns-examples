@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SingleSolenoidCylinder" Id="{d259e561-b000-d4e4-9635-e274fcaca860}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Template Method", section "Structured Text / 3. The
+    actuators".
+    https://mccluretc.github.io/DesignPatterns/patterns/template-method/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Role in the pattern: ConcreteClass. Implements the steps that differ.
+
+    Each derived block holds its own I/O and writes the four steps. Nothing
+    else.
+
+    Used here by: GVL_Devices, Gripper.
+*)
+FUNCTION_BLOCK SingleSolenoidCylinder EXTENDS ActuatorBase
+VAR
+    _Solenoid        : REFERENCE TO BOOL;
+    _ExtendedSensor  : REFERENCE TO BOOL;
+    _RetractedSensor : REFERENCE TO BOOL;
+END_VAR
+(*
+    SingleSolenoidCylinder
+
+    One solenoid with spring return: energized extends, de-energized retracts.
+    An end sensor at each end.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{cc43c58f-f88f-244b-4dfa-32915c2a3057}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains    : BOOL;
+    bInCopyCode     : BOOL;
+    Name            : STRING(32);
+    MoveTimeout     : TIME;
+    Solenoid        : REFERENCE TO BOOL;
+    ExtendedSensor  : REFERENCE TO BOOL;
+    RetractedSensor : REFERENCE TO BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Solenoid REF= Solenoid;
+_ExtendedSensor REF= ExtendedSensor;
+_RetractedSensor REF= RetractedSensor;
+Configure(Name := Name, MoveTimeout := MoveTimeout);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsWired" Id="{f8d36b4b-be3a-0795-a64c-ae9286678142}">
+      <Declaration><![CDATA[METHOD PROTECTED IsWired : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsWired := __ISVALIDREF(_Solenoid) AND __ISVALIDREF(_ExtendedSensor) AND __ISVALIDREF(_RetractedSensor);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DriveOutputs" Id="{971f638b-e51d-caa6-7cdf-c986483b3cd3}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveOutputs
+VAR_INPUT
+    Target : E_ActuatorTarget;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Solenoid := Target = E_ActuatorTarget.Extended;   // anything else: the spring retracts it
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsAtPosition" Id="{5af0e285-0f13-849a-c1e8-30ad4f8105e4}">
+      <Declaration><![CDATA[METHOD PROTECTED IsAtPosition : BOOL
+VAR_INPUT
+    Position : E_ActuatorTarget;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE Position OF
+    E_ActuatorTarget.Extended:
+        IsAtPosition := _ExtendedSensor AND NOT _RetractedSensor;
+    E_ActuatorTarget.Retracted:
+        IsAtPosition := _RetractedSensor AND NOT _ExtendedSensor;
+ELSE
+    IsAtPosition := FALSE;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DriveSafe" Id="{33d7b0f5-399e-e909-350b-cbd3a9481842}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveSafe
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Solenoid := FALSE;                                 // the spring takes it to the retracted end
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

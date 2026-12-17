@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="ModeAuthority" Id="{070620a9-4667-401e-9abb-5f41804cc729}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Proxy", section "Structured Text / 2. Who may command".
+    https://mccluretc.github.io/DesignPatterns/patterns/proxy/
+
+    The rule lives in one place. A machine where maintenance has a third key
+    switch changes this block, and nothing else.
+
+    Used here by: ProxyMain.
+*)
+FUNCTION_BLOCK ModeAuthority IMPLEMENTS I_CommandAuthority
+VAR
+    _IsManualMode : BOOL;
+END_VAR
+(*
+    ModeAuthority
+
+    Gives the sequence authority in auto and the operator authority in
+    manual. Nobody else has authority.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="HasAuthority" Id="{c03690ff-8fe2-a75d-06d7-0b38ae338260}">
+      <Declaration><![CDATA[METHOD PUBLIC HasAuthority : BOOL
+VAR_INPUT
+    Requester : E_CommandSource;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE Requester OF
+    E_CommandSource.Sequence:
+        HasAuthority := NOT _IsManualMode;
+    E_CommandSource.Manual:
+        HasAuthority := _IsManualMode;
+ELSE
+    HasAuthority := FALSE;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsManualMode" Id="{fb776bcd-403c-cefe-1948-fcb557be9037}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsManualMode : BOOL]]></Declaration>
+      <Get Name="Get" Id="{f39a8067-1c17-f309-2b44-0244c6efdc62}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsManualMode := _IsManualMode;
+]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{b6fbf2bc-2106-7484-1272-0187009c1d8f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_IsManualMode := IsManualMode;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+  </POU>
+</TcPlcObject>

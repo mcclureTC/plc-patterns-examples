@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_LevelSensor" Id="{34013efd-beb4-31ce-7079-d96ca1f704da}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Decorator", section "Structured Text / 1. The component
+    interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/decorator/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Role in the pattern: Component. What the Client uses, decorated or not.
+
+    I_LevelSensor from the Open/Closed page, unchanged:
+
+    Used here by: DrainTankCommand, FieldbusLevelSensor, FillSequence,
+    LevelBelowPermissive, RefillCommand.
+*)
+INTERFACE I_LevelSensor EXTENDS __SYSTEM.IQueryInterface
+(*
+    I_LevelSensor
+
+    What a sequence needs from a level sensor: the level in percent of the
+    tank, and whether that value can be trusted. Check IsValid before using
+    Level. Implemented by FieldbusLevelSensor (real), TankModel (simulated),
+    and LevelSensorRouter, which forwards to one of them.
+*)
+]]></Declaration>
+    <Property Name="Level" Id="{bf26d4fc-7157-a889-52b8-04cf182f78c4}">
+      <Declaration><![CDATA[PROPERTY Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{866d6338-9c8c-1c59-236d-7023a8da240e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{504b7ccc-9383-09de-5935-7c252b0c7199}">
+      <Declaration><![CDATA[PROPERTY IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{7769dc21-0f85-14e6-72da-189c2516ca17}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

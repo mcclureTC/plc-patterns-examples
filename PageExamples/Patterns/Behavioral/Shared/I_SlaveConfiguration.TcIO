@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_SlaveConfiguration" Id="{21ff71f5-5cea-587f-003f-44609d6865ab}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Execute / Busy / Done / Error", section "The machine
+    problem".
+    https://mccluretc.github.io/DesignPatterns/patterns/execute-busy-done-error/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    The Facade page put a SlaveStatus block in front of each EtherCAT
+    terminal. One of its parts verifies the terminal's CoE parameters: it
+    reads each one back from the terminal and compares it with what this
+    machine needs. The facade only knew it through an interface:
+
+    Used here by: SlaveStatus.
+*)
+INTERFACE I_SlaveConfiguration EXTENDS I_Diagnosable
+]]></Declaration>
+    <Method Name="StartVerification" Id="{a1f93480-727f-b73d-9109-6b7d1744ed3a}">
+      <Declaration><![CDATA[METHOD StartVerification            // read the CoE parameters back and compare; takes many cycles
+]]></Declaration>
+    </Method>
+    <Property Name="IsBusy" Id="{7287c7be-0617-6c05-cc78-85cbc46843ac}">
+      <Declaration><![CDATA[PROPERTY IsBusy : BOOL              // GET: a verification is running]]></Declaration>
+      <Get Name="Get" Id="{4a0d2261-d34c-e81c-d37e-c7aa531fae3f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsVerified" Id="{0dd93d51-b020-0130-e68f-86f877d5f5d6}">
+      <Declaration><![CDATA[PROPERTY IsVerified : BOOL          // GET: the last verification found every parameter as expected]]></Declaration>
+      <Get Name="Get" Id="{3a19d2cf-e11b-d510-5492-6d34f483b60e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

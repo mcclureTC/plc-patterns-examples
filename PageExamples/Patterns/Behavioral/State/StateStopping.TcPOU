@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="StateStopping" Id="{56daf14e-a02b-14b2-2b7a-a856cbf4e596}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "State", section "Structured Text / 4. The states".
+    https://mccluretc.github.io/DesignPatterns/patterns/state/
+
+    Role in the pattern: ConcreteState. The behavior of one state, and the
+    decision about which state comes next.
+
+    Each state is short, and everything about it is in one place.
+
+    Used here by: MachineMode.
+*)
+FUNCTION_BLOCK StateStopping EXTENDS StateBase
+VAR
+    _TimeoutTimer : TON;
+    _Timeout      : TIME := T#5S;
+END_VAR
+(*
+    Stopping: stops the conveyor on entry, then waits for it to confirm
+    it has stopped. Faults if that takes longer than _Timeout.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="OnEnter" Id="{af3c7d17-a0db-1940-6813-30ae1320031d}">
+      <Declaration><![CDATA[METHOD PUBLIC OnEnter
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_TimeoutTimer(IN := FALSE);
+Context.Conveyor.Stop();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Execute" Id="{76f78b53-fd51-a51b-fb6a-a1b5d1ee467a}">
+      <Declaration><![CDATA[METHOD PUBLIC Execute
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_TimeoutTimer(IN := TRUE, PT := _Timeout);
+
+IF Context.Conveyor.IsStopped THEN
+    Context.RequestTransition(Context.StoppedState);
+ELSIF _TimeoutTimer.Q THEN
+    Context.RequestTransition(Context.FaultedState);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{c444cede-0079-9add-7929-26e418ecb765}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{52e48880-d2f0-29b3-581b-9e32661b7005}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Stopping';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Equipment" Id="{3d5d4d37-5c8a-5499-b4c5-18323bbe2267}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "I: Interface Segregation", section "The usual version".
+    https://mccluretc.github.io/SOLID/interface-segregation/
+
+    The filling station now has a valve, a pump and a level sensor, and
+    someone decides every device should share one interface so they can all be
+    handled the same way:
+
+    The pump can do most of this. The valve can't:
+
+    Nothing else in this project uses it: it is the version the page starts
+    from, kept so it can be compared with what replaces it.
+*)
+INTERFACE I_Equipment EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="Start" Id="{acc61881-9091-abb7-678e-12556f7f71e8}">
+      <Declaration><![CDATA[METHOD Start
+]]></Declaration>
+    </Method>
+    <Method Name="Stop" Id="{97de4580-8c0b-e810-7fd9-96d2cb4d335d}">
+      <Declaration><![CDATA[METHOD Stop
+]]></Declaration>
+    </Method>
+    <Method Name="Reset" Id="{eea4c8d1-40e9-b9f6-a1e9-bd63d0164655}">
+      <Declaration><![CDATA[METHOD Reset
+]]></Declaration>
+    </Method>
+    <Method Name="SetSpeed" Id="{fe7b4539-2b17-4d2c-1f79-0dcd6a69550b}">
+      <Declaration><![CDATA[METHOD SetSpeed : BOOL
+VAR_INPUT
+    Speed : REAL;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="Home" Id="{d713e7f3-ac70-9d2a-68f6-e8d6f0dd28b2}">
+      <Declaration><![CDATA[METHOD Home : BOOL
+]]></Declaration>
+    </Method>
+    <Property Name="IsRunning" Id="{96c231dd-3d76-4f4d-645b-0879cabc580f}">
+      <Declaration><![CDATA[PROPERTY IsRunning      : BOOL]]></Declaration>
+      <Get Name="Get" Id="{637da231-026d-626c-e785-3e98edfaabeb}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{5e72e8b8-0f88-66d8-6dcc-7d8e86a6eb6f}">
+      <Declaration><![CDATA[PROPERTY HasFault       : BOOL]]></Declaration>
+      <Get Name="Get" Id="{6f552b58-2da1-efac-0b40-24b0190a0597}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{564a7f7c-ee8d-70f8-c431-0c85cd001cc9}">
+      <Declaration><![CDATA[PROPERTY FaultText      : STRING]]></Declaration>
+      <Get Name="Get" Id="{c7e89d1a-2b06-ede7-4783-bc1ffae47993}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="OperatingHours" Id="{af1c9698-11b8-420c-9789-deade9c34903}">
+      <Declaration><![CDATA[PROPERTY OperatingHours : LREAL]]></Declaration>
+      <Get Name="Get" Id="{43821534-30cf-340a-ebe7-a72bd25d31ae}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="Temperature" Id="{5e874899-5d6f-71fc-7478-ab600d1e286e}">
+      <Declaration><![CDATA[PROPERTY Temperature    : REAL]]></Declaration>
+      <Get Name="Get" Id="{92d360f6-9529-1b5f-8284-659925710365}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

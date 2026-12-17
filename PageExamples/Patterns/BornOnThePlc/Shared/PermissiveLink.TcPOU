@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="PermissiveLink" Id="{28808c93-acbb-8379-d14b-554622288bd9}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Chain of Responsibility", section "Structured Text / 2. The
+    link".
+    https://mccluretc.github.io/DesignPatterns/patterns/chain-of-responsibility/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Role in the pattern: Handler. Defines the request, Evaluate(), and holds
+    the successor: the next handler in the chain.
+
+    Every link passes the question on in the same way, so that part is written
+    once, in an abstract base. Each link only supplies its own check.
+
+    Used here by: LevelBelowPermissive, NoFaultPermissive, SignalPermissive,
+    ValveClosedPermissive.
+*)
+FUNCTION_BLOCK ABSTRACT PermissiveLink IMPLEMENTS I_Permissive
+VAR
+    _Next : I_Permissive;
+END_VAR
+(*
+    PermissiveLink
+
+    One link in a chain of permissives. Evaluate() asks this link's Check():
+    a refusal answers for the whole chain, otherwise the question goes to
+    the next link. The end of the chain allows.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{826ccca9-fc33-410f-e9f5-d67f3541bf90}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Next         : I_Permissive;      // 0 at the end of the chain
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Next := Next;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Evaluate" Id="{524bcdd2-b31b-2988-32ec-85fdbe9f065b}">
+      <Declaration><![CDATA[METHOD PUBLIC FINAL Evaluate : ST_Permission
+VAR
+    Own : ST_Permission;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Own := Check();
+IF NOT Own.IsAllowed THEN
+    Evaluate := Own;                  // this link answers for the chain
+ELSIF _Next <> 0 THEN
+    Evaluate := _Next.Evaluate();     // pass the question on
+ELSE
+    Evaluate := Own;                  // the end of the chain: allowed
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Check" Id="{52e9884e-e2ad-b201-401b-5aeb53ab35d0}">
+      <Declaration><![CDATA[METHOD PROTECTED ABSTRACT Check : ST_Permission
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Allow" Id="{609d0aea-5439-cba7-88af-fe58a782279e}">
+      <Declaration><![CDATA[METHOD PROTECTED Allow : ST_Permission
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Allow.IsAllowed := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Refuse" Id="{e2306f5c-3adf-51de-9956-2c325307596d}">
+      <Declaration><![CDATA[METHOD PROTECTED Refuse : ST_Permission
+VAR_INPUT
+    Reason : STRING(80);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Refuse.IsAllowed := FALSE;
+Refuse.Reason := Reason;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

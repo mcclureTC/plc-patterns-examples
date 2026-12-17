@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Runnable" Id="{1b4f8619-8504-afa5-3549-1f96497124b4}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "I: Interface Segregation", section "Applying it".
+    https://mccluretc.github.io/SOLID/interface-segregation/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Look at who calls the interface, and give each of them their own small
+    interface:
+
+    - Fill sequence: Open/close, or start/stop, and the confirmed state
+    - HMI faceplate and alarm list: A name, whether there is a fault, and the
+      fault text
+    - Fault reset button: A way to reset
+    - Maintenance screen: Operating hours
+    - Speed control: Set and read the speed
+
+    Used here by: I_Pump.
+*)
+INTERFACE I_Runnable EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="Start" Id="{ef1d1e7d-d226-9f77-5eb6-4cc8e39f2b42}">
+      <Declaration><![CDATA[METHOD Start
+]]></Declaration>
+    </Method>
+    <Method Name="Stop" Id="{b7fa810b-9f05-e36c-2f9d-ebe59f0df5b1}">
+      <Declaration><![CDATA[METHOD Stop
+]]></Declaration>
+    </Method>
+    <Property Name="IsRunning" Id="{ea7bc41b-487c-c51d-28e0-2297ddab9e8e}">
+      <Declaration><![CDATA[PROPERTY IsRunning : BOOL]]></Declaration>
+      <Get Name="Get" Id="{bb85ab41-68ca-4879-d7fc-4114b061591e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

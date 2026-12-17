@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="BeltConveyor" Id="{9d5c10a5-77a8-7453-082d-bb79f35d4caa}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "State", section "Structured Text / 6. Wiring it up".
+    https://mccluretc.github.io/DesignPatterns/patterns/state/
+
+    The real conveyor binds to its I/O through references passed to FB_init.
+    It has no cyclic work, so it has no CyclicLogic().
+
+    Used here by: StateMain.
+*)
+FUNCTION_BLOCK BeltConveyor IMPLEMENTS I_Conveyor
+VAR
+    _RunOutput       : REFERENCE TO BOOL;
+    _RunningFeedback : REFERENCE TO BOOL;
+    _IsConfigured    : BOOL;
+END_VAR
+(*
+    BeltConveyor
+
+    Drives one conveyor motor through a run output and reads its running
+    feedback. Both are bound through FB_init.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{63985472-6854-3cae-bc4a-b3662d6b8da4}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains    : BOOL;
+    bInCopyCode     : BOOL;
+    RunOutput       : REFERENCE TO BOOL;
+    RunningFeedback : REFERENCE TO BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_RunOutput REF= RunOutput;
+_RunningFeedback REF= RunningFeedback;
+_IsConfigured := __ISVALIDREF(RunOutput) AND __ISVALIDREF(RunningFeedback);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{33673918-6c63-d748-6008-60e084a7b178}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _IsConfigured THEN
+    _RunOutput := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{af270ee7-b0c4-d732-3b20-51e0242cfa44}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _IsConfigured THEN
+    _RunOutput := FALSE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsRunning" Id="{5d03284e-0006-9437-66fd-a5d042f458eb}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
+      <Get Name="Get" Id="{6b0c286f-d773-8a24-3e35-db0bb9a595e4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsRunning := _IsConfigured AND_THEN (_RunOutput AND _RunningFeedback);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsStopped" Id="{8cae7f7f-3d77-2232-66de-26b481f78b7b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsStopped : BOOL]]></Declaration>
+      <Get Name="Get" Id="{80026979-ecf7-c362-f215-1e376099d317}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsStopped := _IsConfigured AND_THEN NOT _RunningFeedback;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

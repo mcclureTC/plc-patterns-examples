@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_ValvePosition" Id="{daa4352c-e7c1-8960-896d-622f5a66c1e4}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Refactoring: one valve, three kinds", section "Step 3: Give
+    what differs a block of its own".
+    https://mccluretc.github.io/GettingStarted/refactoring-a-valve/
+
+    What differs between the three kinds is the answer to one question: has
+    the valve reached the position it was commanded to? That question becomes
+    an interface of its own:
+
+    Used here by: NoSwitchPosition, OpenSwitchPosition, SolenoidValve,
+    TwoSwitchPosition.
+*)
+INTERFACE I_ValvePosition EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="IsReached" Id="{708a50de-47bc-56a8-4ce8-79c5dfe49649}">
+      <Declaration><![CDATA[// Has the valve reached the position it was commanded to?
+METHOD IsReached : BOOL
+VAR_INPUT
+    CommandedOpen : BOOL;     // the command
+    CommandedFor  : LTIME;    // how long ago it was given
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

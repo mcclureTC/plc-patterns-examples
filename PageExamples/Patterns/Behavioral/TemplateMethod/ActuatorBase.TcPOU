@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="ActuatorBase" Id="{59010483-6ed0-a4e4-0936-f818f303ae61}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Template Method", section "Structured Text / 2. The
+    abstract base".
+    https://mccluretc.github.io/DesignPatterns/patterns/template-method/
+
+    Role in the pattern: AbstractClass. Holds the template method, and
+    declares the steps it calls.
+
+    The base holds everything the actuators share. The steps that differ are
+    declared ABSTRACT, with no body.
+
+    Used here by: DoubleSolenoidCylinder, SingleSolenoidCylinder, SpyActuator.
+*)
+FUNCTION_BLOCK ABSTRACT ActuatorBase IMPLEMENTS I_Actuator
+VAR
+    _Name         : STRING(32);
+    _MoveTimeout  : TIME := T#2S;
+    _Target       : E_ActuatorTarget;
+    _IsInPosition : BOOL;
+    _HasFault     : BOOL;
+    _FaultText    : STRING(80);
+    _MoveTimer    : TON;
+    _SettleTimer  : TON;
+END_VAR
+(*
+    ActuatorBase
+
+    The move-and-supervise skeleton shared by every actuator. CyclicLogic() is
+    the template: it drives toward the target, checks arrival, supervises the
+    move time, goes safe on a fault and lets the actuator settle.
+
+    Derived blocks implement IsWired, DriveOutputs, IsAtPosition and DriveSafe,
+    may override SettleTime, and call Configure() from their FB_init.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="CyclicLogic" Id="{af303987-aa27-fb35-3c62-1a4e60edb2cb}">
+      <Declaration><![CDATA[METHOD PUBLIC FINAL CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Not wired: report it, touch nothing
+IF NOT IsWired() THEN
+    _HasFault := TRUE;
+    _FaultText := 'I/O not wired';
+    RETURN;
+END_IF
+
+// Faulted: only the safe outputs, until Reset()
+IF _HasFault THEN
+    DriveSafe();
+    RETURN;
+END_IF
+
+// Drive toward the target, and check whether it has arrived
+DriveOutputs(Target := _Target);
+_IsInPosition := IsAtPosition(Position := _Target);
+
+// Supervise the move: the same rule for every actuator
+_MoveTimer(IN := (_Target <> E_ActuatorTarget.None) AND NOT _IsInPosition, PT := _MoveTimeout);
+IF _MoveTimer.Q THEN
+    _HasFault := TRUE;
+    _FaultText := 'Move did not finish in time';
+    DriveSafe();
+    RETURN;
+END_IF
+
+// Let it settle before reporting the position
+_SettleTimer(IN := _IsInPosition, PT := SettleTime);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsWired" Id="{92842807-794d-958c-e20e-0cad6c3fc76a}">
+      <Declaration><![CDATA[METHOD PROTECTED ABSTRACT IsWired : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DriveOutputs" Id="{01eeb4cb-63bc-02d6-f402-4917f51bd916}">
+      <Declaration><![CDATA[METHOD PROTECTED ABSTRACT DriveOutputs
+VAR_INPUT
+    Target : E_ActuatorTarget;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsAtPosition" Id="{e5621579-98ff-4a19-d242-52f93bb02606}">
+      <Declaration><![CDATA[METHOD PROTECTED ABSTRACT IsAtPosition : BOOL
+VAR_INPUT
+    Position : E_ActuatorTarget;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DriveSafe" Id="{231ebfd7-c0b4-a84e-9ca6-89c0c7266cd2}">
+      <Declaration><![CDATA[METHOD PROTECTED ABSTRACT DriveSafe
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="SettleTime" Id="{756e83ef-0ba2-33b8-41f9-f2a5de2ae7b7}">
+      <Declaration><![CDATA[PROPERTY PROTECTED SettleTime : TIME]]></Declaration>
+      <Get Name="Get" Id="{84d8f638-1d95-f253-39ff-07b93c91401d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[SettleTime := T#0S;           // most actuators report as soon as the sensor confirms
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="Configure" Id="{b87f487f-2afa-4e11-3106-3d3fd252daa8}">
+      <Declaration><![CDATA[METHOD PROTECTED Configure
+VAR_INPUT
+    Name        : STRING(32);
+    MoveTimeout : TIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+_MoveTimeout := MoveTimeout;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Extend" Id="{d247db8c-1a42-ec21-9086-a85f6b46c223}">
+      <Declaration><![CDATA[METHOD PUBLIC Extend
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[MoveTo(Target := E_ActuatorTarget.Extended);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Retract" Id="{29d10093-8e01-16bd-2bab-88815e7a0fba}">
+      <Declaration><![CDATA[METHOD PUBLIC Retract
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[MoveTo(Target := E_ActuatorTarget.Retracted);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="MoveTo" Id="{51f3b196-b0cc-9f9f-409a-efdd5f294fc1}">
+      <Declaration><![CDATA[METHOD PRIVATE MoveTo
+VAR_INPUT
+    Target : E_ActuatorTarget;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _HasFault OR Target = _Target THEN
+    RETURN;                        // faulted: Reset() first. Same target: keep the move running.
+END_IF
+_Target := Target;
+_MoveTimer(IN := FALSE);           // every new move gets the full timeout
+_SettleTimer(IN := FALSE);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{7f38b01c-52ea-b0e1-f384-61346faa46b9}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_HasFault := FALSE;
+_FaultText := '';
+_Target := E_ActuatorTarget.None;
+_MoveTimer(IN := FALSE);
+_SettleTimer(IN := FALSE);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsExtended" Id="{dfcea13a-c1f0-29ae-cd00-1b62ae41c1a6}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsExtended : BOOL]]></Declaration>
+      <Get Name="Get" Id="{b07ce670-b3c3-a06e-df7a-d1898b817d3e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsExtended := NOT _HasFault AND _Target = E_ActuatorTarget.Extended AND _SettleTimer.Q;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsRetracted" Id="{dcc4a583-ebfe-276d-5854-345488d82fd0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsRetracted : BOOL]]></Declaration>
+      <Get Name="Get" Id="{95f0ea4a-d48d-937c-0024-9824ca38910a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsRetracted := NOT _HasFault AND _Target = E_ActuatorTarget.Retracted AND _SettleTimer.Q;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{c93b73bf-63ab-16b7-cf7f-cffd1117b3c7}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{6fbd2256-6d96-bf49-a878-2581fbaf39e4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := _HasFault;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{4587a62c-025a-bdc0-21a7-a323e8e5f1c2}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{d4b3d29d-814c-2f0b-803b-ba3f6e6ea74a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{d9193341-3159-e6ca-c8ac-aebcc8bdf815}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{4ae85a2b-19f2-1a78-b552-6e0792575642}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

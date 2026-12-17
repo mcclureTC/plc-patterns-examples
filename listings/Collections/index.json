@@ -1,0 +1,22 @@
+{
+  "DeviceList": "PageExamples/Collections/Collections/Lists/DeviceList.TcPOU",
+  "DeviceListKeepsOrderOnRemoveTest": "PageExamples/Collections/Collections/Lists/DeviceListKeepsOrderOnRemoveTest.TcPOU",
+  "DeviceStub": "PageExamples/Collections/Collections/Shared/DeviceStub.TcPOU",
+  "E_AlarmChange": "PageExamples/Collections/Collections/Shared/E_AlarmChange.TcDUT",
+  "E_CleanStep": "PageExamples/Collections/Collections/Stacks/E_CleanStep.TcDUT",
+  "E_Severity": "PageExamples/Collections/Collections/Shared/E_Severity.TcDUT",
+  "E_Station": "PageExamples/Collections/Collections/Lookup/E_Station.TcDUT",
+  "EventFifo": "PageExamples/Collections/Collections/LibraryBlocks/EventFifo.TcPOU",
+  "I_Diagnosable": "PageExamples/Collections/Collections/Shared/I_Diagnosable.TcIO",
+  "I_Resettable": "PageExamples/Collections/Collections/Shared/I_Resettable.TcIO",
+  "PartQueue": "PageExamples/Collections/Collections/Queues/PartQueue.TcPOU",
+  "PartQueueIsFirstInFirstOutTest": "PageExamples/Collections/Collections/Queues/PartQueueIsFirstInFirstOutTest.TcPOU",
+  "RecipeIndex": "PageExamples/Collections/Collections/Lookup/RecipeIndex.TcPOU",
+  "RecipeIndexFindsWhatWasAddedTest": "PageExamples/Collections/Collections/Lookup/RecipeIndexFindsWhatWasAddedTest.TcPOU",
+  "ReturnStack": "PageExamples/Collections/Collections/Stacks/ReturnStack.TcPOU",
+  "ReturnStackReturnsInReverseOrderTest": "PageExamples/Collections/Collections/Stacks/ReturnStackReturnsInReverseOrderTest.TcPOU",
+  "ST_AlarmEvent": "PageExamples/Collections/Collections/Shared/ST_AlarmEvent.TcDUT",
+  "ST_PartRecord": "PageExamples/Collections/Collections/Queues/ST_PartRecord.TcDUT",
+  "ST_RecipeIndexEntry": "PageExamples/Collections/Collections/Lookup/ST_RecipeIndexEntry.TcDUT",
+  "TestBase": "PageExamples/Collections/Collections/Shared/TestBase.TcPOU"
+}

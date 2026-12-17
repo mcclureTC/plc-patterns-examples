@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Conveyor" Id="{267936e0-821b-1fdb-b7f2-d94564193a47}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "State", section "Structured Text / 1. The equipment
+    interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/state/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    States control the conveyor through an interface, not through I/O
+    variables. This is what lets you test the mode logic without hardware
+    later on.
+
+    Used here by: BeltConveyor, FakeConveyor, MachineMain.
+*)
+INTERFACE I_Conveyor EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="Start" Id="{ce14b372-df21-e3dc-7322-272f05981a77}">
+      <Declaration><![CDATA[METHOD Start
+]]></Declaration>
+    </Method>
+    <Method Name="Stop" Id="{e804a693-a0df-5d2d-8537-df5244d36a5c}">
+      <Declaration><![CDATA[METHOD Stop
+]]></Declaration>
+    </Method>
+    <Property Name="IsRunning" Id="{509ac53e-0886-33e3-6be9-b0bc1cd5b312}">
+      <Declaration><![CDATA[PROPERTY IsRunning : BOOL   // GET only]]></Declaration>
+      <Get Name="Get" Id="{bf18a86d-0304-5da8-4f8d-ae0d7da4c402}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsStopped" Id="{b5742684-6c43-291c-b0b6-2917599b9eb8}">
+      <Declaration><![CDATA[PROPERTY IsStopped : BOOL   // GET only]]></Declaration>
+      <Get Name="Get" Id="{e6ace511-2b03-bdb8-e90b-313959850ae9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

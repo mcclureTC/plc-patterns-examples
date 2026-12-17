@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_ResetA" Id="{727ed35b-8892-4bab-d96b-d721088da771}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Combining interfaces", section "When two interfaces use the
+    same name / When an interface extends two that conflict".
+    https://mccluretc.github.io/Interfaces/combining/
+
+    An interface can extend two interfaces that declare the same member, and
+    the result depends on the signatures:
+
+    - Same signature: no problem. The combined interface has one Reset(), and
+      a block implements it once.
+    - Different signatures: the combined interface still compiles, and that's
+      the trap.
+
+    Used here by: I_Clash.
+*)
+INTERFACE I_ResetA
+]]></Declaration>
+    <Method Name="Reset" Id="{eec6e070-5346-397b-c769-5e904e48e73f}">
+      <Declaration><![CDATA[METHOD Reset : BOOL                 // no inputs
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

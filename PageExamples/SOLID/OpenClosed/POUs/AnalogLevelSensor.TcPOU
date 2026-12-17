@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="AnalogLevelSensor" Id="{29b48e12-e6a4-bcf8-73b4-2f4b68f2d97a}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "O: Open/Closed", section "Applying it".
+    https://mccluretc.github.io/SOLID/open-closed/
+
+    Then give each sensor type its own function block that implements it. Each
+    one asks FB_init for exactly the I/O it needs, and nothing else.
+    (Filtering is left out here to keep the focus on the interface.)
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK AnalogLevelSensor IMPLEMENTS I_LevelSensor
+VAR
+    _RawValue     : REFERENCE TO INT;
+    _RawFullScale : INT;
+    _IsConfigured : BOOL;
+END_VAR
+(* AnalogLevelSensor: a 4–20 mA level sensor on an analog input card. *)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{a991fa04-a689-2e42-ac67-c1619111c6e6}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    RawValue     : REFERENCE TO INT;
+    RawFullScale : INT;      // raw value at 100 %; depends on the card
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_RawValue REF= RawValue;
+_RawFullScale := RawFullScale;
+_IsConfigured := __ISVALIDREF(RawValue) AND RawFullScale > 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsValid" Id="{b591eb9a-7a4e-c62e-51b4-d617a8de49f6}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c07aaa68-c1e7-6e9b-edec-477e91c735f2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsConfigured AND_THEN (_RawValue >= 0 AND _RawValue <= _RawFullScale);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Level" Id="{ad279811-3910-9519-c986-2acf452c1d90}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{6a0e1aff-e68a-4fcf-aa95-d9cfce42aee8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF IsValid THEN
+    Level := LIMIT(0.0, INT_TO_REAL(_RawValue) / INT_TO_REAL(_RawFullScale) * 100.0, 100.0);
+ELSE
+    Level := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

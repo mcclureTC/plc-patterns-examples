@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FillByWeight" Id="{7596ede1-56c0-adbd-7b33-7ae41cb53610}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Strategy", section "Structured Text / 3. The strategies".
+    https://mccluretc.github.io/DesignPatterns/patterns/strategy/
+
+    Role in the pattern: ConcreteStrategy. One way of doing the job each, with
+    its own sensor and its own rules.
+
+    Each strategy is complete in itself. Everything about filling by weight is
+    in FillByWeight, and nowhere else.
+
+    Used here by: FillByWeightTest, StrategyMain.
+*)
+FUNCTION_BLOCK FillByWeight IMPLEMENTS I_FillStrategy
+VAR
+    _Scale        : I_WeightSensor;
+    _Preact       : REAL;            // kg still falling when the valve closes
+    _Target       : REAL;            // kg
+    _Tare         : REAL;            // kg in the tank when the fill started
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    FillByWeight
+
+    The fill is complete when the weight added since Start reaches the target,
+    in kg. Closes early by the preact, the product still in the air between
+    the valve and the tank when the valve shuts.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{3acb3f50-3249-3813-5607-e833394b79f9}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Scale        : I_WeightSensor;
+    Preact       : REAL;             // kg, measured on the machine
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Scale := Scale;
+_Preact := MAX(0.0, Preact);
+_IsConfigured := Scale <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{6867157f-ffab-a2cb-d2ef-5a87b6e9fbea}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+VAR_INPUT
+    Target : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Target := MAX(0.0, Target);
+IF IsMeasurementValid THEN
+    _Tare := _Scale.Weight;          // whatever is already in the tank doesn't count
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsMeasurementValid" Id="{fc97884b-63ea-149e-2813-2c64dac232a0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsMeasurementValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c9e01081-417c-395e-c37d-502c1b290c7e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsMeasurementValid := _IsConfigured AND_THEN _Scale.IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsComplete" Id="{6df2ed26-82ba-7904-7823-7a2d9cce3c6f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsComplete : BOOL]]></Declaration>
+      <Get Name="Get" Id="{1fc4008a-6743-0a5f-45c0-a2ded95d9a99}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsComplete := IsMeasurementValid AND_THEN (_Scale.Weight - _Tare >= _Target - _Preact);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Progress" Id="{7d173bfe-7652-d2ba-cfff-6fa027aa00c5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Progress : REAL]]></Declaration>
+      <Get Name="Get" Id="{ed2639b9-dd96-f2a2-5b0c-7a2df7a0da43}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF IsMeasurementValid AND_THEN _Target > 0.0 THEN
+    Progress := LIMIT(0.0, (_Scale.Weight - _Tare) / _Target * 100.0, 100.0);
+ELSE
+    Progress := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Unit" Id="{b473a61a-cbe6-c12c-52af-a7e09550f450}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Unit : STRING(8)]]></Declaration>
+      <Get Name="Get" Id="{f40bb404-eb28-47d4-6057-989608007e72}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Unit := 'kg';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{bc50a44e-9748-e418-c214-af09e4c21f57}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING(32)]]></Declaration>
+      <Get Name="Get" Id="{6b659e67-3ce7-98b0-05a1-02f07a2d9cac}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'By weight';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

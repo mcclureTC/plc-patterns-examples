@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Cyclic" Id="{5b4e6fd9-ee0e-589e-14cb-236f3d98a570}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Composite", section "When the tree also runs the machine /
+    A group that runs its children".
+    https://mccluretc.github.io/DesignPatterns/patterns/composite/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Running is one more operation that travels down the tree, so, as Adding an
+    operation says, it costs the group one interface:
+
+    Used here by: I_Valve.
+*)
+INTERFACE I_Cyclic EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="CyclicLogic" Id="{8e6daa68-0eb8-fcbc-6dde-17d20f34555c}">
+      <Declaration><![CDATA[// Called once per scan, by whoever owns this block's place in the call order.
+METHOD CyclicLogic
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

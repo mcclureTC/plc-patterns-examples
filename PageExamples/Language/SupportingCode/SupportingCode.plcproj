@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <FileVersion>1.0.0.0</FileVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{dab7a657-7087-43be-8c52-882e01255701}</ProjectGuid>
+    <SubObjectsSortedByName>True</SubObjectsSortedByName>
+    <DownloadApplicationInfo>true</DownloadApplicationInfo>
+    <WriteProductVersion>true</WriteProductVersion>
+    <GenerateTpy>false</GenerateTpy>
+    <Name>SupportingCode</Name>
+    <ProgramVersion>3.1.4026.21</ProgramVersion>
+    <Application>{097296f8-22c6-4103-a640-53755b43f8ca}</Application>
+    <TypeSystem>{e6730b71-2780-4eb2-8401-991f55d3f918}</TypeSystem>
+    <Implicit_Task_Info>{ccd68723-fc85-447d-b6c2-f426efb8ef15}</Implicit_Task_Info>
+    <Implicit_KindOfTask>{cd4ff170-a222-4d50-89f2-82bae9dbf393}</Implicit_KindOfTask>
+    <Implicit_Jitter_Distribution>{2f74ba9e-3144-49b4-8a32-527824e9b550}</Implicit_Jitter_Distribution>
+    <LibraryReferences>{965d2d5d-fb26-4a84-889d-34f909978c8c}</LibraryReferences>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="POUs\ActuatorRouter.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\ClampedPickAndPlaceSequence.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\ConfigurationSpy.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\DiagnosableStub.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\FakeEquipmentModule.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\FlushLineCommand.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\IndexTableDrive.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\IndexerFake.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\LevelSensorRouter.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\LoadCellScale.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\ManualValvePanel.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\NoFeedbackValve.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\PickAndPlaceSequence.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\PulseFlowMeter.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\RecipeScreen.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\RefillCommand.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\SimulatedActuator.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\SimulatedAnalogInput.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\SimulatedScale.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\SolenoidValve.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\TableStationStub.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\ActuatorBase.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\E_ActuatorTarget.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\E_DeviceSource.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\E_FillMethod.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\E_OperationState.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Actuator.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_AnalogInput.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Clock.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Command.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Cyclic.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Diagnosable.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_EquipmentModule.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_FillValve.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_FlowMeter.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Indexer.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_LevelSensor.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_RecipeControl.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_Resettable.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_SlaveConfiguration.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_TableStation.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\I_WeightSensor.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Shared\ST_FillRecipe.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Types\E_ClampedPickStep.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Types\E_PickStep.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Types\ST_VDrvIo.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="POUs" />
+    <Folder Include="Shared" />
+    <Folder Include="Types" />
+  </ItemGroup>
+  <ItemGroup>
+    <PlaceholderReference Include="Tc2_Standard">
+      <DefaultResolution>Tc2_Standard, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc2_Standard</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc3_Module">
+      <DefaultResolution>Tc3_Module, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc3_Module</Namespace>
+      <SystemLibrary>true</SystemLibrary>
+    </PlaceholderReference>
+  </ItemGroup>
+  <ProjectExtensions>
+    <PlcProjectOptions>
+      <XmlArchive>
+  <Data>
+    <o xml:space="preserve" t="OptionKey">
+      <v n="Name">"&lt;ProjectRoot&gt;"</v>
+      <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
+        <v>{29BD8D0C-3586-4548-BB48-497B9A01693F}</v>
+        <o>
+          <v n="Name">"{29BD8D0C-3586-4548-BB48-497B9A01693F}"</v>
+          <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
+            <v>NamingConventions</v>
+            <o>
+              <v n="Name">"NamingConventions"</v>
+              <d n="SubKeys" t="Hashtable" />
+              <d n="Values" t="Hashtable" />
+            </o>
+            <v>Rules</v>
+            <o>
+              <v n="Name">"Rules"</v>
+              <d n="SubKeys" t="Hashtable" />
+              <d n="Values" t="Hashtable" />
+            </o>
+          </d>
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{40450F57-0AA3-4216-96F3-5444ECB29763}</v>
+        <o>
+          <v n="Name">"{40450F57-0AA3-4216-96F3-5444ECB29763}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{8A0FB252-96EB-4DCC-A5B4-B4804D05E2D6}</v>
+        <o>
+          <v n="Name">"{8A0FB252-96EB-4DCC-A5B4-B4804D05E2D6}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>WriteLineIDs</v>
+            <v>False</v>
+          </d>
+        </o>
+        <v>{8F99A816-E488-41E4-9FA3-846536012284}</v>
+        <o>
+          <v n="Name">"{8F99A816-E488-41E4-9FA3-846536012284}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="String">
+            <v>DisabledWarningIds</v>
+            <v>410,5410</v>
+          </d>
+        </o>
+        <v>{eeeeeeee-3909-4298-8022-501ac3238667}</v>
+        <o>
+          <v n="Name">"{eeeeeeee-3909-4298-8022-501ac3238667}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" />
+        </o>
+        <v>{F66C7017-BDD8-4114-926C-81D6D687E35F}</v>
+        <o>
+          <v n="Name">"{F66C7017-BDD8-4114-926C-81D6D687E35F}"</v>
+          <d n="SubKeys" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>CalcActiveTransOnly</v>
+            <v>True</v>
+          </d>
+        </o>
+      </d>
+      <d n="Values" t="Hashtable" />
+    </o>
+  </Data>
+  <TypeList>
+    <Type n="Boolean">System.Boolean</Type>
+    <Type n="Hashtable">System.Collections.Hashtable</Type>
+    <Type n="OptionKey">{54dd0eac-a6d8-46f2-8c27-2f43c7e49861}</Type>
+    <Type n="String">System.String</Type>
+  </TypeList>
+</XmlArchive>
+    </PlcProjectOptions>
+  </ProjectExtensions>
+</Project>

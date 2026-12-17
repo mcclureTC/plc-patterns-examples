@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="E_StepOperation" Id="{babaca8f-d3cd-fefb-0cfb-bfc4d2ff5a28}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Interpreter", section "What to use instead: steps as data".
+    https://mccluretc.github.io/DesignPatterns/patterns/interpreter/
+
+    Do the parsing where text is easy (the HMI, a PC tool, an engineering
+    script) and give the PLC structured steps: an operation from an
+    enumeration, and its parameters.
+
+    Used here by: ST_RecipeStep.
+*)
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_StepOperation :
+(
+    Undefined := 0,
+    Fill      := 1,     // Value: target level, percent
+    Mix       := 2,     // Duration: how long
+    Drain     := 3,
+    Wait      := 4      // Duration: how long
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

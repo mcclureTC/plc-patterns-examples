@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Actuator" Id="{5d984b61-556d-d1e7-3e49-4f4fd26c2e70}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Template Method", section "Structured Text / 1. The
+    interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/template-method/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Code that uses an actuator depends on this, and on nothing else. It reuses
+    I_Diagnosable and I_Resettable from the Interface Segregation page, so
+    HasFault, FaultText, Name and Reset() are declared once.
+
+    Used here by: ActuatorBase.
+*)
+INTERFACE I_Actuator EXTENDS I_Diagnosable, I_Resettable
+(*
+    I_Actuator
+
+    A two-position actuator: a cylinder, a gripper, a clamp. Extend() and
+    Retract() request a move; IsExtended and IsRetracted report the confirmed
+    position. A sequence is given I_Actuator and never knows which kind it
+    moves. ActuatorBase holds what all kinds share.
+*)
+]]></Declaration>
+    <Method Name="Extend" Id="{3c4ff7ce-370f-0136-6825-8ed22b78d5c2}">
+      <Declaration><![CDATA[METHOD Extend
+]]></Declaration>
+    </Method>
+    <Method Name="Retract" Id="{f88d41e2-ff8d-25ee-5bbf-fc8fcdffa69a}">
+      <Declaration><![CDATA[METHOD Retract
+]]></Declaration>
+    </Method>
+    <Property Name="IsExtended" Id="{955553c6-0d80-91b6-0ecb-e14db17d8a80}">
+      <Declaration><![CDATA[PROPERTY IsExtended : BOOL]]></Declaration>
+      <Get Name="Get" Id="{29d6f529-56aa-5e76-6a9c-0a6d806c2bc1}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsRetracted" Id="{c7fd60d9-88f5-b641-4a89-8427348e1bc0}">
+      <Declaration><![CDATA[PROPERTY IsRetracted : BOOL]]></Declaration>
+      <Get Name="Get" Id="{a794d3ec-8457-2b15-5567-9cce14301567}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

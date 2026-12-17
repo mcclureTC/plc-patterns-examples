@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="CommandRunner" Id="{a16fcaee-51dc-5000-ee0e-c5769125958d}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Command", section "Structured Text / 3. The invoker".
+    https://mccluretc.github.io/DesignPatterns/patterns/command/
+
+    Role in the pattern: Invoker. Asks commands to run, one at a time, and
+    knows nothing about what they do.
+
+    Read it without thinking about tanks, because it doesn't. Nothing in
+    CommandRunner would change for a robot cell or a packaging line.
+
+    Record() keeps only the last result, which is enough for a status line on
+    the HMI. A real machine would also raise an event for each command that
+    ends, which is exactly what the Observer pattern is for.
+
+    Used here by: CommandMain, CommandRunnerRunsInOrderTest.
+*)
+FUNCTION_BLOCK CommandRunner
+VAR CONSTANT
+    Capacity : DINT := 4;
+END_VAR
+VAR
+    _Queue        : ARRAY[0..Capacity - 1] OF I_Command;
+    _Head         : DINT;              // index of the next command to start
+    _Count        : DINT;              // commands waiting
+    _Current      : I_Command;         // the running command, or 0
+    _LastName     : STRING;
+    _LastOutcome  : E_OperationState;
+    _LastText     : STRING;
+    _Completed    : UDINT;
+END_VAR
+(*
+    CommandRunner
+
+    Runs I_Command objects one at a time, in the order they were queued.
+    Refuses a command that is already queued or running, and refuses when
+    full. Records how the last command ended. Call CyclicLogic() once per
+    scan; it is the only caller of a command's CyclicLogic().
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Enqueue" Id="{567917b1-9773-65da-6c2f-997cfe30d9a3}">
+      <Declaration><![CDATA[METHOD PUBLIC Enqueue : BOOL
+VAR_INPUT
+    Command : I_Command;
+END_VAR
+VAR
+    i : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Command = 0 OR _Count >= Capacity OR Command = _Current THEN
+    Enqueue := FALSE;
+    RETURN;
+END_IF
+FOR i := 0 TO _Count - 1 DO          // the same instance can't be queued twice
+    IF _Queue[(_Head + i) MOD Capacity] = Command THEN
+        Enqueue := FALSE;
+        RETURN;
+    END_IF
+END_FOR
+_Queue[(_Head + _Count) MOD Capacity] := Command;
+_Count := _Count + 1;
+Enqueue := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="AbortAll" Id="{8404a0e2-13a9-7258-9cf1-864f61287419}">
+      <Declaration><![CDATA[METHOD PUBLIC AbortAll
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Current <> 0 THEN
+    _Current.Abort();
+    Record(Command := _Current);
+    _Current := 0;
+END_IF
+_Count := 0;                          // waiting commands are discarded, not started
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{7b09df04-f3f6-dfa1-0c64-b81bf47f202b}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Current = 0 AND _Count > 0 THEN
+    _Current := _Queue[_Head];
+    _Queue[_Head] := 0;
+    _Head := (_Head + 1) MOD Capacity;
+    _Count := _Count - 1;
+    _Current.Start();
+END_IF
+
+IF _Current = 0 THEN
+    RETURN;
+END_IF
+
+_Current.CyclicLogic();
+IF _Current.State = E_OperationState.Done OR _Current.State = E_OperationState.Error THEN
+    Record(Command := _Current);
+    _Current := 0;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Record" Id="{517a056a-7d13-bb79-4c20-32c7b2627d8a}">
+      <Declaration><![CDATA[METHOD PRIVATE Record
+VAR_INPUT
+    Command : I_Command;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_LastName := Command.Name;
+_LastOutcome := Command.State;
+_LastText := Command.FaultText;
+_Completed := _Completed + 1;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsBusy" Id="{900c25cd-9c57-075f-4787-5e21c15a0567}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsBusy : BOOL]]></Declaration>
+      <Get Name="Get" Id="{dc9ea053-9d02-b247-56a7-50131f6a2f3f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsBusy := _Current <> 0;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="CurrentName" Id="{c877f2e7-bbc6-b180-a449-b40794452991}">
+      <Declaration><![CDATA[PROPERTY PUBLIC CurrentName : STRING]]></Declaration>
+      <Get Name="Get" Id="{96dc07fc-7ef6-7a99-410c-f2d50b06e173}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _Current <> 0 THEN
+    CurrentName := _Current.Name;
+ELSE
+    CurrentName := '';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="WaitingCount" Id="{2c24ee3b-a267-9b10-8825-05d33009ea0f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC WaitingCount : DINT]]></Declaration>
+      <Get Name="Get" Id="{99d6e5ef-8d16-c8a3-f497-d5263db75112}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[WaitingCount := _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="LastName" Id="{8b5dab61-237a-c1dd-4f11-ed5d26f7513f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC LastName : STRING]]></Declaration>
+      <Get Name="Get" Id="{1a490c3c-1ae8-1daa-5a28-3c64d364dfe5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[LastName := _LastName;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="LastOutcome" Id="{d8caa6f4-8636-6c13-ab8a-cdc69099fce6}">
+      <Declaration><![CDATA[PROPERTY PUBLIC LastOutcome : E_OperationState]]></Declaration>
+      <Get Name="Get" Id="{f8e04e4a-96e5-c291-6dec-be27961e40fd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[LastOutcome := _LastOutcome;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="LastText" Id="{54505307-e5dd-f4d7-39b2-ae4c7787d741}">
+      <Declaration><![CDATA[PROPERTY PUBLIC LastText : STRING]]></Declaration>
+      <Get Name="Get" Id="{733c4440-932f-eb30-ed1e-98d4b327d687}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[LastText := _LastText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

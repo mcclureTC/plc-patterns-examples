@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="BeltConveyorStartTest" Id="{2dbbad4c-718f-24d4-c998-ce4aa08f61e9}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Test doubles", section "The cheapest double: a variable".
+    https://mccluretc.github.io/Testing/test-doubles/
+
+    Blocks that receive their I/O as references through FB_init don't need a
+    double for their I/O at all. The test declares ordinary variables and
+    binds the block to them:
+
+    No program in this project runs this test. To run it, declare it in a test
+    program and call it there.
+*)
+FUNCTION_BLOCK BeltConveyorStartTest EXTENDS TestBase
+VAR
+    _RunOutput       : BOOL;
+    _RunningFeedback : BOOL;
+    _Conveyor        : BeltConveyor(RunOutput := _RunOutput,
+                                    RunningFeedback := _RunningFeedback);
+END_VAR
+(*
+    BeltConveyorStartTest
+
+    Start() energizes the run output; IsRunning follows the feedback.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Run" Id="{c2a55d7c-1895-c696-9f6d-d4104422c058}">
+      <Declaration><![CDATA[METHOD PUBLIC Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Conveyor.Start();
+Check(_RunOutput, 'Start() energizes the run output');
+Check(NOT _Conveyor.IsRunning, 'not running until the feedback confirms');
+
+_RunningFeedback := TRUE;                     // the contactor pulls in
+Check(_Conveyor.IsRunning, 'running once the feedback confirms');
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

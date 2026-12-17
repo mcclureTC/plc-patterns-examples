@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SdoAccessFake" Id="{29b46012-17b4-5734-98b2-10ce907c6025}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Execute / Busy / Done / Error", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/execute-busy-done-error/
+
+    The two layers test separately. The adapter wraps a library block that
+    needs a real EtherCAT master, so it's tested on a rig, as an integration
+    test. Everything above it depends only on I_SdoAccess, so a fake makes it
+    testable at a desk, and the fake can do what a real terminal rarely does
+    on demand: fail.
+
+    Used here by: CoeVerificationReportsMismatchTest.
+*)
+FUNCTION_BLOCK SdoAccessFake IMPLEMENTS I_SdoAccess
+VAR
+    _Values     : ARRAY[0..7] OF UDINT;   // answers, in the order reads are started
+    _FailAt     : INT := -1;              // the read that fails; -1 for none
+    _ReadCount  : INT;
+    _ScansLeft  : INT;
+    _Value      : UDINT;
+    _State      : E_OperationState;
+    _StartCalls : UDINT;
+END_VAR
+(*
+    SdoAccessFake
+
+    Answers each read with the next value the test supplied, two scans
+    after it's started, or fails the read the test chose.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="SetAnswer" Id="{ccbc09d7-a5c7-1045-885d-963581c18f79}">
+      <Declaration><![CDATA[METHOD PUBLIC SetAnswer
+VAR_INPUT
+    ReadNumber : INT;
+    Value      : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Values[ReadNumber] := Value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FailRead" Id="{0de415bc-58c9-9efd-1fca-5fac364d6872}">
+      <Declaration><![CDATA[METHOD PUBLIC FailRead
+VAR_INPUT
+    ReadNumber : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_FailAt := ReadNumber;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="StartRead" Id="{5e84075c-fad9-ad2b-0655-ad77a3145f4e}">
+      <Declaration><![CDATA[METHOD PUBLIC StartRead
+VAR_INPUT
+    Index    : WORD;
+    SubIndex : BYTE;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_StartCalls := _StartCalls + 1;
+IF _State = E_OperationState.Busy THEN
+    RETURN;
+END_IF
+_ScansLeft := 2;
+_State := E_OperationState.Busy;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{63cd9225-b2fd-92d2-0998-b058d8151dbf}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State <> E_OperationState.Busy THEN
+    RETURN;
+END_IF
+_ScansLeft := _ScansLeft - 1;
+IF _ScansLeft > 0 THEN
+    RETURN;
+END_IF
+IF _ReadCount = _FailAt THEN
+    _State := E_OperationState.Error;
+ELSE
+    _Value := _Values[_ReadCount];
+    _State := E_OperationState.Done;
+END_IF
+_ReadCount := _ReadCount + 1;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="State" Id="{90025a80-1c77-c4b1-5ea1-5c78d5d66f8d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
+      <Get Name="Get" Id="{69c864e1-9a46-fdd0-21e6-4b76e358d258}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[State := _State;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Value" Id="{e1d1175a-ec99-0b47-8bf6-972206a24a6d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Value : UDINT]]></Declaration>
+      <Get Name="Get" Id="{c026dc82-589c-9511-31b6-e10741aad773}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Value := _Value;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="ErrorId" Id="{b11bd992-ad49-9c0f-2ebd-49e12b53082c}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ErrorId : UDINT]]></Declaration>
+      <Get Name="Get" Id="{5e245893-405a-2453-7733-aede187a24fc}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ErrorId := 16#0745;                  // an ADS timeout code, for realism
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="StartCalls" Id="{fc5a3e12-94f5-c31e-9434-b7da1ffc9482}">
+      <Declaration><![CDATA[PROPERTY PUBLIC StartCalls : UDINT]]></Declaration>
+      <Get Name="Get" Id="{89933945-5085-0547-7992-80447c1f63a7}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[StartCalls := _StartCalls;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

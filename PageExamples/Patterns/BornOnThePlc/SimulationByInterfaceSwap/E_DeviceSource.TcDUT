@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="E_DeviceSource" Id="{1e009963-f073-19e9-1947-8dcd0a44d5be}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Simulation by interface swap", section "Structured Text /
+    1. The site setting".
+    https://mccluretc.github.io/DesignPatterns/patterns/simulation-by-interface-swap/
+
+    Used here by: FillValveRouter, GVL_Site, LevelSensorRouter,
+    SimulationCheck, SimulationCheckTest.
+*)
+{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_DeviceSource :
+(
+    Undefined       := 0,
+    FinalHardware   := 1,
+    SimilarHardware := 2,
+    Simulation      := 3,
+    Test            := 4
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

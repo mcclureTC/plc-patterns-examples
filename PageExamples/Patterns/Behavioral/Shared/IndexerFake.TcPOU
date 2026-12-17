@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="IndexerFake" Id="{4f190845-2e90-6abe-e676-9e8c783da628}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Test doubles / TableStationStub
+    and IndexerFake".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    A station and an index table for the Mediator test. The fake table never
+    moves on its own; the test sets whether it's in position.
+
+    Used here by: IndexCoordinatorWaitsForEveryStationTest.
+*)
+FUNCTION_BLOCK IndexerFake IMPLEMENTS I_Indexer
+VAR
+    _IsInPosition : BOOL;
+    _IndexCalls   : DINT;
+END_VAR
+(*
+    IndexerFake
+
+    Counts the index steps it's asked for. It never moves on its own: the
+    test sets whether it's in position.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Index" Id="{7a038c4a-3624-825a-3a15-027c7f93796e}">
+      <Declaration><![CDATA[METHOD PUBLIC Index
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IndexCalls := _IndexCalls + 1;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetInPosition" Id="{16f508f5-7815-06d7-d052-3b556b07a166}">
+      <Declaration><![CDATA[METHOD PUBLIC SetInPosition
+VAR_INPUT
+    IsInPosition : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsInPosition := IsInPosition;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IndexCalls" Id="{be804045-8610-176f-a71d-708b7351b6e4}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IndexCalls : DINT]]></Declaration>
+      <Get Name="Get" Id="{6da1cbf3-3bb7-e2c1-791e-3e338db67b66}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IndexCalls := _IndexCalls;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsInPosition" Id="{50481a9e-4513-f8da-3679-40ae746aaf3d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsInPosition : BOOL]]></Declaration>
+      <Get Name="Get" Id="{70df8327-9054-9d82-b318-02861648bb50}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsInPosition := _IsInPosition;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{cb485721-58b8-1eea-4be4-aaf9b1071010}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{91618b10-2227-2651-4209-9f6247d881dd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Index table (fake)';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{a0deeff8-6c86-7664-4273-127c9be15ebd}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{122111c9-64a0-20d8-67e0-ede8d4e8043c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := FALSE;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{03cf890b-147e-fc9b-5902-22483e4d9ad5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{1be06864-2df7-0651-7e77-d6aa41604e4b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := '';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

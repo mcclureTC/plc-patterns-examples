@@ -1,0 +1,11 @@
+{
+  "I_Cyclic": "PageExamples/Testing/TestHarnessCore/Shared/I_Cyclic.TcIO",
+  "I_Diagnosable": "PageExamples/Testing/TestHarnessCore/Shared/I_Diagnosable.TcIO",
+  "I_FillValve": "PageExamples/Testing/TestHarnessCore/Shared/I_FillValve.TcIO",
+  "I_Resettable": "PageExamples/Testing/TestHarnessCore/Shared/I_Resettable.TcIO",
+  "MAIN": "PageExamples/Testing/TestHarnessCore/POUs/MAIN.TcPOU",
+  "ST_ValveStatus": "PageExamples/Testing/TestHarnessCore/Types/ST_ValveStatus.TcDUT",
+  "SolenoidValve": "PageExamples/Testing/TestHarnessCore/Shared/SolenoidValve.TcPOU",
+  "TEST_ValveFaultsWithoutFeedback": "PageExamples/Testing/TestHarnessCore/POUs/TEST_ValveFaultsWithoutFeedback.TcPOU",
+  "TEST_ValveOpensWithFeedback": "PageExamples/Testing/TestHarnessCore/POUs/TEST_ValveOpensWithFeedback.TcPOU"
+}

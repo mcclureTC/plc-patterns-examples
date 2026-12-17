@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="ST_Request" Id="{40e31ea6-fb18-18a8-debf-2809c2dc8513}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Command / status handshake", section "Structured Text / 1.
+    The request and the response".
+    https://mccluretc.github.io/DesignPatterns/patterns/command-status-handshake/
+
+    Role in the pattern: Request and Reply. Each has one writer.
+
+    Id is the request number. The requester writes the command and its
+    parameter, and the Id last, so that by the time the PLC sees a new number,
+    the rest of the request is already there. Zero means "no request yet".
+
+    Used here by: GVL_Hmi, HandshakeMain, RequestPort,
+    RequestPortAnswersEachRequestOnceTest.
+*)
+TYPE ST_Request :                 // written only by the requester
+STRUCT
+    Command   : E_ServiceRequest;
+    Parameter : DINT;
+    Id        : UDINT;            // changes for every new request; write it last
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

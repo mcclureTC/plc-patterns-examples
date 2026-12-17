@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="EquipmentGroup" Id="{cab2c4a6-8a4a-be74-b52a-1eeb341df90f}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Composite", section "Structured Text / 2. The composite".
+    https://mccluretc.github.io/DesignPatterns/patterns/composite/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Role in the pattern: Composite. Holds children, and implements the
+    Component by asking them.
+
+    Used here by: ModuleGroup.
+*)
+FUNCTION_BLOCK EquipmentGroup IMPLEMENTS I_Diagnosable, I_Resettable
+VAR CONSTANT
+    MaxChildren : DINT := 16;
+END_VAR
+VAR
+    _Name        : STRING(32);
+    _Children    : ARRAY[0..MaxChildren - 1] OF I_Diagnosable;
+    _Resettables : ARRAY[0..MaxChildren - 1] OF I_Resettable;
+    _Count       : DINT;
+END_VAR
+(*
+    EquipmentGroup
+
+    A named group of devices or other groups, behind the same interfaces
+    as one device. It has a fault while any child has one, and reports
+    the first faulted child's text, prefixed with that child's name.
+    Reset() resets every child that implements I_Resettable.
+    AddChild() is called while wiring, before the group is first asked.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{b0ced23d-6802-b452-18d6-b98bacb315fe}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="AddChild" Id="{341e1b40-cb55-d051-8834-65be10a3d78f}">
+      <Declaration><![CDATA[METHOD PUBLIC AddChild : BOOL
+VAR_INPUT
+    Child : I_Diagnosable;
+END_VAR
+VAR
+    Me         : I_Diagnosable;
+    Resettable : I_Resettable;
+    i          : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Me := THIS^;
+IF Child = 0 OR Child = Me OR _Count >= MaxChildren THEN
+    AddChild := FALSE;
+    RETURN;
+END_IF
+FOR i := 0 TO _Count - 1 DO           // the same child only once
+    IF _Children[i] = Child THEN
+        AddChild := FALSE;
+        RETURN;
+    END_IF
+END_FOR
+_Children[_Count] := Child;
+IF __QUERYINTERFACE(Child, Resettable) THEN
+    _Resettables[_Count] := Resettable;
+END_IF
+_Count := _Count + 1;
+AddChild := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{e9eb9fbd-1ff0-1dde-7808-22cfec5e2ef0}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+VAR
+    i : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 0 TO _Count - 1 DO
+    IF _Resettables[i] <> 0 THEN
+        _Resettables[i].Reset();
+    END_IF
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FirstFaultIndex" Id="{c1ea32ba-8ea9-8f5f-5099-ae0ec3e38e95}">
+      <Declaration><![CDATA[METHOD PRIVATE FirstFaultIndex : DINT
+VAR
+    i : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 0 TO _Count - 1 DO
+    IF _Children[i].HasFault THEN
+        FirstFaultIndex := i;
+        RETURN;
+    END_IF
+END_FOR
+FirstFaultIndex := _Count;            // no child has a fault
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DescribeFault" Id="{036a354d-eefe-b6da-8f7b-a1c332aa490e}">
+      <Declaration><![CDATA[METHOD PRIVATE DescribeFault : STRING
+VAR_INPUT
+    Index : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Index < _Count THEN
+    DescribeFault := CONCAT(CONCAT(_Children[Index].Name, ': '), _Children[Index].FaultText);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{69e86e91-7cda-611f-56e8-eba00b14f16e}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{bfd26db0-dc02-eab5-f3a5-2fc122ead394}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{268ea285-a0c4-d215-5721-b6f83fb786f9}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{1bfb10dd-44f0-2f71-0855-3e564b96e9e4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := FirstFaultIndex() < _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{48cbf711-fd92-93da-68af-e56076313497}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{367887ab-5192-e35e-8ea4-81050d0ccf9c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := DescribeFault(Index := FirstFaultIndex());
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="ChildCount" Id="{872946da-be90-bd09-f144-c9ec96dbabf5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ChildCount : DINT]]></Declaration>
+      <Get Name="Get" Id="{92be9eb7-c7fd-2ad3-f7e9-98bc0adb298d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ChildCount := _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

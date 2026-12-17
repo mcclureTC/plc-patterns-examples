@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_FillValve" Id="{dfe7810d-ca42-7570-e2ea-dfc364ecde8c}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Proxy", section "Structured Text / 1. The subject
+    interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/proxy/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Role in the pattern: Subject. What the Client uses, real or not.
+
+    I_FillValve as it stands after the Interface Segregation page, unchanged.
+    Its contract, from the Liskov page, matters here: Open() may take many
+    cycles and has no effect while the valve is faulted, and Close() must
+    always be honored.
+
+    Used here by: SolenoidValve.
+*)
+INTERFACE I_FillValve EXTENDS I_Diagnosable
+(*
+    I_FillValve
+
+    What a sequence needs from a valve: open it, close it, and read its
+    confirmed position. IsOpen and IsClosed mean confirmed, not commanded, so
+    both are FALSE while the valve moves. Close() must be honored in every
+    state. Implemented by SolenoidValve (real), SimulatedValve, and
+    FillValveRouter, which forwards to one of them.
+*)
+]]></Declaration>
+    <Method Name="Open" Id="{d6d0de6e-8db5-fd56-9b79-91f1863a7470}">
+      <Declaration><![CDATA[METHOD Open
+]]></Declaration>
+    </Method>
+    <Method Name="Close" Id="{986f6ab2-6bb4-76d8-9f55-d4b2138a5f19}">
+      <Declaration><![CDATA[METHOD Close
+]]></Declaration>
+    </Method>
+    <Property Name="IsOpen" Id="{73f3c05b-aedb-d81d-c665-0fa8825f3e8c}">
+      <Declaration><![CDATA[PROPERTY IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{4bbcff1c-764f-b12e-6f6d-aafb0ab53337}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsClosed" Id="{b7c06648-d5e1-c60c-d822-65d9942c9087}">
+      <Declaration><![CDATA[PROPERTY IsClosed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{f4a35c9b-8057-262b-8773-299c71a5d995}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

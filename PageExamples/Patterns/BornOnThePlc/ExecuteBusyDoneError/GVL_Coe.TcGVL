@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <GVL Name="GVL_Coe" Id="{84529ca6-5576-70b9-0cf8-4aa1c91564e9}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS VARIABLE LIST
+    From the page "Execute / Busy / Done / Error", section "Structured Text /
+    4. Wiring it up".
+    https://mccluretc.github.io/DesignPatterns/patterns/execute-busy-done-error/
+
+    Used here by: TerminalReadMain.
+*)
+VAR_GLOBAL
+    Slave14Parameters : ARRAY[0..7] OF ST_CoeParameter := [
+        (Index := 16#8000, SubIndex := 16#06, Expected := 1, Description := 'Ch1 filter enabled'),
+        (Index := 16#8000, SubIndex := 16#15, Expected := 2, Description := 'Ch1 filter setting'),
+        (Index := 16#8010, SubIndex := 16#06, Expected := 1, Description := 'Ch2 filter enabled'),
+        (Index := 16#8010, SubIndex := 16#15, Expected := 2, Description := 'Ch2 filter setting')
+    ];
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

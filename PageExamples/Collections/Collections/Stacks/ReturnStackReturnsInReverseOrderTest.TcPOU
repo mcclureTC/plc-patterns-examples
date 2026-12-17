@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="ReturnStackReturnsInReverseOrderTest" Id="{aa17700a-5cab-1d87-6869-b6d6f74e610c}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Stacks", section "Testing it".
+    https://mccluretc.github.io/Collections/stacks/
+
+    Companion tests: the fifth Push() is refused and the stack still pops the
+    four it kept; and Clear() leaves Pop() returning Undefined.
+
+    No program in this project runs this test. To run it, declare it in a test
+    program and call it there.
+*)
+FUNCTION_BLOCK ReturnStackReturnsInReverseOrderTest EXTENDS TestBase
+VAR
+    _Returns : ReturnStack;
+    _Step    : E_CleanStep;
+END_VAR
+(*
+    ReturnStackReturnsInReverseOrderTest
+
+    Steps come back newest first, a full stack refuses, and an empty one
+    returns Undefined.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Run" Id="{cb5bafd6-4968-d64c-f278-36fce59d8157}">
+      <Declaration><![CDATA[METHOD PUBLIC Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Check(_Returns.Push(ReturnTo := E_CleanStep.RinseLines), 'the first return is kept');
+Check(_Returns.Push(ReturnTo := E_CleanStep.DrainTank), 'a nested return is kept');
+
+_Step := _Returns.Pop();
+Check(_Step = E_CleanStep.DrainTank, 'the newest return comes back first');
+_Step := _Returns.Pop();
+Check(_Step = E_CleanStep.RinseLines, 'then the one before it');
+_Step := _Returns.Pop();
+Check(_Step = E_CleanStep.Undefined, 'an empty stack returns Undefined');
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

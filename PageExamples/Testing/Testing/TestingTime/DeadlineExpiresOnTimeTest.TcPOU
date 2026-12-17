@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="DeadlineExpiresOnTimeTest" Id="{6ac1a624-e1d5-5c84-fb2f-fa9a166c4288}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Testing time", section "3. Inject a clock / The test's
+    clock".
+    https://mccluretc.github.io/Testing/testing-time/
+
+    Now the test can check both sides of the boundary, exactly, without
+    waiting:
+
+    No program in this project runs this test. To run it, declare it in a test
+    program and call it there.
+*)
+FUNCTION_BLOCK DeadlineExpiresOnTimeTest EXTENDS TestBase
+VAR
+    _Clock    : FakeClock;
+    _Deadline : Deadline(Clock := _Clock);
+END_VAR
+(*
+    DeadlineExpiresOnTimeTest
+
+    A five-second deadline has not expired at 4.999 s, and has at 5 s.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Run" Id="{b1afd588-b756-a764-b812-baa246207eb2}">
+      <Declaration><![CDATA[METHOD PUBLIC Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Deadline.Arm(Duration := LTIME#5S);
+
+_Clock.Advance(Duration := LTIME#4S999MS);
+Check(NOT _Deadline.IsExpired, 'not expired 1 ms before the deadline');
+
+_Clock.Advance(Duration := LTIME#1MS);
+Check(_Deadline.IsExpired, 'expired exactly at the deadline');
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

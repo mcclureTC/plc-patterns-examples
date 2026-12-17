@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="SimulationCheck" Id="{27264e3c-f60f-05fa-988b-067759fbb6c6}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Simulation by interface swap", section "Structured Text /
+    6. Keeping it off the machine".
+    https://mccluretc.github.io/DesignPatterns/patterns/simulation-by-interface-swap/
+
+    A machine with one simulated valve looks completely normal, which is
+    exactly the danger. SimulationCheck is told, while wiring, about every
+    router: its name and the source it chose. It lists every device that isn't
+    FinalHardware, for the HMI and the event log, and on a controller whose
+    GVL_Site says IsOnMachine it reports each of them as a fault:
+
+    Used here by: SimulationCheckTest.
+*)
+FUNCTION_BLOCK SimulationCheck IMPLEMENTS I_Diagnosable
+VAR
+    _IsOnMachine    : BOOL;
+    _NotFinalCount  : DINT;
+    _NotFinalNames  : STRING(255);
+END_VAR
+(*
+    SimulationCheck
+
+    Told, while wiring, the name and source of every routed device. Lists
+    every device that isn't FinalHardware, for the HMI and the event log.
+    On a controller whose site is the machine itself, each of them is a
+    fault.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{8e68cf6a-66fe-1839-933e-0925d759128c}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    IsOnMachine  : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsOnMachine := IsOnMachine;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="AddDevice" Id="{1c6164b2-45fe-dde3-ae1a-d759562a12f5}">
+      <Declaration><![CDATA[METHOD PUBLIC AddDevice : BOOL
+VAR_INPUT
+    Name   : STRING(32);
+    Source : E_DeviceSource;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AddDevice := TRUE;
+IF Source = E_DeviceSource.FinalHardware THEN
+    RETURN;
+END_IF
+_NotFinalCount := _NotFinalCount + 1;
+IF _NotFinalCount = 1 THEN
+    _NotFinalNames := Name;
+ELSE
+    _NotFinalNames := CONCAT(CONCAT(_NotFinalNames, ', '), Name);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{9833a604-dd49-2c3c-e17d-87906ce2b612}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{e4ff9f17-8865-9860-79d3-09964df2455b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Device sources';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{695e1058-1f56-af87-72a8-efea1c78dae4}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{11b14249-986b-ef8e-96d6-678de98f8448}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := _IsOnMachine AND _NotFinalCount > 0;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{1425bc8b-c0b3-9ff1-90ef-19f59964f5e4}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{dfc0de83-8db4-2c29-e8db-293933dbb9ef}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF HasFault THEN
+    FaultText := CONCAT('Not final hardware: ', _NotFinalNames);
+ELSE
+    FaultText := '';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="NotFinalDevices" Id="{2ac0fcc5-be02-787b-6d0f-2d9ae80a4a8f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC NotFinalDevices : STRING(255)]]></Declaration>
+      <Get Name="Get" Id="{20201ddc-5447-f8e1-0094-1185391f4fa2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[NotFinalDevices := _NotFinalNames;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="NotFinalCount" Id="{13671876-1194-848b-d483-818ae6b761d6}">
+      <Declaration><![CDATA[PROPERTY PUBLIC NotFinalCount : DINT]]></Declaration>
+      <Get Name="Get" Id="{b7e646cc-bdf6-92fd-d891-092ec1f7b1c9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[NotFinalCount := _NotFinalCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="StateStopped" Id="{05337796-74b3-7ce1-3fce-7672290cd3f7}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "State", section "Structured Text / 4. The states".
+    https://mccluretc.github.io/DesignPatterns/patterns/state/
+
+    Role in the pattern: ConcreteState. The behavior of one state, and the
+    decision about which state comes next.
+
+    Each state is short, and everything about it is in one place.
+
+    Used here by: MachineMode.
+*)
+FUNCTION_BLOCK StateStopped EXTENDS StateBase
+(* Stopped: waits for a start request while no fault is active. *)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Execute" Id="{5cbb8952-b4e5-ca64-38a4-a83163c4384a}">
+      <Declaration><![CDATA[METHOD PUBLIC Execute
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Context.IsStartRequested AND NOT Context.IsFaultActive THEN
+    Context.RequestTransition(Context.StartingState);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{8dad2ebd-cbe0-84e1-7911-0e8b3f4aefde}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{212f8637-53a6-1b9e-1521-12eac4423da6}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Stopped';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

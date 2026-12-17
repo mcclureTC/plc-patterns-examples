@@ -1,3 +1,11 @@
+(*
+    E_FillStep
+
+    The steps of FillSequence, in the order they run. Steps are numbered in
+    tens so one can be added between two others without renumbering. Zero is
+    Undefined, so a variable that was never set isn't mistaken for a real
+    step. Error is 900 in every step list of this project.
+*)
 {attribute 'qualified_only'}
 {attribute 'strict'}
 {attribute 'to_string'}

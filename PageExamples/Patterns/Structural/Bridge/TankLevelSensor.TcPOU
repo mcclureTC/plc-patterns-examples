@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="TankLevelSensor" Id="{84713db2-d17c-912c-9343-52ed10d63c29}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Bridge", section "Structured Text / 2. The devices: what a
+    signal means".
+    https://mccluretc.github.io/DesignPatterns/patterns/bridge/
+
+    Role in the pattern: RefinedAbstraction. What the device is: it knows the
+    tank's geometry, or the sensor's range.
+
+    Used here by: BridgeMain, TankLevelSensorScalesItsSignalTest.
+*)
+FUNCTION_BLOCK TankLevelSensor IMPLEMENTS I_LevelSensor
+VAR
+    _Input        : I_AnalogInput;
+    _EmptyAt      : REAL;
+    _FullAt       : REAL;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    TankLevelSensor
+
+    A tank's level in percent, from any analog signal. EmptyAt and FullAt
+    are the signal fractions at which this tank, with this sensor mounted
+    where it is, is empty and full. Knows nothing about terminals.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{fe924cfd-0e80-dbd3-117b-59b2fa85ec1f}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Input        : I_AnalogInput;
+    EmptyAt      : REAL;       // signal fraction at 0 % full
+    FullAt       : REAL;       // signal fraction at 100 % full
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Input := Input;
+_EmptyAt := EmptyAt;
+_FullAt := FullAt;
+_IsConfigured := Input <> 0 AND FullAt > EmptyAt;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsValid" Id="{d00ef6d2-2ed8-7b04-543f-d5240ecb7e4f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{5c30d1c2-003c-d7cd-31e6-dbe4037df98b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsConfigured AND_THEN _Input.IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Level" Id="{b092d35e-c421-1eb5-bd47-118cb05492ee}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{afb35bbb-67fc-3025-4032-4c12731a83cd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF IsValid THEN
+    Level := LIMIT(0.0, (_Input.Fraction - _EmptyAt) / (_FullAt - _EmptyAt) * 100.0, 100.0);
+ELSE
+    Level := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

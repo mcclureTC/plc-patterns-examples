@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="ST_Permission" Id="{125a0cbb-43b7-ee74-ad66-7e383b757e3c}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Chain of Responsibility", section "Structured Text / 1. The
+    answer and the interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/chain-of-responsibility/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Used here by: CompositionRootMain, I_Permissive, LevelBelowPermissive,
+    NoFaultPermissive, PermissiveLink, SignalPermissive,
+    ValveClosedPermissive.
+*)
+TYPE ST_Permission :
+STRUCT
+    IsAllowed : BOOL;
+    Reason    : STRING(80);    // empty when allowed
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

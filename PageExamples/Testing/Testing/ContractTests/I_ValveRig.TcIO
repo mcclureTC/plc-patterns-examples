@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_ValveRig" Id="{9052a0d7-71ee-36cd-db20-e9c252caee4c}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Contract tests", section "Giving the test a valve, and its
+    world".
+    https://mccluretc.github.io/Testing/contract-tests/
+
+    A contract test can't declare the valve it tests; that's the whole point.
+    It's given one. But a valve alone isn't enough: something has to play the
+    hardware, moving the feedback switch when the coil is energized, and
+    that's different for every kind of valve.
+
+    So each valve gets a small rig: a block that owns one valve and simulates
+    the world around it. Every rig implements the same interface:
+
+    Used here by: NoFeedbackValveRig, SolenoidValveRig,
+    ValveCloseIsHonoredTest, ValveDoesNotClaimOpenEarlyTest.
+*)
+INTERFACE I_ValveRig EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Method Name="CyclicLogic" Id="{b4abaae4-bae5-24a1-43f8-2c2b8f1ca3ce}">
+      <Declaration><![CDATA[METHOD CyclicLogic                 // one scan: the valve runs, then the simulated hardware responds
+]]></Declaration>
+    </Method>
+    <Property Name="Valve" Id="{865929e8-89fb-4271-543a-59edf88b5803}">
+      <Declaration><![CDATA[PROPERTY Valve : I_FillValve       // GET: the valve under test]]></Declaration>
+      <Get Name="Get" Id="{5e64c135-e456-1377-759f-c09c4f3edef4}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

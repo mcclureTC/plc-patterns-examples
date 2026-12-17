@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="AlarmWatcherReportsChangesOnlyTest" Id="{87d07eda-485e-66cd-b60b-7525cae404d8}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Observer", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/observer/
+
+    The subject is tested with stub devices it can watch and a spy listener
+    that records what it was told. The listeners are tested on their own, by
+    calling OnAlarm() directly: they need no watcher at all.
+
+    No program in this project runs this test. To run it, declare it in a test
+    program and call it there.
+*)
+FUNCTION_BLOCK AlarmWatcherReportsChangesOnlyTest EXTENDS TestBase
+VAR
+    _Clock    : FakeClock;
+    _Valve    : DiagnosableStub(Name := 'Tank valve');   // from the Supporting code page
+    _Spy      : AlarmListenerSpy;
+    _Watcher  : AlarmWatcher(Clock := _Clock);
+    _Last     : ST_AlarmEvent;
+END_VAR
+(*
+    AlarmWatcherReportsChangesOnlyTest
+
+    One event when a fault is raised, none while it stays, one when it
+    clears.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Run" Id="{9721a85a-4ec0-8f8e-d55f-a4ea84d4c9a4}">
+      <Declaration><![CDATA[METHOD PUBLIC Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Arrange
+Check(_Watcher.Subscribe(Listener := _Spy), 'the listener is subscribed');
+Check(NOT _Watcher.Subscribe(Listener := _Spy), 'the same listener is refused a second time');
+Check(_Watcher.Watch(Device := _Valve, Severity := E_Severity.Error), 'the valve is watched');
+_Watcher.CyclicLogic();
+Check(_Spy.Calls = 0, 'no event while nothing is faulted');
+
+// Act and assert: raised
+_Valve.SetFault(FaultText := 'No feedback');
+_Watcher.CyclicLogic();
+_Last := _Spy.Last;
+Check(_Spy.Calls = 1, 'one event when the fault is raised');
+Check(_Last.Change = E_AlarmChange.Raised AND _Last.Source = 'Tank valve', 'it names the device and says raised');
+
+// Still faulted: nothing new
+_Watcher.CyclicLogic();
+_Watcher.CyclicLogic();
+Check(_Spy.Calls = 1, 'no repeat while the fault stays');
+
+// Cleared
+_Valve.ClearFault();
+_Watcher.CyclicLogic();
+_Last := _Spy.Last;
+Check(_Spy.Calls = 2 AND _Last.Change = E_AlarmChange.Cleared, 'one event when it clears');
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

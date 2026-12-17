@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="CoeVerification" Id="{b704bcf3-2adf-fdd7-6060-e5b9131643e2}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Execute / Busy / Done / Error", section "Structured Text /
+    3. The verification".
+    https://mccluretc.github.io/DesignPatterns/patterns/execute-busy-done-error/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    The verification is an operation too: it starts, it runs for many scans,
+    it ends in Done or Error. It's built from a list of expected parameters
+    and one I_SdoAccess.
+
+    Used here by: FacadeMain.
+*)
+FUNCTION_BLOCK CoeVerification IMPLEMENTS I_SlaveConfiguration
+VAR CONSTANT
+    MaxParameters : UINT := 8;
+END_VAR
+VAR
+    _Name         : STRING;
+    _Sdo          : I_SdoAccess;
+    _Parameters   : REFERENCE TO ARRAY[0..MaxParameters - 1] OF ST_CoeParameter;
+    _Count        : UINT;
+    _Next         : UINT;
+    _State        : E_OperationState;
+    _FaultText    : STRING;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    CoeVerification
+
+    Reads each expected CoE parameter back from one slave and compares it.
+    Ends Done if all match, Error at the first mismatch or failed read.
+    StartVerification() is ignored while Busy. Call CyclicLogic() once per
+    scan; it drives the SDO access it owns.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{bac03673-c437-d0a2-f9a8-35168862b262}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING;
+    Sdo          : I_SdoAccess;
+    Parameters   : REFERENCE TO ARRAY[0..MaxParameters - 1] OF ST_CoeParameter;
+    Count        : UINT;          // how many entries of Parameters are used
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+_Sdo := Sdo;
+_Parameters REF= Parameters;
+_Count := MIN(Count, MaxParameters);
+_IsConfigured := Sdo <> 0 AND __ISVALIDREF(Parameters) AND Count > 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="StartVerification" Id="{d00f6e93-ba3b-ae9a-7458-7e6992ed1dd6}">
+      <Declaration><![CDATA[METHOD PUBLIC StartVerification
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured OR _State = E_OperationState.Busy THEN
+    RETURN;
+END_IF
+_Next := 0;
+_FaultText := '';
+_State := E_OperationState.Busy;
+_Sdo.StartRead(Index := _Parameters[0].Index, SubIndex := _Parameters[0].SubIndex);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{40e80b75-a4e6-6cd7-64df-60f7de594475}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+_Sdo.CyclicLogic();
+
+IF _State <> E_OperationState.Busy THEN
+    RETURN;
+END_IF
+
+CASE _Sdo.State OF
+    E_OperationState.Error:
+        _FaultText := CONCAT('Could not read ', _Parameters[_Next].Description);
+        _State := E_OperationState.Error;
+
+    E_OperationState.Done:
+        IF _Sdo.Value <> _Parameters[_Next].Expected THEN
+            _FaultText := CONCAT(_Parameters[_Next].Description, ' is not as expected');
+            _State := E_OperationState.Error;
+        ELSIF _Next + 1 >= _Count THEN
+            _State := E_OperationState.Done;
+        ELSE
+            _Next := _Next + 1;
+            _Sdo.StartRead(Index := _Parameters[_Next].Index, SubIndex := _Parameters[_Next].SubIndex);
+        END_IF
+ELSE
+    ;                              // Busy: wait. Idle: can't happen while we are Busy.
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="State" Id="{f7cede43-3e21-8325-322d-a914784d4005}">
+      <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
+      <Get Name="Get" Id="{477daf89-0a8f-6c46-dfbb-e02ccb19a4eb}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[State := _State;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsBusy" Id="{c10c4821-6959-5cdb-766a-02fa0703d090}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsBusy : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c6dd4d8a-4f59-9fe5-032a-9f6719deeb91}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsBusy := _State = E_OperationState.Busy;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsVerified" Id="{aa404c40-0f37-ac3d-6cd9-69ff8517a7f8}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsVerified : BOOL]]></Declaration>
+      <Get Name="Get" Id="{d9e48698-54b0-ee6e-a2e9-cd09fe09004c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsVerified := _State = E_OperationState.Done;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{5fe1bdee-2b33-35a2-038e-25c7cef7dd3c}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{cc422bf3-ffad-50d3-c7ed-1f47aeeb5064}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsConfigured OR _State = E_OperationState.Error;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{5e224a6f-1f5c-b490-bb4b-78aaff2e7851}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{c52fd47b-4f45-cdf9-f6a2-3f9008885196}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF NOT _IsConfigured THEN
+    FaultText := 'SDO access or parameter list missing';
+ELSE
+    FaultText := _FaultText;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{2995a626-b788-b515-dad9-35d91f37770f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{ef7da24c-ab4a-e14b-6b4b-73357adbd618}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

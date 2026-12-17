@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="ST_FaultEntry" Id="{ce08b62b-edbd-596a-c6d4-699e4a4923c2}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Visitor", section "Structured Text / 3. A visitor: every
+    active fault".
+    https://mccluretc.github.io/DesignPatterns/patterns/visitor/
+
+    Used here by: FaultCollector, FaultCollectorListsEveryFaultTest.
+*)
+TYPE ST_FaultEntry :
+STRUCT
+    Path : STRING(255);
+    Name : STRING(32);
+    Text : STRING(80);
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

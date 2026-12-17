@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FilteredLevel" Id="{a9b0a3c5-0fc5-e871-2a0f-3ffa2c8b8c91}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Decorator", section "Structured Text / 2. A filter".
+    https://mccluretc.github.io/DesignPatterns/patterns/decorator/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Role in the pattern: ConcreteDecorator. Adds one behavior, and forwards
+    everything else.
+
+    - It passes validity through. The filter changes how the level is
+      reported, not whether it can be trusted. IsValid is the wrapped
+      sensor's, combined with its own state.
+    - It seeds from the first good reading. A filter that starts from 0.0
+      reports an empty tank for the first second after power-up, or after
+      every dropout. Starting from the first valid reading avoids a ramp that
+      isn't in the tank.
+
+    Used here by: CompositionRootMain, GVL_Devices.
+*)
+FUNCTION_BLOCK FilteredLevel IMPLEMENTS I_LevelSensor
+VAR
+    _Inner        : I_LevelSensor;
+    _FilterGain   : REAL;
+    _Level        : REAL;
+    _IsSeeded     : BOOL;
+    _IsConfigured : BOOL;
+END_VAR
+(*
+    FilteredLevel
+
+    Decorator for I_LevelSensor. Smooths the level of the sensor it wraps
+    with a first-order filter. Validity passes through unchanged. Call
+    CyclicLogic() once per scan, after the sensor it wraps.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{7f6d3143-d63b-99c4-7733-6cbc446d2152}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Inner        : I_LevelSensor;
+    FilterGain   : REAL;          // 0..1, smaller is smoother
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Inner := Inner;
+_FilterGain := LIMIT(0.0, FilterGain, 1.0);
+_IsConfigured := Inner <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{39b68d68-6570-a7ca-8402-559a475157d6}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+
+IF NOT _Inner.IsValid THEN
+    _IsSeeded := FALSE;           // don't filter garbage; start again from the next good reading
+    RETURN;
+END_IF
+
+IF _IsSeeded THEN
+    _Level := _Level + _FilterGain * (_Inner.Level - _Level);
+ELSE
+    _Level := _Inner.Level;       // first good reading: no ramp up from zero
+    _IsSeeded := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Level" Id="{6c602fd3-a7b4-2ed1-3874-c2f3c992b135}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{dd689fc3-8af2-9597-e8d7-db9a3f359bb2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Level := _Level;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsValid" Id="{818d1be9-c38a-1264-189c-465b695514ab}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{9a3868f2-a943-eefd-c447-b5d3a6ef7588}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsConfigured AND_THEN (_Inner.IsValid AND _IsSeeded);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

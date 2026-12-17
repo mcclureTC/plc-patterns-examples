@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Command" Id="{62907223-6f5e-b585-8a7b-2228e7d370a1}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Command", section "Structured Text / 1. The command
+    interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/command/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Role in the pattern: Command. The interface for running an operation:
+    start, abort, run one scan, report the state.
+
+    Abort() is part of the contract, not an extra. A command that moves
+    anything must be stoppable at any scan, and stopping must leave the
+    equipment safe. That's the one thing every command author has to get
+    right, so the interface makes it impossible to forget.
+
+    Used here by: FlushLineCommand, RefillCommand.
+*)
+INTERFACE I_Command EXTENDS __SYSTEM.IQueryInterface
+]]></Declaration>
+    <Property Name="Name" Id="{17b256ae-b997-70fa-8d07-9020ccb1479a}">
+      <Declaration><![CDATA[PROPERTY Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{22c6d27f-02c0-a6f6-63bf-2f80947a3a4a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="Start" Id="{fbfe01d2-cd71-f9ac-2486-4cf3dc7cbff1}">
+      <Declaration><![CDATA[METHOD Start                        // begin; ignored while Busy
+]]></Declaration>
+    </Method>
+    <Method Name="CyclicLogic" Id="{cfe720e5-f425-7bec-225a-a2f5fe70c9fe}">
+      <Declaration><![CDATA[METHOD CyclicLogic                  // one scan of work; called by the invoker while Busy
+]]></Declaration>
+    </Method>
+    <Method Name="Abort" Id="{d3d5b964-8465-4d1c-9802-f10c699d0bc3}">
+      <Declaration><![CDATA[METHOD Abort                        // stop now and leave everything safe; ends in Error
+]]></Declaration>
+    </Method>
+    <Property Name="State" Id="{15f33ad7-fc28-65d9-33f7-bf0c69c5a5d7}">
+      <Declaration><![CDATA[PROPERTY State : E_OperationState]]></Declaration>
+      <Get Name="Get" Id="{e85f8503-feca-1592-991b-0e056a13e319}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{9819d9f9-39b4-da92-4d23-17d6b99fdd50}">
+      <Declaration><![CDATA[PROPERTY FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{9eb80864-79a1-6ce7-ad84-2a18b8c62cc8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>

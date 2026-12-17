@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="PermissiveSpy" Id="{e1a61bc6-3fd5-6128-2e0d-b082b58673a6}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Chain of Responsibility", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/chain-of-responsibility/
+
+    The chain's behavior lives in PermissiveLink, and is tested through one
+    real link with a spy as its next link. A spy that counts its calls shows
+    whether the question was passed on.
+
+    Used here by: FirstRefusalAnswersForTheChainTest.
+*)
+FUNCTION_BLOCK PermissiveSpy IMPLEMENTS I_Permissive
+VAR
+    _Calls  : UINT;
+    _Answer : ST_Permission := (IsAllowed := TRUE);
+END_VAR
+(*
+    PermissiveSpy
+
+    Counts Evaluate() calls, and answers whatever it was told to.
+    Allows until Refuse() is called.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Evaluate" Id="{cf1504e5-fdbb-d2a4-ff9a-df1ffbf55146}">
+      <Declaration><![CDATA[METHOD PUBLIC Evaluate : ST_Permission
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Calls := _Calls + 1;
+Evaluate := _Answer;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Refuse" Id="{e580eb10-f876-0ee7-9fe7-4dcf1e1fa05a}">
+      <Declaration><![CDATA[METHOD PUBLIC Refuse
+VAR_INPUT
+    Reason : STRING(80);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Answer.IsAllowed := FALSE;
+_Answer.Reason := Reason;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Calls" Id="{dd8b35ca-35c4-d99c-a8a0-38400f89494b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Calls : UINT]]></Declaration>
+      <Get Name="Get" Id="{f51037b9-ee46-cb28-31a3-eea5e19b6ee6}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Calls := _Calls;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="GuardedValveRefusesOpenButNeverCloseTest" Id="{54bd6f82-a6c4-81ef-5257-be0f74c7c6f7}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Proxy", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/proxy/
+
+    The proxy has two dependencies, and both are interfaces, so a test gives
+    it two doubles: the FakeValve from the Dependency Inversion page, which
+    records whether Open() and Close() were called, and a stub authority the
+    test controls.
+
+    No program in this project runs this test. To run it, declare it in a test
+    program and call it there.
+*)
+FUNCTION_BLOCK GuardedValveRefusesOpenButNeverCloseTest EXTENDS TestBase
+VAR
+    _Valve     : FakeValve;
+    _Authority : AuthorityStub;
+    _Guarded   : GuardedValve(Valve := _Valve, Authority := _Authority,
+                              Source := E_CommandSource.Manual);
+END_VAR
+(*
+    GuardedValveRefusesOpenButNeverCloseTest
+
+    Without authority, Open() doesn't reach the valve but Close() does.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Run" Id="{801823ee-a039-bd90-7f46-3d81a11a7fbf}">
+      <Declaration><![CDATA[METHOD PUBLIC Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Arrange: the caller has no authority
+_Authority.SetGranted(IsGranted := FALSE);
+
+// Act
+_Guarded.Open();
+_Guarded.Close();
+
+// Assert
+Check(NOT _Valve.WasOpenCalled, 'Open() without authority does not reach the valve');
+Check(_Guarded.RefusedCount = 1, 'the refusal is counted');
+Check(_Valve.WasCloseCalled, 'Close() reaches the valve without authority');
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

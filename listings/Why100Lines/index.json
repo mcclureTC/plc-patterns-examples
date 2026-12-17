@@ -1,0 +1,15 @@
+{
+  "DigitalLamp": "PageExamples/Language/Why100Lines/POUs/DigitalLamp.TcPOU",
+  "E_LampPattern": "PageExamples/Language/Why100Lines/Types/E_LampPattern.TcDUT",
+  "FakeClock": "PageExamples/Language/Why100Lines/Shared/FakeClock.TcPOU",
+  "GVL_Hmi": "PageExamples/Language/Why100Lines/Support/GVL_Hmi.TcGVL",
+  "GVL_Io": "PageExamples/Language/Why100Lines/Support/GVL_Io.TcGVL",
+  "I_Clock": "PageExamples/Language/Why100Lines/Shared/I_Clock.TcIO",
+  "I_Cyclic": "PageExamples/Language/Why100Lines/Shared/I_Cyclic.TcIO",
+  "I_Lamp": "PageExamples/Language/Why100Lines/Interfaces/I_Lamp.TcIO",
+  "MAIN": "PageExamples/Language/Why100Lines/POUs/MAIN.TcPOU",
+  "Machine": "PageExamples/Language/Why100Lines/Support/Machine.TcGVL",
+  "NoLamp": "PageExamples/Language/Why100Lines/POUs/NoLamp.TcPOU",
+  "TaskClock": "PageExamples/Language/Why100Lines/Shared/TaskClock.TcPOU",
+  "Test_LampBlinks": "PageExamples/Language/Why100Lines/POUs/Test_LampBlinks.TcPOU"
+}

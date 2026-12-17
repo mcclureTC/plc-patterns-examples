@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <GVL Name="GVL_Models" Id="{b17ab361-f118-3642-5581-9e48349039f2}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS VARIABLE LIST
+    From the page "Flyweight", section "What survives: shared, unchanging
+    data".
+    https://mccluretc.github.io/DesignPatterns/patterns/flyweight/
+
+    The idea is still useful in its plain form. Forty valves of the same model
+    share the model's data: its travel time, its feedback delay, its name in
+    the parts list. Declare it once, and give every valve a reference to it:
+
+    Nothing else in this project uses it.
+*)
+VAR_GLOBAL CONSTANT                          // GVL_Models: one entry per model used on the machine
+    SmallSolenoidValve : ST_ValveModel := (PartNumber := 'SV-10', TravelTime := T#150MS, FaultDelay := T#1S);
+    LargeAngleValve    : ST_ValveModel := (PartNumber := 'AV-50', TravelTime := T#900MS, FaultDelay := T#3S);
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

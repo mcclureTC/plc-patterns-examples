@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <Itf Name="I_Resettable" Id="{b8effd9c-dae3-8384-07d8-b7100fc769dd}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS INTERFACE
+    From the page "Composite", section "Structured Text / 1. The component
+    interfaces".
+    https://mccluretc.github.io/DesignPatterns/patterns/composite/
+    This copy is the complete version, from the BottleFiller machine example.
+
+    Role in the pattern: Component. What callers use, whether they hold one
+    device or a whole machine.
+
+    Nothing new. These are the Interface Segregation page's interfaces,
+    unchanged:
+
+    Used here by: I_Pump.
+*)
+INTERFACE I_Resettable EXTENDS __SYSTEM.IQueryInterface
+(*
+    I_Resettable
+
+    Implemented by devices whose faults can be reset. It is separate from
+    I_Diagnosable so that a device with nothing to reset doesn't need an empty
+    Reset().
+*)
+]]></Declaration>
+    <Method Name="Reset" Id="{fe5ec407-ad9a-eae8-11d2-4b6bd11b551a}">
+      <Declaration><![CDATA[METHOD Reset
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

@@ -1,0 +1,8 @@
+{
+  "BeltConveyor": "PageExamples/Language/Toolkit/Shared/BeltConveyor.TcPOU",
+  "FakeConveyor": "PageExamples/Language/Toolkit/Shared/FakeConveyor.TcPOU",
+  "GVL_Io": "PageExamples/Language/Toolkit/Support/GVL_Io.TcGVL",
+  "I_Conveyor": "PageExamples/Language/Toolkit/Shared/I_Conveyor.TcIO",
+  "I_Valve": "PageExamples/Language/Toolkit/Interfaces/I_Valve.TcIO",
+  "MachineMain": "PageExamples/Language/Toolkit/POUs/MachineMain.TcPOU"
+}

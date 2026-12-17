@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FakeConveyor" Id="{99f95810-0583-b3aa-c166-b659119604f0}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "State", section "Testing it".
+    https://mccluretc.github.io/DesignPatterns/patterns/state/
+    This project's pages use it without listing it, so it is copied here from
+    that page.
+
+    Because the context only knows I_Conveyor, a fake conveyor lets you test
+    every transition without a machine, and without waiting for real cycles.
+    One CyclicLogic() call is one cycle, so a test can run a whole sequence at
+    once.
+
+    Used here by: MachineMain.
+*)
+FUNCTION_BLOCK FakeConveyor IMPLEMENTS I_Conveyor
+VAR
+    _WasStartCalled : BOOL;
+    _WasStopCalled  : BOOL;
+    _IsRunning      : BOOL;
+END_VAR
+(*
+    FakeConveyor
+
+    Test double for I_Conveyor. Records which methods were called; the test
+    decides when the conveyor is running.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Start" Id="{a18bc59a-ad2c-fb2b-c4b5-5a9c7151222d}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_WasStartCalled := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{13c07fae-e6b6-ab7e-2799-6cafeaa2cb4d}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_WasStopCalled := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SimulateRunning" Id="{1b756ca3-d16b-11e8-42f0-70ff08bcc11d}">
+      <Declaration><![CDATA[METHOD PUBLIC SimulateRunning
+VAR_INPUT
+    Value : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsRunning := Value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsRunning" Id="{1be09dd3-ad63-2390-6219-dc73fd87a260}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
+      <Get Name="Get" Id="{384915f5-35b4-dc40-9a6d-57374b88d975}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsRunning := _IsRunning;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsStopped" Id="{e0dfadee-1024-d5af-e315-d0d6754ad8ac}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsStopped : BOOL]]></Declaration>
+      <Get Name="Get" Id="{bec2215d-8127-d235-f0df-cbeb6cf20079}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsStopped := NOT _IsRunning;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="WasStartCalled" Id="{d25c05f1-476d-d380-6f11-ee49a1b0f417}">
+      <Declaration><![CDATA[PROPERTY PUBLIC WasStartCalled : BOOL]]></Declaration>
+      <Get Name="Get" Id="{8192bf55-e6c2-050a-ca15-f9c2ba7197fd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[WasStartCalled := _WasStartCalled;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="WasStopCalled" Id="{5ced7f67-632d-fc38-ed38-6bd3f646304c}">
+      <Declaration><![CDATA[PROPERTY PUBLIC WasStopCalled : BOOL]]></Declaration>
+      <Get Name="Get" Id="{3e9bae70-b9c5-33a7-8714-e72c748c0090}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[WasStopCalled := _WasStopCalled;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

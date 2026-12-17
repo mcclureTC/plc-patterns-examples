@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="ActuatorRouter" Id="{2fcdffe1-13fd-5109-6179-81570e8ac15f}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Supporting code", section "Devices / ActuatorRouter and
+    SimulatedActuator".
+    https://mccluretc.github.io/GettingStarted/supporting-code/
+
+    The actuators' router and simulation, for the bottle filler machine
+    example. ActuatorRouter is the Simulation by interface swap page's
+    FillValveRouter, for I_Actuator. SimulatedActuator extends the Template
+    Method page's ActuatorBase, so a simulated move is supervised exactly like
+    a real one.
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK ActuatorRouter IMPLEMENTS I_Actuator, I_Cyclic
+VAR
+    _Name   : STRING(32);
+    _Source : E_DeviceSource;
+    _Chosen : I_Actuator;
+END_VAR
+(*
+    ActuatorRouter
+
+    One I_Actuator in front of up to four candidates, chosen once by the
+    site setting. Only the chosen candidate is run. A source with no
+    candidate (0) is never at either end, and reports a fault.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{a38a1cd6-3d2a-1055-7a4e-07524150d0e3}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains    : BOOL;
+    bInCopyCode     : BOOL;
+    Name            : STRING(32);
+    Source          : E_DeviceSource;
+    FinalHardware   : I_Actuator;
+    SimilarHardware : I_Actuator;
+    Simulation      : I_Actuator;
+    Test            : I_Actuator;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+_Source := Source;
+CASE Source OF
+    E_DeviceSource.FinalHardware:   _Chosen := FinalHardware;
+    E_DeviceSource.SimilarHardware: _Chosen := SimilarHardware;
+    E_DeviceSource.Simulation:      _Chosen := Simulation;
+    E_DeviceSource.Test:            _Chosen := Test;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{afe95dec-e90b-b3b4-0418-7deaa88ad5ee}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+VAR
+    Cyclic : I_Cyclic;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 AND_THEN __QUERYINTERFACE(_Chosen, Cyclic) THEN
+    Cyclic.CyclicLogic();              // only the chosen candidate runs
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Extend" Id="{6bb91ab4-48e7-cf88-5c89-ace61f386544}">
+      <Declaration><![CDATA[METHOD PUBLIC Extend
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 THEN
+    _Chosen.Extend();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Retract" Id="{5d55600f-0eca-ec65-4e30-a72986e21ca4}">
+      <Declaration><![CDATA[METHOD PUBLIC Retract
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 THEN
+    _Chosen.Retract();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{14eb8641-30ee-3902-5548-0f889e48c743}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 THEN
+    _Chosen.Reset();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsExtended" Id="{420df367-faa9-9c74-3327-a67dc7847b2c}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsExtended : BOOL]]></Declaration>
+      <Get Name="Get" Id="{d2035df2-56cc-1371-4da1-1fadec279beb}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsExtended := _Chosen <> 0 AND_THEN _Chosen.IsExtended;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsRetracted" Id="{ae75a3e7-f77e-7dc3-065c-64a2a9dacd54}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsRetracted : BOOL]]></Declaration>
+      <Get Name="Get" Id="{bdc3077b-2757-4bdb-2b19-773628487720}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsRetracted := _Chosen <> 0 AND_THEN _Chosen.IsRetracted;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{4287bf64-b667-cd1b-fb5a-f2afee285374}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{24a8e33e-5dbb-4ab3-9522-0ec15a4c117c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{acfd99a4-5b0b-796b-16bb-33238928f61a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{a4d277b1-0c23-021b-88c2-4a45ec6896e5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := _Chosen = 0 OR_ELSE _Chosen.HasFault;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{165db7fb-77d9-6886-7048-8132925d934b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{838da52a-3b00-3958-51ef-6230f88b90f2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _Chosen = 0 THEN
+    FaultText := 'No device for this source';
+ELSE
+    FaultText := _Chosen.FaultText;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Source" Id="{af8e9172-3d2e-9f74-732b-8cf7d3e47486}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Source : E_DeviceSource]]></Declaration>
+      <Get Name="Get" Id="{e13cf94f-f0d5-14b2-9e81-df49d913d0cd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Source := _Source;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

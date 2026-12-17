@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <DUT Name="ST_AlarmEvent" Id="{95febf72-a761-b48a-d0c6-5de2b44f87b0}">
+    <Declaration><![CDATA[(*
+    ABOUT THIS TYPE
+    From the page "Observer", section "Structured Text / 1. The event and the
+    listener interface".
+    https://mccluretc.github.io/DesignPatterns/patterns/observer/
+
+    Used here by: AlarmHistory, AlarmListenerSpy, AlarmWatcher,
+    AlarmWatcherReportsChangesOnlyTest, I_AlarmListener, StackLight.
+*)
+TYPE ST_AlarmEvent :
+STRUCT
+    Source   : STRING(32);       // the device's Name
+    Text     : STRING(80);       // its FaultText when raised
+    Severity : E_Severity;
+    Change   : E_AlarmChange;
+    OccurredAt : LTIME;            // from the injected clock
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

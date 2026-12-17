@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="FillSequence" Id="{9889f593-b22f-18a2-55e5-282714f93c74}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Strategy", section "Structured Text / 4. The sequence".
+    https://mccluretc.github.io/DesignPatterns/patterns/strategy/
+
+    Role in the pattern: Context. Holds one Strategy and uses it to do its own
+    work. Never knows which ConcreteStrategy it has.
+
+    The fill sequence from the Dependency Inversion page, with the level
+    sensor replaced by a strategy. The valve is still injected through
+    FB_init, because it never changes. The strategy arrives through
+    SelectStrategy(), because it changes from batch to batch.
+
+    Used here by: FillSequenceStrategyTest, StrategyMain.
+*)
+FUNCTION_BLOCK FillSequence
+VAR
+    _FillValve        : I_FillValve;
+    _Strategy         : I_FillStrategy;
+    _Target           : REAL;
+    _CurrentStep      : E_FillStep := E_FillStep.Idle;
+    _IsStartRequested : BOOL;
+    _IsResetRequested : BOOL;
+    _IsConfigured     : BOOL;
+END_VAR
+(*
+    FillSequence
+
+    Opens the fill valve, waits until the selected strategy reports the fill
+    complete, closes the valve. Knows only I_FillValve and I_FillStrategy.
+
+    Call SelectStrategy() while idle, then Start(). Call CyclicLogic() once
+    per cycle.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{beb45041-0193-d1fa-090b-20c757113e03}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    FillValve    : I_FillValve;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_FillValve := FillValve;
+_IsConfigured := FillValve <> 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SelectStrategy" Id="{7ab4f55b-a78f-16c3-20c9-6e36fd96c33f}">
+      <Declaration><![CDATA[METHOD PUBLIC SelectStrategy : BOOL
+VAR_INPUT
+    Strategy : I_FillStrategy;
+    Target   : REAL;             // in the strategy's own unit
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// A strategy measures from the moment Start() is called on it, so it can
+// only be swapped between fills.
+IF IsBusy OR Strategy = 0 THEN
+    SelectStrategy := FALSE;
+    RETURN;
+END_IF
+_Strategy := Strategy;
+_Target := Target;
+SelectStrategy := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{aee6f2d8-520a-115c-c05e-ea42624ff71e}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsStartRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{beda091f-6539-28f5-e6c9-fa1572f9ca8b}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsResetRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{b7177932-7097-b2ac-9e33-9453b5c26652}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    _CurrentStep := E_FillStep.Error;
+    RETURN;
+END_IF
+
+CASE _CurrentStep OF
+    E_FillStep.Idle, E_FillStep.Done:
+        IF _IsStartRequested AND _Strategy <> 0 THEN
+            _Strategy.Start(Target := _Target);
+            _CurrentStep := E_FillStep.Opening;
+        END_IF
+
+    E_FillStep.Opening:
+        _FillValve.Open();
+        IF _FillValve.IsOpen THEN
+            _CurrentStep := E_FillStep.Filling;
+        ELSIF _FillValve.HasFault THEN
+            _CurrentStep := E_FillStep.Error;
+        END_IF
+
+    E_FillStep.Filling:
+        // _Strategy can't be 0 here: a fill only starts with one, and it can't change mid-fill
+        IF NOT _Strategy.IsMeasurementValid OR _FillValve.HasFault THEN
+            _CurrentStep := E_FillStep.Error;
+        ELSIF _Strategy.IsComplete THEN
+            _CurrentStep := E_FillStep.Closing;
+        END_IF
+
+    E_FillStep.Closing:
+        _FillValve.Close();
+        IF _FillValve.IsClosed THEN
+            _CurrentStep := E_FillStep.Done;
+        ELSIF _FillValve.HasFault THEN
+            _CurrentStep := E_FillStep.Error;
+        END_IF
+
+    E_FillStep.Error:
+        _FillValve.Close();
+        IF _IsResetRequested AND _FillValve.IsClosed THEN
+            _CurrentStep := E_FillStep.Idle;
+        END_IF
+END_CASE
+
+_IsStartRequested := FALSE;
+_IsResetRequested := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="CurrentStep" Id="{2d1a3a59-3f50-a198-0167-c02fcf48eae1}">
+      <Declaration><![CDATA[PROPERTY PUBLIC CurrentStep : E_FillStep]]></Declaration>
+      <Get Name="Get" Id="{46a13bc1-0d8e-bb2f-5b11-10c160180877}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[CurrentStep := _CurrentStep;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsBusy" Id="{6d0999a7-a4bd-1113-b395-207a27f3de85}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsBusy : BOOL]]></Declaration>
+      <Get Name="Get" Id="{2495dbdf-3ad6-4743-5df6-310b145927b8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsBusy := _CurrentStep = E_FillStep.Opening
+            OR _CurrentStep = E_FillStep.Filling
+            OR _CurrentStep = E_FillStep.Closing;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsDone" Id="{e8b9c409-62ed-7b3b-1bed-ff3ad83700c8}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsDone : BOOL]]></Declaration>
+      <Get Name="Get" Id="{821b1adc-25df-62b8-307e-26f491527b8d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsDone := _CurrentStep = E_FillStep.Done;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasError" Id="{8ea08588-52b7-c599-cae5-35b4a4cc37aa}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasError : BOOL]]></Declaration>
+      <Get Name="Get" Id="{438c6a47-e01d-a605-8f52-d3611f0302a6}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasError := _CurrentStep = E_FillStep.Error;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Progress" Id="{2e15927f-b51e-0ed5-bc00-3660241a43e8}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Progress : REAL]]></Declaration>
+      <Get Name="Get" Id="{bec0176e-70f9-7387-67c5-39266d9f7f6e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _Strategy <> 0 THEN
+    Progress := _Strategy.Progress;
+ELSE
+    Progress := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

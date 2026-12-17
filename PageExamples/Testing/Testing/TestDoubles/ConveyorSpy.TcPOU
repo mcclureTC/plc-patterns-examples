@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+  <POU Name="ConveyorSpy" Id="{9861be27-97d0-fca7-3b0d-a7e24199d400}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    ABOUT THIS BLOCK
+    From the page "Test doubles", section "Spy: it remembers what it was
+    asked".
+    https://mccluretc.github.io/Testing/test-doubles/
+
+    A spy is how a test observes a method that returns nothing. Count the
+    calls rather than setting a flag: a flag can't tell "called once" from
+    "called on every scan", and calling a start command on every scan when it
+    should be called once is one of the most common bugs in PLC sequences.
+
+    Nothing else in this project uses it.
+*)
+FUNCTION_BLOCK ConveyorSpy IMPLEMENTS I_Conveyor
+VAR
+    _StartCalls : UDINT;
+    _StopCalls  : UDINT;
+    _IsRunning  : BOOL;
+END_VAR
+(*
+    ConveyorSpy
+
+    Counts Start() and Stop() calls. Reports running after Start() and
+    stopped after Stop(), immediately.
+*)
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Start" Id="{a115ccf9-e1f4-47a8-6ebe-33c8cc60ae9b}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_StartCalls := _StartCalls + 1;
+_IsRunning := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{ebee90a5-f2bb-d8d9-eb29-15762b192428}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_StopCalls := _StopCalls + 1;
+_IsRunning := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="IsRunning" Id="{3a580e60-8ec2-202d-bd69-c17d031bcef6}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
+      <Get Name="Get" Id="{0724d4d4-4312-4f83-5054-67d1a8d03aa3}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsRunning := _IsRunning;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsStopped" Id="{864b0f46-86ed-5c7b-93e7-d8d4b8fea64d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsStopped : BOOL]]></Declaration>
+      <Get Name="Get" Id="{0b3d975c-ef14-a39b-a5e3-03cfda1cd76d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsStopped := NOT _IsRunning;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="StartCalls" Id="{60336f9b-f69f-91ab-8817-762639b31fc4}">
+      <Declaration><![CDATA[PROPERTY PUBLIC StartCalls : UDINT]]></Declaration>
+      <Get Name="Get" Id="{066872aa-260d-f3fa-5758-7d354a9dd378}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[StartCalls := _StartCalls;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="StopCalls" Id="{49df82a3-bb37-5b39-9bce-f508b8b6e89e}">
+      <Declaration><![CDATA[PROPERTY PUBLIC StopCalls : UDINT]]></Declaration>
+      <Get Name="Get" Id="{e15ddb5d-c627-d5b8-2aec-ead980901149}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[StopCalls := _StopCalls;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

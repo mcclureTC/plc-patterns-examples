@@ -55,7 +55,7 @@ IF _IsCommanded <> _IsAtOpen AND NOT _IsMoving THEN
     _IsAtOpen := FALSE;
     _IsAtClosed := FALSE;
 END_IF
-IF _IsMoving AND_THEN _Clock.Now - _MoveStart >= _TravelTime THEN
+IF _IsMoving AND_THEN (_Clock.Now - _MoveStart) >= _TravelTime THEN
     _IsMoving := FALSE;
     _IsAtOpen := _IsCommanded;
     _IsAtClosed := NOT _IsCommanded;
