@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FaultCollectorListsEveryFaultTest" Id="{4f3c9bdf-aabc-a956-cd3f-ad4d8e9b9001}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK

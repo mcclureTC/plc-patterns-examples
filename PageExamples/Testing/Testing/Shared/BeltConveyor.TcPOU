@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="BeltConveyor" Id="{72c36e61-fb2d-af31-3723-cc9187aad7ea}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -45,26 +45,6 @@ _IsConfigured := __ISVALIDREF(RunOutput) AND __ISVALIDREF(RunningFeedback);
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Start" Id="{5bfbd3ad-40b0-a0a7-9c21-379ec4c2c95c}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _IsConfigured THEN
-    _RunOutput := TRUE;
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Stop" Id="{ed2fc191-8182-ebc4-8285-29936f2be9bb}">
-      <Declaration><![CDATA[METHOD PUBLIC Stop
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _IsConfigured THEN
-    _RunOutput := FALSE;
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
     <Property Name="IsRunning" Id="{d7ec4a02-b817-f09b-2512-2aa255f05013}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
       <Get Name="Get" Id="{e0212bc8-cb8b-f82f-c80c-c0fb6ab84b16}">
@@ -89,5 +69,25 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Start" Id="{5bfbd3ad-40b0-a0a7-9c21-379ec4c2c95c}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _IsConfigured THEN
+    _RunOutput := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{ed2fc191-8182-ebc4-8285-29936f2be9bb}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _IsConfigured THEN
+    _RunOutput := FALSE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

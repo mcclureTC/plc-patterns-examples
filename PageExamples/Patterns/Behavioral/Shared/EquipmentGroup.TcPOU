@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="EquipmentGroup" Id="{fa3421fc-85e6-eeef-8ba0-53ccea453abc}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -35,16 +35,34 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{1a301d68-6901-8604-1873-4db6964f7af7}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
+    <Method Name="Accept" Id="{c787f063-09b5-56bd-5276-3685c7f8c442}">
+      <Declaration><![CDATA[METHOD PUBLIC Accept
 VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    Name         : STRING(32);
+    Visitor : I_EquipmentVisitor;
+    Path    : STRING(255);
+END_VAR
+VAR
+    MyPath    : STRING(255);
+    Visitable : I_Visitable;
+    i         : DINT;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_Name := Name;
+        <ST><![CDATA[IF Visitor = 0 THEN
+    RETURN;
+END_IF
+IF Path = '' THEN
+    MyPath := _Name;
+ELSE
+    MyPath := CONCAT(CONCAT(Path, ' / '), _Name);
+END_IF
+FOR i := 0 TO _Count - 1 DO
+    IF __QUERYINTERFACE(_Children[i], Visitable) THEN
+        Visitable.Accept(Visitor := Visitor, Path := MyPath);  // a child group walks itself
+    ELSE
+        Visitor.Visit(Device := _Children[i], Path := MyPath);  // a device is visited
+    END_IF
+END_FOR
 ]]></ST>
       </Implementation>
     </Method>
@@ -80,18 +98,53 @@ AddChild := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Reset" Id="{150b1f1b-270e-aefb-e649-59b50237518b}">
-      <Declaration><![CDATA[METHOD PUBLIC Reset
-VAR
-    i : DINT;
+    <Property Name="ChildCount" Id="{b2adb8b4-b867-6f83-3ec0-496c984e1992}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ChildCount : DINT]]></Declaration>
+      <Get Name="Get" Id="{01d5686e-a191-4d43-d361-e32a73b33dda}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ChildCount := _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="DescribeFault" Id="{fde71fb8-fb5a-f507-5164-fba75b4830ab}">
+      <Declaration><![CDATA[METHOD PRIVATE DescribeFault : STRING
+VAR_INPUT
+    Index : DINT;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[FOR i := 0 TO _Count - 1 DO
-    IF _Resettables[i] <> 0 THEN
-        _Resettables[i].Reset();
-    END_IF
-END_FOR
+        <ST><![CDATA[IF Index < _Count THEN
+    DescribeFault := CONCAT(CONCAT(_Children[Index].Name, ': '), _Children[Index].FaultText);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="FaultText" Id="{01647a97-f0ad-1914-63f3-4767ed34239e}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{03c310ef-bcaf-591d-7e1c-166edef247d3}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := DescribeFault(Index := FirstFaultIndex());
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="FB_init" Id="{1a301d68-6901-8604-1873-4db6964f7af7}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
 ]]></ST>
       </Implementation>
     </Method>
@@ -112,31 +165,6 @@ FirstFaultIndex := _Count;            // no child has a fault
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="DescribeFault" Id="{fde71fb8-fb5a-f507-5164-fba75b4830ab}">
-      <Declaration><![CDATA[METHOD PRIVATE DescribeFault : STRING
-VAR_INPUT
-    Index : DINT;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF Index < _Count THEN
-    DescribeFault := CONCAT(CONCAT(_Children[Index].Name, ': '), _Children[Index].FaultText);
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Property Name="Name" Id="{442b0d29-d11c-b071-9e1f-857f95ecf60f}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
-      <Get Name="Get" Id="{40552429-3ad8-6fb3-299c-b1781e4c145b}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Name := _Name;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="HasFault" Id="{f9afcf99-1971-f7e5-73b0-3ee311cc6d38}">
       <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
       <Get Name="Get" Id="{237ec78b-f27b-7426-8be8-712c753be33e}">
@@ -149,56 +177,28 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="FaultText" Id="{01647a97-f0ad-1914-63f3-4767ed34239e}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{03c310ef-bcaf-591d-7e1c-166edef247d3}">
+    <Property Name="Name" Id="{442b0d29-d11c-b071-9e1f-857f95ecf60f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{40552429-3ad8-6fb3-299c-b1781e4c145b}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[FaultText := DescribeFault(Index := FirstFaultIndex());
+          <ST><![CDATA[Name := _Name;
 ]]></ST>
         </Implementation>
       </Get>
     </Property>
-    <Property Name="ChildCount" Id="{b2adb8b4-b867-6f83-3ec0-496c984e1992}">
-      <Declaration><![CDATA[PROPERTY PUBLIC ChildCount : DINT]]></Declaration>
-      <Get Name="Get" Id="{01d5686e-a191-4d43-d361-e32a73b33dda}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[ChildCount := _Count;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Method Name="Accept" Id="{c787f063-09b5-56bd-5276-3685c7f8c442}">
-      <Declaration><![CDATA[METHOD PUBLIC Accept
-VAR_INPUT
-    Visitor : I_EquipmentVisitor;
-    Path    : STRING(255);
-END_VAR
+    <Method Name="Reset" Id="{150b1f1b-270e-aefb-e649-59b50237518b}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
 VAR
-    MyPath    : STRING(255);
-    Visitable : I_Visitable;
-    i         : DINT;
+    i : DINT;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF Visitor = 0 THEN
-    RETURN;
-END_IF
-IF Path = '' THEN
-    MyPath := _Name;
-ELSE
-    MyPath := CONCAT(CONCAT(Path, ' / '), _Name);
-END_IF
-FOR i := 0 TO _Count - 1 DO
-    IF __QUERYINTERFACE(_Children[i], Visitable) THEN
-        Visitable.Accept(Visitor := Visitor, Path := MyPath);  // a child group walks itself
-    ELSE
-        Visitor.Visit(Device := _Children[i], Path := MyPath);  // a device is visited
+        <ST><![CDATA[FOR i := 0 TO _Count - 1 DO
+    IF _Resettables[i] <> 0 THEN
+        _Resettables[i].Reset();
     END_IF
 END_FOR
 ]]></ST>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="SlaveStatusReportsTheCauseTest" Id="{c5d85ebd-ca99-40f0-df69-410a998f4607}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK

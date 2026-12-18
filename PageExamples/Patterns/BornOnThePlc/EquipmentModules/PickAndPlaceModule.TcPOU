@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="PickAndPlaceModule" Id="{68bab8ca-395d-9527-86b0-9f4d8383078f}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -33,29 +33,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{d0a9a83a-b9fc-b967-c670-d7920a8da49e}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    Name         : STRING(32);                  // for EquipmentGroup
-    Sequence     : REFERENCE TO PickAndPlaceSequence;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Sequence REF= Sequence;
-_IsConfigured := __ISVALIDREF(Sequence);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="StartCycle" Id="{5d4f5b9a-fe5d-bb6a-d60d-b123854b1106}">
-      <Declaration><![CDATA[METHOD PUBLIC StartCycle
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsCycleRequested := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="BeforeChildren" Id="{b9c58301-999a-3709-70be-02208f7af156}">
       <Declaration><![CDATA[METHOD PROTECTED BeforeChildren
 ]]></Declaration>
@@ -72,46 +49,6 @@ _Sequence.CyclicLogic();                        // the sequence decides; the act
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Reset" Id="{429e6a7f-5f8a-193c-4cda-0f78ebb93db7}">
-      <Declaration><![CDATA[METHOD PUBLIC Reset
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[SUPER^.Reset();                                 // the actuators
-IF _IsConfigured THEN
-    _Sequence.Reset();
-END_IF
-_IsCycleRequested := FALSE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Property Name="IsCycleDone" Id="{24bf3e7f-0562-06bf-cfd0-461eb87829ca}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsCycleDone : BOOL]]></Declaration>
-      <Get Name="Get" Id="{cf6806b9-25e9-1150-4836-6f93d609257a}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IsCycleDone := _IsConfigured AND_THEN (NOT _IsCycleRequested AND _Sequence.CurrentStep = E_PickStep.Done);
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="HasFault" Id="{d3cc2e50-ba7b-9f1c-fc15-1cc75ce45191}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{16db4969-d44d-2dfe-53ba-ff1820034fdd}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IF NOT _IsConfigured THEN
-    HasFault := TRUE;
-ELSE
-    HasFault := SUPER^.HasFault OR _Sequence.HasFault;
-END_IF
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="FaultText" Id="{062afed8-a8a8-94ac-2ae4-b32dfecc4d77}">
       <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
       <Get Name="Get" Id="{79c7d3e9-6808-b9d9-a9c5-46d4132a4337}">
@@ -132,5 +69,68 @@ END_IF
         </Implementation>
       </Get>
     </Property>
+    <Method Name="FB_init" Id="{d0a9a83a-b9fc-b967-c670-d7920a8da49e}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);                  // for EquipmentGroup
+    Sequence     : REFERENCE TO PickAndPlaceSequence;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Sequence REF= Sequence;
+_IsConfigured := __ISVALIDREF(Sequence);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="HasFault" Id="{d3cc2e50-ba7b-9f1c-fc15-1cc75ce45191}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{16db4969-d44d-2dfe-53ba-ff1820034fdd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF NOT _IsConfigured THEN
+    HasFault := TRUE;
+ELSE
+    HasFault := SUPER^.HasFault OR _Sequence.HasFault;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsCycleDone" Id="{24bf3e7f-0562-06bf-cfd0-461eb87829ca}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsCycleDone : BOOL]]></Declaration>
+      <Get Name="Get" Id="{cf6806b9-25e9-1150-4836-6f93d609257a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsCycleDone := _IsConfigured AND_THEN (NOT _IsCycleRequested AND _Sequence.CurrentStep = E_PickStep.Done);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="Reset" Id="{429e6a7f-5f8a-193c-4cda-0f78ebb93db7}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SUPER^.Reset();                                 // the actuators
+IF _IsConfigured THEN
+    _Sequence.Reset();
+END_IF
+_IsCycleRequested := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="StartCycle" Id="{5d4f5b9a-fe5d-bb6a-d60d-b123854b1106}">
+      <Declaration><![CDATA[METHOD PUBLIC StartCycle
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsCycleRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

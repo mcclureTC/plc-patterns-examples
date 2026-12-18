@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="PartCounter" Id="{e86b03bc-2022-a7b4-848e-fd71be9fc359}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -31,20 +31,18 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{50485e25-b625-adf9-fd97-9e1e544a5e38}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    PartSensor   : REFERENCE TO BOOL;
+    <Property Name="Count" Id="{e78e4a49-b8a4-67d7-575e-c11627723f2b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
+      <Get Name="Get" Id="{cd643856-e8c0-b0c3-8df5-04b7496ff9b9}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_PartSensor REF= PartSensor;
-_IsConfigured := __ISVALIDREF(PartSensor);
+        <Implementation>
+          <ST><![CDATA[Count := _Count;
 ]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="CyclicLogic" Id="{1c2d5749-4ea8-4851-6642-947ef77e2511}">
       <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
 ]]></Declaration>
@@ -59,6 +57,20 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
+    <Method Name="FB_init" Id="{50485e25-b625-adf9-fd97-9e1e544a5e38}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    PartSensor   : REFERENCE TO BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_PartSensor REF= PartSensor;
+_IsConfigured := __ISVALIDREF(PartSensor);
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="Reset" Id="{ad29a042-db17-ba85-f762-09fbbb09f2a2}">
       <Declaration><![CDATA[METHOD PUBLIC Reset
 ]]></Declaration>
@@ -67,17 +79,5 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Count" Id="{e78e4a49-b8a4-67d7-575e-c11627723f2b}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
-      <Get Name="Get" Id="{cd643856-e8c0-b0c3-8df5-04b7496ff9b9}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Count := _Count;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
   </POU>
 </TcPlcObject>

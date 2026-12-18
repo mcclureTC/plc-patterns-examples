@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_SdoAccess" Id="{139e58fc-2087-4e29-8331-cd786f30cc33}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -11,6 +11,18 @@
 *)
 INTERFACE I_SdoAccess EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
+    <Method Name="CyclicLogic" Id="{727245f0-34d6-8ad1-992e-ec46835f7343}">
+      <Declaration><![CDATA[METHOD CyclicLogic                  // call once per scan, by the block that owns this access
+]]></Declaration>
+    </Method>
+    <Property Name="ErrorId" Id="{a5e6cd4c-393a-0cc7-b284-0ceca21b2085}">
+      <Declaration><![CDATA[PROPERTY ErrorId : UDINT            // GET: the ADS error code; valid in Error only]]></Declaration>
+      <Get Name="Get" Id="{4d1f5db0-b71a-11da-2dfa-99e18f5390c9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
     <Method Name="StartRead" Id="{6d1ebbed-78b8-45aa-3a8e-dc7f7bb1d251}">
       <Declaration><![CDATA[// Start reading one CoE object. Ignored while a read is Busy.
 METHOD StartRead
@@ -18,10 +30,6 @@ VAR_INPUT
     Index    : WORD;
     SubIndex : BYTE;
 END_VAR
-]]></Declaration>
-    </Method>
-    <Method Name="CyclicLogic" Id="{727245f0-34d6-8ad1-992e-ec46835f7343}">
-      <Declaration><![CDATA[METHOD CyclicLogic                  // call once per scan, by the block that owns this access
 ]]></Declaration>
     </Method>
     <Property Name="State" Id="{8155238f-3f1e-cb16-5162-ef705e7ff487}">
@@ -35,14 +43,6 @@ END_VAR
     <Property Name="Value" Id="{c9c17b4a-d134-2d2c-4ee0-42ef41f5703a}">
       <Declaration><![CDATA[PROPERTY Value : UDINT              // GET: the value read; valid in Done only]]></Declaration>
       <Get Name="Get" Id="{3b9f8fa2-fe59-8be8-c400-c2f7b4dff830}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-      </Get>
-    </Property>
-    <Property Name="ErrorId" Id="{a5e6cd4c-393a-0cc7-b284-0ceca21b2085}">
-      <Declaration><![CDATA[PROPERTY ErrorId : UDINT            // GET: the ADS error code; valid in Error only]]></Declaration>
-      <Get Name="Get" Id="{4d1f5db0-b71a-11da-2dfa-99e18f5390c9}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

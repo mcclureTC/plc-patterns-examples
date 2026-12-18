@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <DUT Name="E_CleanStep" Id="{d9f0111f-69ae-84d7-3313-a80c4b5a4d0d}">
     <Declaration><![CDATA[(*
     ABOUT THIS TYPE

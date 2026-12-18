@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="SimulatedAnalogInput" Id="{26523589-c5fd-b682-44e8-7f83a92dbeac}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -28,28 +28,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="SetFraction" Id="{254026ab-b376-834e-9216-59c1491743fd}">
-      <Declaration><![CDATA[METHOD PUBLIC SetFraction
-VAR_INPUT
-    Fraction : REAL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Fraction := Fraction;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="SetValid" Id="{ecef4f2e-b52d-5e2e-b0d5-8fd634a27cc4}">
-      <Declaration><![CDATA[METHOD PUBLIC SetValid
-VAR_INPUT
-    IsValid : BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsValid := IsValid;
-]]></ST>
-      </Implementation>
-    </Method>
     <Property Name="Fraction" Id="{605d8c01-5af8-95d0-8248-b91d7baddc3d}">
       <Declaration><![CDATA[PROPERTY PUBLIC Fraction : REAL]]></Declaration>
       <Get Name="Get" Id="{efc20dcb-cfc9-904e-c177-f9bb778060f0}">
@@ -74,5 +52,27 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="SetFraction" Id="{254026ab-b376-834e-9216-59c1491743fd}">
+      <Declaration><![CDATA[METHOD PUBLIC SetFraction
+VAR_INPUT
+    Fraction : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Fraction := Fraction;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetValid" Id="{ecef4f2e-b52d-5e2e-b0d5-8fd634a27cc4}">
+      <Declaration><![CDATA[METHOD PUBLIC SetValid
+VAR_INPUT
+    IsValid : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsValid := IsValid;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

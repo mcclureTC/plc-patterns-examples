@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="BeltConveyorStartTest" Id="{2dbbad4c-718f-24d4-c998-ce4aa08f61e9}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK

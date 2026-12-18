@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <DUT Name="ST_Permission" Id="{97ba1141-3c45-feac-f68e-2a1640ee2718}">
     <Declaration><![CDATA[(*
     ABOUT THIS TYPE

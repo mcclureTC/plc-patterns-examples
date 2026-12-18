@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="Test_ValveFaultsWithoutFeedback" Id="{7f958c4a-c0af-37b4-1ab5-ae995c66496d}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK

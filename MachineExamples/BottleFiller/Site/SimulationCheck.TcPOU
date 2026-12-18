@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="SimulationCheck" Id="{f75636c3-6bcd-4d43-a3d8-a0d96221c0ba}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK SimulationCheck IMPLEMENTS I_Diagnosable
 VAR
@@ -20,19 +20,6 @@ END_VAR
       <ST><![CDATA[]]></ST>
     </Implementation>
     <Folder Name="I_Diagnosable" Id="{78fc4a9a-42f6-4515-8c65-c7673cf49001}" />
-    <Method Name="FB_init" Id="{fea14d57-7242-403b-80fd-74771c8419eb}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    IsOnMachine  : BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsOnMachine := IsOnMachine;
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="AddDevice" Id="{b3c2d89d-1d54-4319-af9c-0b55c47b7405}">
       <Declaration><![CDATA[METHOD PUBLIC AddDevice : BOOL
 VAR_INPUT
@@ -54,30 +41,6 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Name" Id="{2801ce61-39a9-4109-8621-2fc2fa85c6b6}" FolderPath="I_Diagnosable\">
-      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
-      <Get Name="Get" Id="{e7e29e38-246f-4901-bc44-042893e44680}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Name := 'Device sources';
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="HasFault" Id="{158cb11b-d26a-479c-8bc2-bebef980beb6}" FolderPath="I_Diagnosable\">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{428a8075-6a87-40ea-b295-78a1cea1da50}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasFault := _IsOnMachine AND _NotFinalCount > 0;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="FaultText" Id="{b53d9a1b-9674-444f-92e0-382c5b28911b}" FolderPath="I_Diagnosable\">
       <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
       <Get Name="Get" Id="{ff55fe03-c039-462d-bb89-10b82e575e47}">
@@ -94,14 +57,39 @@ END_IF
         </Implementation>
       </Get>
     </Property>
-    <Property Name="NotFinalDevices" Id="{70d9c4e2-997d-4b99-9043-8feae373cf66}">
-      <Declaration><![CDATA[PROPERTY PUBLIC NotFinalDevices : STRING(255)]]></Declaration>
-      <Get Name="Get" Id="{8cfc2eca-0657-487b-8b80-4af77d2befe5}">
+    <Method Name="FB_init" Id="{fea14d57-7242-403b-80fd-74771c8419eb}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    IsOnMachine  : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsOnMachine := IsOnMachine;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="HasFault" Id="{158cb11b-d26a-479c-8bc2-bebef980beb6}" FolderPath="I_Diagnosable\">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{428a8075-6a87-40ea-b295-78a1cea1da50}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[NotFinalDevices := _NotFinalNames;
+          <ST><![CDATA[HasFault := _IsOnMachine AND _NotFinalCount > 0;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{2801ce61-39a9-4109-8621-2fc2fa85c6b6}" FolderPath="I_Diagnosable\">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{e7e29e38-246f-4901-bc44-042893e44680}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := 'Device sources';
 ]]></ST>
         </Implementation>
       </Get>
@@ -114,6 +102,18 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[NotFinalCount := _NotFinalCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="NotFinalDevices" Id="{70d9c4e2-997d-4b99-9043-8feae373cf66}">
+      <Declaration><![CDATA[PROPERTY PUBLIC NotFinalDevices : STRING(255)]]></Declaration>
+      <Get Name="Get" Id="{8cfc2eca-0657-487b-8b80-4af77d2befe5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[NotFinalDevices := _NotFinalNames;
 ]]></ST>
         </Implementation>
       </Get>

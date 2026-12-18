@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="SlaveStatus" Id="{787e1e32-0dfe-8a82-3334-09a79fac6853}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -48,28 +48,63 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{5007e033-86f5-169a-7e01-da0163788ba4}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
+    <Method Name="Accept" Id="{a0c68490-4124-6a85-9731-3bc18adf3f50}">
+      <Declaration><![CDATA[METHOD PUBLIC Accept
 VAR_INPUT
-    bInitRetains  : BOOL;
-    bInCopyCode   : BOOL;
-    Name          : STRING;
-    Health        : I_SlaveHealth;
-    Configuration : I_SlaveConfiguration;
-    Channel1      : I_Diagnosable;      // 0 if not used
-    Channel2      : I_Diagnosable;      // 0 if not used
+    Visitor : I_EquipmentVisitor;
+    Path    : STRING(255);
+END_VAR
+VAR
+    MyPath : STRING(255);
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_Name := Name;
-_Health := Health;
-_Configuration := Configuration;
-_Channel1 := Channel1;
-_Channel2 := Channel2;
-_IsConfigured := Health <> 0 AND Configuration <> 0;
+        <ST><![CDATA[IF Visitor = 0 THEN
+    RETURN;
+END_IF
+IF Path = '' THEN
+    MyPath := _Name;
+ELSE
+    MyPath := CONCAT(CONCAT(Path, ' / '), _Name);
+END_IF
+IF _Health <> 0 THEN
+    Visitor.Visit(Device := _Health, Path := MyPath);
+END_IF
+IF _Configuration <> 0 THEN
+    Visitor.Visit(Device := _Configuration, Path := MyPath);
+END_IF
+IF _Channel1 <> 0 THEN
+    Visitor.Visit(Device := _Channel1, Path := MyPath);
+END_IF
+IF _Channel2 <> 0 THEN
+    Visitor.Visit(Device := _Channel2, Path := MyPath);
+END_IF
 ]]></ST>
       </Implementation>
     </Method>
+    <Method Name="ChannelFaultText" Id="{bc916078-9173-2035-c70e-c3490e8ca16b}">
+      <Declaration><![CDATA[METHOD PRIVATE ChannelFaultText : STRING
+VAR_INPUT
+    Channel : I_Diagnosable;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ChannelFaultText := CONCAT(CONCAT(Channel.Name, ': '), Channel.FaultText);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Condition" Id="{ab455815-f004-5e92-9ca9-2e6e43f934f0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Condition : E_SlaveCondition]]></Declaration>
+      <Get Name="Get" Id="{74ac3e51-fc08-44f0-f7c0-618dfff000d8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Condition := _Condition;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="CyclicLogic" Id="{4857cc31-a063-dfa7-49da-91194bb5691b}">
       <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
 ]]></Declaration>
@@ -102,13 +137,37 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Reverify" Id="{20e0ad79-8c6a-a1f5-b1d6-6349bae93790}">
-      <Declaration><![CDATA[METHOD PUBLIC Reverify
+    <Property Name="FaultText" Id="{62ad93a5-ce1b-599b-6ca0-e7331aac1a64}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{6e2a8697-0c84-12cd-cf68-b615d7a49abb}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="FB_init" Id="{5007e033-86f5-169a-7e01-da0163788ba4}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains  : BOOL;
+    bInCopyCode   : BOOL;
+    Name          : STRING;
+    Health        : I_SlaveHealth;
+    Configuration : I_SlaveConfiguration;
+    Channel1      : I_Diagnosable;      // 0 if not used
+    Channel2      : I_Diagnosable;      // 0 if not used
+END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF _IsConfigured AND_THEN _Health.IsCommunicating THEN
-    _Configuration.StartVerification();
-END_IF
+        <ST><![CDATA[_Name := Name;
+_Health := Health;
+_Configuration := Configuration;
+_Channel1 := Channel1;
+_Channel2 := Channel2;
+_IsConfigured := Health <> 0 AND Configuration <> 0;
 ]]></ST>
       </Implementation>
     </Method>
@@ -123,41 +182,6 @@ END_VAR
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="ChannelFaultText" Id="{bc916078-9173-2035-c70e-c3490e8ca16b}">
-      <Declaration><![CDATA[METHOD PRIVATE ChannelFaultText : STRING
-VAR_INPUT
-    Channel : I_Diagnosable;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[ChannelFaultText := CONCAT(CONCAT(Channel.Name, ': '), Channel.FaultText);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Property Name="IsReady" Id="{2cb9ab33-f1f0-9dee-d340-516a4ef2eab6}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsReady : BOOL]]></Declaration>
-      <Get Name="Get" Id="{33c22aad-f80f-f473-722c-901fbdce682e}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IsReady := _Condition = E_SlaveCondition.Ready;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="Condition" Id="{ab455815-f004-5e92-9ca9-2e6e43f934f0}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Condition : E_SlaveCondition]]></Declaration>
-      <Get Name="Get" Id="{74ac3e51-fc08-44f0-f7c0-618dfff000d8}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Condition := _Condition;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="HasFault" Id="{1f1204e7-cdf5-ff2b-1451-3e790e1934da}">
       <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
       <Get Name="Get" Id="{ad7cb474-8d61-2f03-a2f4-74ce431034df}">
@@ -170,14 +194,14 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="FaultText" Id="{62ad93a5-ce1b-599b-6ca0-e7331aac1a64}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{6e2a8697-0c84-12cd-cf68-b615d7a49abb}">
+    <Property Name="IsReady" Id="{2cb9ab33-f1f0-9dee-d340-516a4ef2eab6}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsReady : BOOL]]></Declaration>
+      <Get Name="Get" Id="{33c22aad-f80f-f473-722c-901fbdce682e}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[FaultText := _FaultText;
+          <ST><![CDATA[IsReady := _Condition = E_SlaveCondition.Ready;
 ]]></ST>
         </Implementation>
       </Get>
@@ -194,36 +218,12 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Method Name="Accept" Id="{a0c68490-4124-6a85-9731-3bc18adf3f50}">
-      <Declaration><![CDATA[METHOD PUBLIC Accept
-VAR_INPUT
-    Visitor : I_EquipmentVisitor;
-    Path    : STRING(255);
-END_VAR
-VAR
-    MyPath : STRING(255);
-END_VAR
+    <Method Name="Reverify" Id="{20e0ad79-8c6a-a1f5-b1d6-6349bae93790}">
+      <Declaration><![CDATA[METHOD PUBLIC Reverify
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF Visitor = 0 THEN
-    RETURN;
-END_IF
-IF Path = '' THEN
-    MyPath := _Name;
-ELSE
-    MyPath := CONCAT(CONCAT(Path, ' / '), _Name);
-END_IF
-IF _Health <> 0 THEN
-    Visitor.Visit(Device := _Health, Path := MyPath);
-END_IF
-IF _Configuration <> 0 THEN
-    Visitor.Visit(Device := _Configuration, Path := MyPath);
-END_IF
-IF _Channel1 <> 0 THEN
-    Visitor.Visit(Device := _Channel1, Path := MyPath);
-END_IF
-IF _Channel2 <> 0 THEN
-    Visitor.Visit(Device := _Channel2, Path := MyPath);
+        <ST><![CDATA[IF _IsConfigured AND_THEN _Health.IsCommunicating THEN
+    _Configuration.StartVerification();
 END_IF
 ]]></ST>
       </Implementation>

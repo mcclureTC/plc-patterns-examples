@@ -19,8 +19,10 @@
         powershell -ExecutionPolicy Bypass -File tools\build_page_examples.ps1
         powershell -ExecutionPolicy Bypass -File tools\build_page_examples.ps1 -Only Command,State
 
-    The script first checks a copy of one project with a deliberate error in it.
-    If that error isn't reported, it stops: a clean result would mean nothing.
+    Every project is checked as a copy with one deliberate error written into it.
+    A project counts as checked only when that error is reported; the error's own
+    messages are left out of the results. A project whose deliberate error never
+    shows up is listed as NOT CHECKED.
 
 .PARAMETER OutDir
     Scratch folder for the solutions and the results. Deleted and re-created on each run.
@@ -191,6 +193,10 @@ public static class TcErrorList
         EnvDTE80.DTE2 dte = (EnvDTE80.DTE2)dteObject;
         EnvDTE80.ErrorList list = Retry(() => dte.ToolWindows.ErrorList);
         Retry(() => { list.ShowErrors = true; list.ShowWarnings = true; list.ShowMessages = true; return 0; });
+        // The Error List holds nothing until its window has been shown in this session.
+        // XAE remembers the window layout of the last session, so if the list was closed
+        // then, it starts closed now. Show it.
+        try { Retry(() => { EnvDTE.Window window = list.Parent; window.Visible = true; window.Activate(); return 0; }); } catch (Exception) { }
 
         // Wait until the list stops growing.
         int count = 0, last = -1, same = 0;
@@ -251,8 +257,10 @@ function New-Shell {
 if (-not $Template) { $Template = Find-Template }
 
 $projects = Get-ChildItem -Path $pagesDir -Recurse -Filter *.plcproj | Sort-Object FullName
-if ($Only.Count -gt 0) { $projects = $projects | Where-Object { $Only -contains $_.BaseName } }
-if (-not $projects) { throw 'No PLC projects found.' }
+# Started with -File, PowerShell passes "A,B" as one string, so split the names here.
+$Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if ($Only.Count -gt 0) { $projects = @($projects | Where-Object { $Only -contains $_.BaseName }) }
+if (-not $projects) { throw "No PLC projects found$(if ($Only.Count -gt 0) { ' with the names: ' + ($Only -join ', ') })." }
 
 if (Test-Path $OutDir) { Remove-Item $OutDir -Recurse -Force }
 New-Item -ItemType Directory -Path $OutDir | Out-Null
@@ -275,10 +283,9 @@ $dte.MainWindow.Visible = $true
 # Adds a copy of one PLC project to a new scratch solution, checks all objects
 # and reads the Error List. Results go to $script:errors, $script:warnings,
 # $script:note and $script:rows.
-$script:settleMs = 3000        # how long to let the Error List fill; the self-test raises it if TwinCAT is slower
-$script:firstSeenMs = -1
+$script:checkedOk = $false
 
-function Test-PlcProject([string] $name, [string] $plcprojPath, [string] $slnDir, [bool] $expectError = $false) {
+function Test-PlcProject([string] $name, [string] $plcprojPath, [string] $slnDir) {
     $script:errors = 0; $script:warnings = 0; $script:note = ''; $step = 'start'
     try {
         $step = 'create the solution'
@@ -316,47 +323,53 @@ function Test-PlcProject([string] $name, [string] $plcprojPath, [string] $slnDir
         Invoke-WithRetry { $script:iec = $script:sysMan.LookupTreeItem("TIPC^$name^$name Project") }
         if ($null -eq $script:iec) { throw "LookupTreeItem(""TIPC^$name^$name Project"") returned nothing." }
 
-        $step = 'check all objects'
-        try {
-            Invoke-WithRetry { $script:checked = $script:iec.CheckAllObjects() }
-        }
-        catch {
-            # Fall back to a normal build. It skips blocks nothing references.
-            $script:note = "CheckAllObjects failed ($($_.Exception.Message)); used Build instead, which skips unreferenced blocks. "
-            $step = 'build the solution'
-            Invoke-WithRetry { $dte.Solution.SolutionBuild.Build($true) }
-        }
-        $step = 'wait for the check to finish'
-        # Wait while a build runs, then until the Error List stops growing.
-        for ($wait = 0; $wait -lt 600; $wait++) {
-            $script:state = 0
-            Invoke-WithRetry { $script:state = $dte.Solution.SolutionBuild.BuildState }
-            if ($script:state -ne 2) { break }      # 2 = vsBuildStateInProgress
-            Start-Sleep -Milliseconds 500
-        }
-        $script:outText = ''
         Add-Diag "--- $name"
         $fromList = $false
         try {
-            $step = 'read the Error List'
-            # TwinCAT fills the Error List a moment after the check returns, so read it
-            # until it stops changing. The self-test knows an error must come and waits
-            # for it; how long that took sets the waiting time for the real projects.
-            $started = Get-Date; $last = -1; $stable = 0; $firstSeen = -1
-            $minWait = $(if ($expectError) { 0 } else { $script:settleMs })
-            $maxWait = $(if ($expectError) { 90000 } else { $minWait + 30000 })
-            while ($true) {
-                $lines = [TcErrorList]::Read($dte)
-                $elapsed = ((Get-Date) - $started).TotalMilliseconds
-                if ($lines.Length -gt 0 -and $firstSeen -lt 0) { $firstSeen = $elapsed }
-                if ($lines.Length -eq $last) { $stable++ } else { $stable = 0; $last = $lines.Length }
-                $settled = ($stable -ge 3) -and ($elapsed -ge $minWait)
-                if ($settled -and ((-not $expectError) -or $lines.Length -gt 0)) { break }
-                if ($elapsed -ge $maxWait) { break }
-                Start-Sleep -Milliseconds 500
+            # A copy of one block in this project has an undefined variable written into it
+            # (see Copy-WithCanary). The project counts as checked only when the Error List
+            # reports that variable. Without it, an empty list could mean "no errors" or
+            # "the check never ran", and the two can't be told apart.
+            $lines = @(); $seen = $false
+            try { Invoke-WithRetry { $dte.ExecuteCommand('View.ErrorList') } } catch { Add-Diag "View.ErrorList: $($_.Exception.Message)" }
+            for ($attempt = 1; $attempt -le 4 -and -not $seen; $attempt++) {
+                $step = 'check all objects'
+                try {
+                    Invoke-WithRetry { $script:checked = $script:iec.CheckAllObjects() }
+                }
+                catch {
+                    # Fall back to a normal build. It skips blocks nothing references.
+                    $script:note = "CheckAllObjects failed ($($_.Exception.Message)); used Build instead, which skips unreferenced blocks. "
+                    $step = 'build the solution'
+                    Invoke-WithRetry { $dte.Solution.SolutionBuild.Build($true) }
+                }
+                $step = 'wait for the check to finish'
+                for ($wait = 0; $wait -lt 600; $wait++) {
+                    $script:state = 0
+                    Invoke-WithRetry { $script:state = $dte.Solution.SolutionBuild.BuildState }
+                    if ($script:state -ne 2) { break }      # 2 = vsBuildStateInProgress
+                    Start-Sleep -Milliseconds 500
+                }
+                $step = 'read the Error List'
+                # Read until the deliberate error is there and the list has stopped changing.
+                $started = Get-Date; $last = -1; $elapsed = 0
+                while ($true) {
+                    $lines = @([TcErrorList]::Read($dte))
+                    $elapsed = ((Get-Date) - $started).TotalMilliseconds
+                    $seen = @($lines | Where-Object { $_ -like "*$CanaryName*" }).Count -gt 0
+                    if ($seen -and $lines.Length -eq $last) { break }
+                    if ($elapsed -ge 45000) { break }
+                    $last = $lines.Length
+                    Start-Sleep -Milliseconds 500
+                }
+                Add-Diag "Attempt $attempt : Error List items: $($lines.Length) (waited $([int]$elapsed) ms); deliberate error reported: $seen"
+                if (-not $seen) { Start-Sleep -Seconds 5 }
             }
-            $script:firstSeenMs = $firstSeen
-            Add-Diag "Error List items: $($lines.Length) (waited $([int]$elapsed) ms; first item after $([int]$firstSeen) ms)"
+            $script:checkedOk = $seen
+            if (-not $seen) {
+                $script:note += 'NOT CHECKED: the deliberate error was not reported in 4 attempts, so this result means nothing. '
+            }
+            $lines = @($lines | Where-Object { $_ -notlike "*$CanaryName*" })
             foreach ($entry in $lines) {
                 $field = $entry.Split("`t", 4)
                 if ($field[0] -eq 'Error')   { $script:errors++ }
@@ -395,50 +408,81 @@ function Test-PlcProject([string] $name, [string] $plcprojPath, [string] $slnDir
     }
 }
 
-# Proves the script can see a compile error: checks a copy of one project with
-# an undefined variable written into it. If that reports no error, a result of
-# "0 errors" for the real projects would mean nothing.
-function Test-Script([System.IO.FileInfo] $project) {
-    $src = Join-Path $OutDir '_SelfTestSource'
-    Copy-Item -Path $project.Directory.FullName -Destination $src -Recurse
-    $pou = Get-ChildItem -Path $src -Recurse -Filter *.TcPOU | Where-Object { $_.FullName -notmatch 'Borrowed' } | Select-Object -First 1
-    $text = [System.IO.File]::ReadAllText($pou.FullName)
-    $marker = '<ST><![CDATA['
-    $at = $text.IndexOf($marker)
-    if ($at -lt 0) { throw "Self-test: no implementation found in $($pou.Name)." }
-    $text = $text.Insert($at + $marker.Length, "SelfTestUndefinedVariable := 1;`r`n")
-    [System.IO.File]::WriteAllText($pou.FullName, $text, (New-Object System.Text.UTF8Encoding($false)))
+# Makes a copy of a PLC project with a deliberate error in it: an undefined variable
+# written into the body of one block. Every project is checked this way. The error
+# proves, project by project, that the check ran and that its messages were read;
+# its own messages are left out of the results.
+$CanaryName = 'DeliberateErrorToProveTheCheckRan'
 
-    $slnDir = Join-Path $OutDir '_SelfTest'
-    New-Item -ItemType Directory -Path $slnDir | Out-Null
-    $rowsBefore = $script:rows
-    Test-PlcProject $project.BaseName (Join-Path $src $project.Name) $slnDir $true | Out-Null
-    if ($script:firstSeenMs -gt 0) { $script:settleMs = [Math]::Max(3000, [int](3 * $script:firstSeenMs)) }
-    Add-Diag "Waiting time for each project's Error List: $($script:settleMs) ms"
-    $script:rows = $rowsBefore
-    return [pscustomobject]@{ Errors = $script:errors; Note = $script:note; File = $pou.Name }
+function Copy-WithCanary([System.IO.FileInfo] $project) {
+    $src = Join-Path (Join-Path $OutDir '_copies') $project.BaseName
+    New-Item -ItemType Directory -Path (Split-Path $src -Parent) -Force | Out-Null
+    Copy-Item -Path $project.Directory.FullName -Destination $src -Recurse
+    $marker = '<ST><![CDATA['
+    foreach ($pou in (Get-ChildItem -Path $src -Recurse -Filter *.TcPOU | Sort-Object FullName)) {
+        $text = [System.IO.File]::ReadAllText($pou.FullName)
+        $at = $text.IndexOf($marker)
+        if ($at -lt 0) { continue }
+        $text = $text.Insert($at + $marker.Length, "$CanaryName := 1;`r`n")
+        [System.IO.File]::WriteAllText($pou.FullName, $text, (New-Object System.Text.UTF8Encoding($true)))
+        return (Join-Path $src $project.Name)
+    }
+    # A project that holds only interfaces has no block to write into.
+    # Add a small program with the undefined variable in it, and list it in the project file.
+    $programText = @"
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="${CanaryName}Program" Id="{$([guid]::NewGuid())}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM ${CanaryName}Program
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[$CanaryName := 1;
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>
+"@
+    [System.IO.File]::WriteAllText((Join-Path $src "${CanaryName}Program.TcPOU"), $programText, (New-Object System.Text.UTF8Encoding($true)))
+    $projectFile = Join-Path $src $project.Name
+    $projectText = [System.IO.File]::ReadAllText($projectFile)
+    $entry = '    <Compile Include="' + $CanaryName + 'Program.TcPOU">' + "`r`n" + '      <SubType>Code</SubType>' + "`r`n" + '    </Compile>' + "`r`n"
+    $at = $projectText.IndexOf('    <Compile Include=')
+    if ($at -lt 0) { throw "No object list found in $($project.Name)." }
+    $projectText = $projectText.Insert($at, $entry)
+    [System.IO.File]::WriteAllText($projectFile, $projectText, (New-Object System.Text.UTF8Encoding($false)))
+    return $projectFile
 }
 
 $script:rows = @()
 $summary = @()
 try {
-    Write-Host 'Self-test: checking a copy of one project with a deliberate error ...'
-    $self = Test-Script $projects[0]
-    if ($self.Errors -lt 1) {
-        $summary += "SELF-TEST FAILED: a deliberate error in $($self.File) was not reported. $($self.Note)"
-        $summary += 'The script cannot see compile errors, so no projects were checked.'
-        throw 'Self-test failed. See summary.txt.'
-    }
-    $summary += "Self-test passed: the deliberate error in $($self.File) was reported ($($self.Errors) error(s))."
-    Write-Host $summary[0]
-
+    $summary += 'Each project is checked as a copy with one deliberate error in it. A project counts as checked only when that error is reported.'
+    $notChecked = @()
     foreach ($p in $projects) {
         $name   = $p.BaseName
         $slnDir = Join-Path $OutDir $name
         New-Item -ItemType Directory -Path $slnDir | Out-Null
         Write-Host "Checking $name ..."
-        Test-PlcProject $name $p.FullName $slnDir | Out-Null
-        $summary += ('{0,-30} errors {1,4}   warnings {2,4}   {3}' -f $name, $script:errors, $script:warnings, $script:note)
+        $script:checkedOk = $false
+        $copy = Copy-WithCanary $p
+        Test-PlcProject $name $copy $slnDir | Out-Null
+        if ($script:checkedOk) {
+            $summary += ('{0,-30} errors {1,4}   warnings {2,4}   {3}' -f $name, $script:errors, $script:warnings, $script:note)
+        }
+        else {
+            $notChecked += $name
+            $summary += ('{0,-30} NOT CHECKED   {1}' -f $name, $script:note)
+        }
+    }
+    if ($notChecked.Count -gt 0) {
+        $summary += ''
+        $summary += "$($notChecked.Count) project(s) NOT CHECKED: $($notChecked -join ', ')"
+    }
+    else {
+        $summary += ''
+        $summary += "All $($projects.Count) projects were checked."
     }
 }
 finally {

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_EquipmentModule" Id="{f271dca9-d205-419b-ebe9-23888f509e25}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -18,10 +18,6 @@
 *)
 INTERFACE I_EquipmentModule EXTENDS I_Diagnosable
 ]]></Declaration>
-    <Method Name="StartCycle" Id="{49097bbb-0944-6ede-7190-f91bdcd0e2a4}">
-      <Declaration><![CDATA[METHOD StartCycle                   // one cycle; taken up as soon as the module is ready
-]]></Declaration>
-    </Method>
     <Property Name="IsCycleDone" Id="{5c733ba2-ffac-3d4c-65b4-28b944ba5d0f}">
       <Declaration><![CDATA[PROPERTY IsCycleDone : BOOL]]></Declaration>
       <Get Name="Get" Id="{96d218c8-bc51-445d-5597-cd449aa78274}">
@@ -30,5 +26,9 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Method Name="StartCycle" Id="{49097bbb-0944-6ede-7190-f91bdcd0e2a4}">
+      <Declaration><![CDATA[METHOD StartCycle                   // one cycle; taken up as soon as the module is ready
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

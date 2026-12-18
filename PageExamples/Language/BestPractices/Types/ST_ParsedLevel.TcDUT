@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <DUT Name="ST_ParsedLevel" Id="{5571fa30-4ba4-11bd-b7f5-4f0878f9698c}">
     <Declaration><![CDATA[(*
     ABOUT THIS TYPE

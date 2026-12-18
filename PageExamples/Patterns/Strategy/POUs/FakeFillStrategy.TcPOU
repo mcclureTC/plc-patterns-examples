@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FakeFillStrategy" Id="{f01ff9c4-063b-f8d0-42e2-b4e00a8de52a}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -28,30 +28,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Start" Id="{078590c2-64e4-9abc-fd99-c97900ec85a5}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
-VAR_INPUT
-    Target : REAL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_WasStartCalled := TRUE;
-_LastTarget := Target;
-_IsComplete := FALSE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="SimulateComplete" Id="{ca242517-5d7d-848f-d9da-ebd9c7504114}">
-      <Declaration><![CDATA[METHOD PUBLIC SimulateComplete
-VAR_INPUT
-    Value : BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsComplete := Value;
-]]></ST>
-      </Implementation>
-    </Method>
     <Property Name="IsComplete" Id="{b367e87c-f901-f5a1-ec74-e8696e2a1d39}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsComplete : BOOL]]></Declaration>
       <Get Name="Get" Id="{9e552b00-0c9c-91a7-14c8-ef28d60071be}">
@@ -76,26 +52,14 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="Progress" Id="{ef38c1c2-66f3-cfb6-ea27-32b48ca12cad}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Progress : REAL]]></Declaration>
-      <Get Name="Get" Id="{1cc13251-441b-f5b4-a9d7-4a81ea897205}">
+    <Property Name="LastTarget" Id="{2c7b46cb-303c-24f8-02e4-6d4575cf02de}">
+      <Declaration><![CDATA[PROPERTY PUBLIC LastTarget : REAL]]></Declaration>
+      <Get Name="Get" Id="{3fdeb1b1-1856-409c-a787-1be4d71f4a37}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[Progress := 0.0;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="Unit" Id="{f938d79f-83ef-c723-f7a4-98016ea67166}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Unit : STRING(8)]]></Declaration>
-      <Get Name="Get" Id="{aa86ee48-51b7-5696-90d4-69ab3fc32d34}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Unit := '';
+          <ST><![CDATA[LastTarget := _LastTarget;
 ]]></ST>
         </Implementation>
       </Get>
@@ -112,6 +76,54 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Property Name="Progress" Id="{ef38c1c2-66f3-cfb6-ea27-32b48ca12cad}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Progress : REAL]]></Declaration>
+      <Get Name="Get" Id="{1cc13251-441b-f5b4-a9d7-4a81ea897205}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Progress := 0.0;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="SimulateComplete" Id="{ca242517-5d7d-848f-d9da-ebd9c7504114}">
+      <Declaration><![CDATA[METHOD PUBLIC SimulateComplete
+VAR_INPUT
+    Value : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsComplete := Value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{078590c2-64e4-9abc-fd99-c97900ec85a5}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+VAR_INPUT
+    Target : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_WasStartCalled := TRUE;
+_LastTarget := Target;
+_IsComplete := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Unit" Id="{f938d79f-83ef-c723-f7a4-98016ea67166}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Unit : STRING(8)]]></Declaration>
+      <Get Name="Get" Id="{aa86ee48-51b7-5696-90d4-69ab3fc32d34}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Unit := '';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="WasStartCalled" Id="{406c7d0d-86f1-a92e-c425-0f8b468b0a2c}">
       <Declaration><![CDATA[PROPERTY PUBLIC WasStartCalled : BOOL]]></Declaration>
       <Get Name="Get" Id="{5398c95a-0be9-ad20-c7ad-76d4d323c273}">
@@ -120,18 +132,6 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[WasStartCalled := _WasStartCalled;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="LastTarget" Id="{2c7b46cb-303c-24f8-02e4-6d4575cf02de}">
-      <Declaration><![CDATA[PROPERTY PUBLIC LastTarget : REAL]]></Declaration>
-      <Get Name="Get" Id="{3fdeb1b1-1856-409c-a787-1be4d71f4a37}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[LastTarget := _LastTarget;
 ]]></ST>
         </Implementation>
       </Get>

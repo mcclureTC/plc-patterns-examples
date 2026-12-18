@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="SpyActuator" Id="{8f2242af-f5bc-9f1a-985d-0b1529f153b2}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -29,6 +29,37 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="DriveOutputs" Id="{ac1f4dbd-490d-cd51-074a-260231ab6168}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveOutputs
+VAR_INPUT
+    Target : E_ActuatorTarget;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_LastDriveTarget := Target;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DriveSafe" Id="{5ff0d99a-2c92-4e60-fc68-052d4561e8f7}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveSafe
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_DriveSafeCount := _DriveSafeCount + 1;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="DriveSafeCount" Id="{cf8f6764-2deb-a423-0ff4-f830108ab46b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC DriveSafeCount : INT]]></Declaration>
+      <Get Name="Get" Id="{20822180-ef71-98b3-4984-67759a971d38}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[DriveSafeCount := _DriveSafeCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="FB_init" Id="{d74db2b0-745b-e9db-baf6-400c07adfdb6}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -39,25 +70,6 @@ END_VAR
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[Configure(Name := 'Spy', MoveTimeout := MoveTimeout);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="IsWired" Id="{4619bf22-9547-745d-3b11-f924b434017e}">
-      <Declaration><![CDATA[METHOD PROTECTED IsWired : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IsWired := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="DriveOutputs" Id="{ac1f4dbd-490d-cd51-074a-260231ab6168}">
-      <Declaration><![CDATA[METHOD PROTECTED DriveOutputs
-VAR_INPUT
-    Target : E_ActuatorTarget;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_LastDriveTarget := Target;
 ]]></ST>
       </Implementation>
     </Method>
@@ -72,22 +84,11 @@ END_VAR
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="DriveSafe" Id="{5ff0d99a-2c92-4e60-fc68-052d4561e8f7}">
-      <Declaration><![CDATA[METHOD PROTECTED DriveSafe
+    <Method Name="IsWired" Id="{4619bf22-9547-745d-3b11-f924b434017e}">
+      <Declaration><![CDATA[METHOD PROTECTED IsWired : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_DriveSafeCount := _DriveSafeCount + 1;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="SimulateArrival" Id="{b4ea9cb6-ebce-f9a2-ddf9-ddffe2ea55e9}">
-      <Declaration><![CDATA[METHOD PUBLIC SimulateArrival
-VAR_INPUT
-    Value : BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsAtPosition := Value;
+        <ST><![CDATA[IsWired := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
@@ -103,17 +104,16 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="DriveSafeCount" Id="{cf8f6764-2deb-a423-0ff4-f830108ab46b}">
-      <Declaration><![CDATA[PROPERTY PUBLIC DriveSafeCount : INT]]></Declaration>
-      <Get Name="Get" Id="{20822180-ef71-98b3-4984-67759a971d38}">
-        <Declaration><![CDATA[VAR
+    <Method Name="SimulateArrival" Id="{b4ea9cb6-ebce-f9a2-ddf9-ddffe2ea55e9}">
+      <Declaration><![CDATA[METHOD PUBLIC SimulateArrival
+VAR_INPUT
+    Value : BOOL;
 END_VAR
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[DriveSafeCount := _DriveSafeCount;
+      <Implementation>
+        <ST><![CDATA[_IsAtPosition := Value;
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

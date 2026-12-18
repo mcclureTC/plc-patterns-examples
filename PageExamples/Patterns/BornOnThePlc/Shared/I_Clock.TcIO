@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_Clock" Id="{e30c32df-c8a0-b9d5-e10e-fc61b026293d}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE

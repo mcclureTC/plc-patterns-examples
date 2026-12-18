@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="SettingsHistory" Id="{9407742d-5fbd-38fd-3175-bf99f9d0ccbf}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -36,19 +36,18 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Push" Id="{37d189b1-78e3-39cc-d822-e8e9b5301e15}">
-      <Declaration><![CDATA[METHOD PUBLIC Push
-VAR_INPUT
-    Memento : ST_FillSettings;
+    <Property Name="Count" Id="{3e2a5008-9f85-804f-34d6-7c2d3ba8910a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
+      <Get Name="Get" Id="{27cd67d5-195b-9d48-329a-7c6bafff9d66}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Items[_Next] := Memento;
-_Next := (_Next + 1) MOD Capacity;
-_Count := MIN(_Count + 1, Capacity);
+        <Implementation>
+          <ST><![CDATA[Count := _Count;
 ]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="Pop" Id="{f243b08f-691d-8d51-7d1a-ac36546cfe11}">
       <Declaration><![CDATA[METHOD PUBLIC Pop : ST_FillSettings
 ]]></Declaration>
@@ -62,17 +61,18 @@ _Count := _Count - 1;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Count" Id="{3e2a5008-9f85-804f-34d6-7c2d3ba8910a}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
-      <Get Name="Get" Id="{27cd67d5-195b-9d48-329a-7c6bafff9d66}">
-        <Declaration><![CDATA[VAR
+    <Method Name="Push" Id="{37d189b1-78e3-39cc-d822-e8e9b5301e15}">
+      <Declaration><![CDATA[METHOD PUBLIC Push
+VAR_INPUT
+    Memento : ST_FillSettings;
 END_VAR
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Count := _Count;
+      <Implementation>
+        <ST><![CDATA[_Items[_Next] := Memento;
+_Next := (_Next + 1) MOD Capacity;
+_Count := MIN(_Count + 1, Capacity);
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

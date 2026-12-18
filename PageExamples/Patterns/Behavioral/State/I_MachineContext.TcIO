@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_MachineContext" Id="{daf19a9f-0440-f3c6-e623-357280dd8287}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -14,13 +14,39 @@
 *)
 INTERFACE I_MachineContext EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
-    <Method Name="RequestTransition" Id="{225848e5-ea7e-a977-8a94-bf8659927cfa}">
-      <Declaration><![CDATA[METHOD RequestTransition
-VAR_INPUT
-    NextState : I_MachineState;
+    <Property Name="Conveyor" Id="{44b6c18c-9b9a-e17e-b341-f60ff1a7bcbc}">
+      <Declaration><![CDATA[// Equipment the states may use
+PROPERTY Conveyor         : I_Conveyor    // GET only]]></Declaration>
+      <Get Name="Get" Id="{e5db96b6-2539-e94b-a553-3bc0273bfc33}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-    </Method>
+      </Get>
+    </Property>
+    <Property Name="FaultedState" Id="{de74c131-789b-363a-f032-20f845ac9d4f}">
+      <Declaration><![CDATA[PROPERTY FaultedState     : I_MachineState  // GET only]]></Declaration>
+      <Get Name="Get" Id="{b079f9ed-d813-96c9-6c34-a88e897f1d26}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsFaultActive" Id="{999a868f-cf9a-4bdf-e758-6b86f050b2cf}">
+      <Declaration><![CDATA[PROPERTY IsFaultActive    : BOOL          // GET only]]></Declaration>
+      <Get Name="Get" Id="{eb90e586-6244-fdbd-fb20-dcf3277e6895}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="IsResetRequested" Id="{191449d4-fb36-f020-2750-90597e07b583}">
+      <Declaration><![CDATA[PROPERTY IsResetRequested : BOOL          // GET only]]></Declaration>
+      <Get Name="Get" Id="{77d9de6a-429b-3d37-5ca8-d4d00596184f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
     <Property Name="IsStartRequested" Id="{dd23c64c-cea4-628f-95f4-ae8be5f228d1}">
       <Declaration><![CDATA[// Requests, each TRUE for exactly one cycle
 PROPERTY IsStartRequested : BOOL          // GET only]]></Declaration>
@@ -38,26 +64,24 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
-    <Property Name="IsResetRequested" Id="{191449d4-fb36-f020-2750-90597e07b583}">
-      <Declaration><![CDATA[PROPERTY IsResetRequested : BOOL          // GET only]]></Declaration>
-      <Get Name="Get" Id="{77d9de6a-429b-3d37-5ca8-d4d00596184f}">
+    <Method Name="RequestTransition" Id="{225848e5-ea7e-a977-8a94-bf8659927cfa}">
+      <Declaration><![CDATA[METHOD RequestTransition
+VAR_INPUT
+    NextState : I_MachineState;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="RunningState" Id="{56657131-effc-6a5f-5743-d6562750cc05}">
+      <Declaration><![CDATA[PROPERTY RunningState     : I_MachineState  // GET only]]></Declaration>
+      <Get Name="Get" Id="{e4123a92-cb04-d65e-0913-5ddf64f741fb}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
       </Get>
     </Property>
-    <Property Name="IsFaultActive" Id="{999a868f-cf9a-4bdf-e758-6b86f050b2cf}">
-      <Declaration><![CDATA[PROPERTY IsFaultActive    : BOOL          // GET only]]></Declaration>
-      <Get Name="Get" Id="{eb90e586-6244-fdbd-fb20-dcf3277e6895}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-      </Get>
-    </Property>
-    <Property Name="Conveyor" Id="{44b6c18c-9b9a-e17e-b341-f60ff1a7bcbc}">
-      <Declaration><![CDATA[// Equipment the states may use
-PROPERTY Conveyor         : I_Conveyor    // GET only]]></Declaration>
-      <Get Name="Get" Id="{e5db96b6-2539-e94b-a553-3bc0273bfc33}">
+    <Property Name="StartingState" Id="{4460cc0c-5562-f490-86b9-c82da75f8e1c}">
+      <Declaration><![CDATA[PROPERTY StartingState    : I_MachineState  // GET only]]></Declaration>
+      <Get Name="Get" Id="{2c95c6c9-593c-fcd5-b753-36b4e03b6382}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -72,33 +96,9 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
-    <Property Name="StartingState" Id="{4460cc0c-5562-f490-86b9-c82da75f8e1c}">
-      <Declaration><![CDATA[PROPERTY StartingState    : I_MachineState  // GET only]]></Declaration>
-      <Get Name="Get" Id="{2c95c6c9-593c-fcd5-b753-36b4e03b6382}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-      </Get>
-    </Property>
-    <Property Name="RunningState" Id="{56657131-effc-6a5f-5743-d6562750cc05}">
-      <Declaration><![CDATA[PROPERTY RunningState     : I_MachineState  // GET only]]></Declaration>
-      <Get Name="Get" Id="{e4123a92-cb04-d65e-0913-5ddf64f741fb}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-      </Get>
-    </Property>
     <Property Name="StoppingState" Id="{bb8dc3ce-8d50-4fca-e532-560e44e2cb64}">
       <Declaration><![CDATA[PROPERTY StoppingState    : I_MachineState  // GET only]]></Declaration>
       <Get Name="Get" Id="{1819353d-89bf-8342-ebe8-eb7461b1eb23}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-      </Get>
-    </Property>
-    <Property Name="FaultedState" Id="{de74c131-789b-363a-f032-20f845ac9d4f}">
-      <Declaration><![CDATA[PROPERTY FaultedState     : I_MachineState  // GET only]]></Declaration>
-      <Get Name="Get" Id="{b079f9ed-d813-96c9-6c34-a88e897f1d26}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

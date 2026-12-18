@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="DiagnosableStub" Id="{f66150a5-d254-7d8f-c2a0-437375b95cbc}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -27,6 +27,27 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="ClearFault" Id="{0bd2dade-bbc5-0b7d-f244-5830f18b965d}">
+      <Declaration><![CDATA[METHOD PUBLIC ClearFault
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_HasFault := FALSE;
+_FaultText := '';
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="FaultText" Id="{126b67de-baac-1934-df07-8cb5ad9f61e5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{7b3701bb-e0cd-3d8b-8e42-cbac3953024a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="FB_init" Id="{638a4f95-a436-870b-d577-b43d8ad58e52}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -40,39 +61,6 @@ END_VAR
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="SetFault" Id="{fe5ff8cc-f6f5-ac0e-eba0-9937831039d8}">
-      <Declaration><![CDATA[METHOD PUBLIC SetFault
-VAR_INPUT
-    FaultText : STRING;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_HasFault := TRUE;
-_FaultText := FaultText;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="ClearFault" Id="{0bd2dade-bbc5-0b7d-f244-5830f18b965d}">
-      <Declaration><![CDATA[METHOD PUBLIC ClearFault
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_HasFault := FALSE;
-_FaultText := '';
-]]></ST>
-      </Implementation>
-    </Method>
-    <Property Name="Name" Id="{b3467640-0728-c139-ab55-7b45f445004f}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
-      <Get Name="Get" Id="{7686296e-22fc-52a2-3365-395143756b29}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Name := _Name;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="HasFault" Id="{6722faef-650b-a999-454f-0ff8d0efa575}">
       <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
       <Get Name="Get" Id="{6e594cc2-3e67-3fe4-b7a8-1abdf47bb331}">
@@ -85,17 +73,29 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="FaultText" Id="{126b67de-baac-1934-df07-8cb5ad9f61e5}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{7b3701bb-e0cd-3d8b-8e42-cbac3953024a}">
+    <Property Name="Name" Id="{b3467640-0728-c139-ab55-7b45f445004f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{7686296e-22fc-52a2-3365-395143756b29}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[FaultText := _FaultText;
+          <ST><![CDATA[Name := _Name;
 ]]></ST>
         </Implementation>
       </Get>
     </Property>
+    <Method Name="SetFault" Id="{fe5ff8cc-f6f5-ac0e-eba0-9937831039d8}">
+      <Declaration><![CDATA[METHOD PUBLIC SetFault
+VAR_INPUT
+    FaultText : STRING;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_HasFault := TRUE;
+_FaultText := FaultText;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

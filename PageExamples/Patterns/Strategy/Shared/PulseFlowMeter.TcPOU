@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="PulseFlowMeter" Id="{b2cbd3c7-b9d2-541c-c70a-22e3265fc4d7}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -33,6 +33,20 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="CyclicLogic" Id="{89f1f109-2e2e-1da2-2f15-8f1722b21b2f}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+_PulseEdge(CLK := _PulseInput);
+IF _PulseEdge.Q THEN
+    _Pulses := _Pulses + 1;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="FB_init" Id="{6640bd9d-e62d-9228-e34c-623d77c3cfef}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -49,32 +63,6 @@ _IsConfigured := __ISVALIDREF(PulseInput) AND LitersPerPulse > 0.0;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="CyclicLogic" Id="{89f1f109-2e2e-1da2-2f15-8f1722b21b2f}">
-      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF NOT _IsConfigured THEN
-    RETURN;
-END_IF
-_PulseEdge(CLK := _PulseInput);
-IF _PulseEdge.Q THEN
-    _Pulses := _Pulses + 1;
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Property Name="TotalVolume" Id="{2aedc4fb-d600-9c79-2a0c-a57f8a67839f}">
-      <Declaration><![CDATA[PROPERTY PUBLIC TotalVolume : LREAL]]></Declaration>
-      <Get Name="Get" Id="{8001a754-05f4-486c-0da0-e2a039ab33ea}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[TotalVolume := ULINT_TO_LREAL(_Pulses) * _LitersPerPulse;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="IsValid" Id="{9e907ce0-8345-0783-a44e-bd3c6e03cf80}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
       <Get Name="Get" Id="{3b1c2f99-8587-746f-c819-a569c25e6d25}">
@@ -83,6 +71,18 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[IsValid := _IsConfigured;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="TotalVolume" Id="{2aedc4fb-d600-9c79-2a0c-a57f8a67839f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC TotalVolume : LREAL]]></Declaration>
+      <Get Name="Get" Id="{8001a754-05f4-486c-0da0-e2a039ab33ea}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[TotalVolume := ULINT_TO_LREAL(_Pulses) * _LitersPerPulse;
 ]]></ST>
         </Implementation>
       </Get>

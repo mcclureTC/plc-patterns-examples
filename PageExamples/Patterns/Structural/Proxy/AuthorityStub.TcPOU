@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="AuthorityStub" Id="{e5ddc796-09fe-88fb-184d-5ee1e262d0b5}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK

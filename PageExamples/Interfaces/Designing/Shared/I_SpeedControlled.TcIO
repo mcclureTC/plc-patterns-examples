@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_SpeedControlled" Id="{7f0883e3-d7be-b055-aafc-c9b590647046}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -22,13 +22,6 @@
 *)
 INTERFACE I_SpeedControlled EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
-    <Method Name="SetSpeed" Id="{da22f226-9d51-1e58-1485-d9cc00ab34cb}">
-      <Declaration><![CDATA[METHOD SetSpeed
-VAR_INPUT
-    Speed : REAL;                // percent
-END_VAR
-]]></Declaration>
-    </Method>
     <Property Name="ActualSpeed" Id="{4922b16c-7a98-e2e4-753e-f7f0c29cc7f8}">
       <Declaration><![CDATA[PROPERTY ActualSpeed : REAL]]></Declaration>
       <Get Name="Get" Id="{213bc5da-9b81-60eb-1899-8052aec75a4a}">
@@ -37,5 +30,12 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Method Name="SetSpeed" Id="{da22f226-9d51-1e58-1485-d9cc00ab34cb}">
+      <Declaration><![CDATA[METHOD SetSpeed
+VAR_INPUT
+    Speed : REAL;                // percent
+END_VAR
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

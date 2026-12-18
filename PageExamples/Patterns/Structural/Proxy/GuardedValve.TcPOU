@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="GuardedValve" Id="{c597778f-6852-379b-dd76-e46e799ccbd7}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -43,6 +43,32 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="Close" Id="{797ee65d-3ba2-a442-21b6-d954dd7d7b1f}">
+      <Declaration><![CDATA[METHOD PUBLIC Close
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _IsConfigured THEN
+    _Valve.Close();                    // always: closing is never refused
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="FaultText" Id="{35ecacd0-19f5-312f-3ba6-d35689dd0709}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{5129c1b5-51c6-2662-5fbb-5fe1e194cb95}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _IsConfigured THEN
+    FaultText := _Valve.FaultText;
+ELSE
+    FaultText := 'Valve or authority missing';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="FB_init" Id="{6e926e12-fbc3-f6c3-2a3d-4b3b8c23aa0a}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -61,39 +87,14 @@ _IsConfigured := Valve <> 0 AND Authority <> 0 AND Source <> E_CommandSource.Und
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Open" Id="{3f253d94-1d7c-f21c-de44-aafe1445edd7}">
-      <Declaration><![CDATA[METHOD PUBLIC Open
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF NOT _IsConfigured THEN
-    RETURN;
-END_IF
-IF _Authority.HasAuthority(Requester := _Source) THEN
-    _Valve.Open();
-ELSE
-    _RefusedCount := _RefusedCount + 1;
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Close" Id="{797ee65d-3ba2-a442-21b6-d954dd7d7b1f}">
-      <Declaration><![CDATA[METHOD PUBLIC Close
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _IsConfigured THEN
-    _Valve.Close();                    // always: closing is never refused
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Property Name="IsOpen" Id="{5d618fb3-497c-ed72-2ef6-5f51ff4781b8}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
-      <Get Name="Get" Id="{a2d587c7-7352-540a-afd6-6f0ebe1ad9b2}">
+    <Property Name="HasFault" Id="{344a9c3d-4ac2-f5a9-7f01-898ce2a52750}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{26808ae1-333a-12a3-41fa-53b932ea70df}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[IsOpen := _IsConfigured AND_THEN _Valve.IsOpen;
+          <ST><![CDATA[HasFault := NOT _IsConfigured OR_ELSE _Valve.HasFault;
 ]]></ST>
         </Implementation>
       </Get>
@@ -110,14 +111,14 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="HasFault" Id="{344a9c3d-4ac2-f5a9-7f01-898ce2a52750}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{26808ae1-333a-12a3-41fa-53b932ea70df}">
+    <Property Name="IsOpen" Id="{5d618fb3-497c-ed72-2ef6-5f51ff4781b8}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{a2d587c7-7352-540a-afd6-6f0ebe1ad9b2}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[HasFault := NOT _IsConfigured OR_ELSE _Valve.HasFault;
+          <ST><![CDATA[IsOpen := _IsConfigured AND_THEN _Valve.IsOpen;
 ]]></ST>
         </Implementation>
       </Get>
@@ -138,22 +139,21 @@ END_IF
         </Implementation>
       </Get>
     </Property>
-    <Property Name="FaultText" Id="{35ecacd0-19f5-312f-3ba6-d35689dd0709}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{5129c1b5-51c6-2662-5fbb-5fe1e194cb95}">
-        <Declaration><![CDATA[VAR
-END_VAR
+    <Method Name="Open" Id="{3f253d94-1d7c-f21c-de44-aafe1445edd7}">
+      <Declaration><![CDATA[METHOD PUBLIC Open
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IF _IsConfigured THEN
-    FaultText := _Valve.FaultText;
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+IF _Authority.HasAuthority(Requester := _Source) THEN
+    _Valve.Open();
 ELSE
-    FaultText := 'Valve or authority missing';
+    _RefusedCount := _RefusedCount + 1;
 END_IF
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
     <Property Name="RefusedCount" Id="{7776b381-9f74-f5e2-7e29-71a36d6540ce}">
       <Declaration><![CDATA[PROPERTY PUBLIC RefusedCount : UDINT  // not part of I_FillValve: for diagnostics]]></Declaration>
       <Get Name="Get" Id="{ea7320bd-cb37-75bf-0f5d-17abc46ec418}">

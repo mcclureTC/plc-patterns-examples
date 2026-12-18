@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="ActuatorRouter" Id="{0343c712-987f-45d8-8c5c-9d8f2265f44d}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK ActuatorRouter IMPLEMENTS I_Actuator, I_Cyclic
 VAR
@@ -19,9 +19,48 @@ END_VAR
       <ST><![CDATA[]]></ST>
     </Implementation>
     <Folder Name="I_Actuator" Id="{1c504744-3918-4f8c-9c1b-2c459a847c6b}" />
+    <Folder Name="I_Cyclic" Id="{323133cf-d7c3-49bb-a612-3140ef99fd02}" />
     <Folder Name="I_Diagnosable" Id="{359cfdb6-0727-46bf-9786-6b12983feee0}" />
     <Folder Name="I_Resettable" Id="{b9dd2623-dd13-4837-ad7a-80d781276af5}" />
-    <Folder Name="I_Cyclic" Id="{323133cf-d7c3-49bb-a612-3140ef99fd02}" />
+    <Method Name="CyclicLogic" Id="{f27eb673-441e-4ea6-ac3f-9a21474d38c8}" FolderPath="I_Cyclic\">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+VAR
+    Cyclic : I_Cyclic;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 AND_THEN __QUERYINTERFACE(_Chosen, Cyclic) THEN
+    Cyclic.CyclicLogic();              // only the chosen candidate runs
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Extend" Id="{4c2d5a61-bacc-4f52-b49c-8ec0ade09c92}" FolderPath="I_Actuator\">
+      <Declaration><![CDATA[METHOD PUBLIC Extend
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 THEN
+    _Chosen.Extend();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="FaultText" Id="{15916a38-e01f-4743-b773-f1aa902a00ce}" FolderPath="I_Diagnosable\">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{44767648-3c6e-4fce-8a28-b26f52260f44}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _Chosen = 0 THEN
+    FaultText := 'No device for this source';
+ELSE
+    FaultText := _Chosen.FaultText;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="FB_init" Id="{c39ea1b0-0146-4a58-afb3-209e0b84986f}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -47,49 +86,18 @@ END_CASE
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="CyclicLogic" Id="{f27eb673-441e-4ea6-ac3f-9a21474d38c8}" FolderPath="I_Cyclic\">
-      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
-VAR
-    Cyclic : I_Cyclic;
+    <Property Name="HasFault" Id="{ab4b31e7-5ddb-4e01-97fe-f85ed68fdab0}" FolderPath="I_Diagnosable\">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{a6bc8458-7bad-425f-be3f-f6b951b7e703}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _Chosen <> 0 AND_THEN __QUERYINTERFACE(_Chosen, Cyclic) THEN
-    Cyclic.CyclicLogic();              // only the chosen candidate runs
-END_IF
+        <Implementation>
+          <ST><![CDATA[HasFault := _Chosen = 0 OR_ELSE _Chosen.HasFault;
 ]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Extend" Id="{4c2d5a61-bacc-4f52-b49c-8ec0ade09c92}" FolderPath="I_Actuator\">
-      <Declaration><![CDATA[METHOD PUBLIC Extend
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _Chosen <> 0 THEN
-    _Chosen.Extend();
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Retract" Id="{4922259b-c985-4d68-b4b5-0d83a812704d}" FolderPath="I_Actuator\">
-      <Declaration><![CDATA[METHOD PUBLIC Retract
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _Chosen <> 0 THEN
-    _Chosen.Retract();
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Reset" Id="{503bad84-cf40-4688-b146-1b89786dada8}" FolderPath="I_Resettable\">
-      <Declaration><![CDATA[METHOD PUBLIC Reset
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _Chosen <> 0 THEN
-    _Chosen.Reset();
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="IsExtended" Id="{94314995-0958-453e-b7fc-9048003e645d}" FolderPath="I_Actuator\">
       <Declaration><![CDATA[PROPERTY PUBLIC IsExtended : BOOL]]></Declaration>
       <Get Name="Get" Id="{9ea89229-4cc7-4b22-8f2e-52f088b81688}">
@@ -126,34 +134,26 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="HasFault" Id="{ab4b31e7-5ddb-4e01-97fe-f85ed68fdab0}" FolderPath="I_Diagnosable\">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{a6bc8458-7bad-425f-be3f-f6b951b7e703}">
-        <Declaration><![CDATA[VAR
-END_VAR
+    <Method Name="Reset" Id="{503bad84-cf40-4688-b146-1b89786dada8}" FolderPath="I_Resettable\">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasFault := _Chosen = 0 OR_ELSE _Chosen.HasFault;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{15916a38-e01f-4743-b773-f1aa902a00ce}" FolderPath="I_Diagnosable\">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{44767648-3c6e-4fce-8a28-b26f52260f44}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IF _Chosen = 0 THEN
-    FaultText := 'No device for this source';
-ELSE
-    FaultText := _Chosen.FaultText;
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 THEN
+    _Chosen.Reset();
 END_IF
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
+    <Method Name="Retract" Id="{4922259b-c985-4d68-b4b5-0d83a812704d}" FolderPath="I_Actuator\">
+      <Declaration><![CDATA[METHOD PUBLIC Retract
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 THEN
+    _Chosen.Retract();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="Source" Id="{e2a9b67b-ed78-42eb-ab87-6076fa6f6cf9}">
       <Declaration><![CDATA[PROPERTY PUBLIC Source : E_DeviceSource]]></Declaration>
       <Get Name="Get" Id="{7cdec107-1185-46dc-ae8c-053f971be645}">

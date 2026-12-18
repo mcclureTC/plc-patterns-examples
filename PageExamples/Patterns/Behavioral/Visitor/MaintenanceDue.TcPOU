@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="MaintenanceDue" Id="{7ee2a1f1-e2cf-e4ef-f39c-3a0f61f8e768}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -37,6 +37,27 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="Clear" Id="{6d817a29-179d-1984-7714-f0c736c128dc}">
+      <Declaration><![CDATA[METHOD PUBLIC Clear
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Count := 0;
+_Dropped := 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Count" Id="{e623bfc2-3897-5f4b-c0cd-7798888140dc}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
+      <Get Name="Get" Id="{d68597fb-7f9f-9f9b-e007-fb2e84894863}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Count := _Count;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="FB_init" Id="{eb71995e-13ff-2fc1-39fa-d8c66189248d}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -47,15 +68,6 @@ END_VAR
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[_LimitHours := LimitHours;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Clear" Id="{6d817a29-179d-1984-7714-f0c736c128dc}">
-      <Declaration><![CDATA[METHOD PUBLIC Clear
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Count := 0;
-_Dropped := 0;
 ]]></ST>
       </Implementation>
     </Method>
@@ -86,17 +98,5 @@ _Count := _Count + 1;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Count" Id="{e623bfc2-3897-5f4b-c0cd-7798888140dc}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
-      <Get Name="Get" Id="{d68597fb-7f9f-9f9b-e007-fb2e84894863}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Count := _Count;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
   </POU>
 </TcPlcObject>

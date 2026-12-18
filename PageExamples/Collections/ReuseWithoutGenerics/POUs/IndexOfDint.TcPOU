@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="IndexOfDint" Id="{ec31ee9a-62d4-28f7-de31-4cbc36c13894}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS FUNCTION

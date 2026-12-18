@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="DeviceStub" Id="{8fe4a75b-9c16-34f8-3f86-cf0c08de2407}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -31,6 +31,18 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Property Name="FaultText" Id="{33723fb9-01ef-766a-c3a7-c9c40d7f141e}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{42438cfc-5c09-15b2-5e5e-564121238ce8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="FB_init" Id="{32b75988-677f-f308-0366-9e5b956414d1}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -44,40 +56,6 @@ END_VAR
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="SetFault" Id="{882848af-729f-fe94-d7f8-f5ade3a3172d}">
-      <Declaration><![CDATA[METHOD PUBLIC SetFault
-VAR_INPUT
-    FaultText : STRING(80);
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_HasFault := TRUE;
-_FaultText := FaultText;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Reset" Id="{ac1dfe0a-6403-4e47-cb87-e867237ce3a0}">
-      <Declaration><![CDATA[METHOD PUBLIC Reset
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_ResetCalls := _ResetCalls + 1;
-_HasFault := FALSE;
-_FaultText := '';
-]]></ST>
-      </Implementation>
-    </Method>
-    <Property Name="Name" Id="{de188139-3682-099b-eff8-ed7d2e8e7aee}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
-      <Get Name="Get" Id="{a9f8965a-23e1-ff09-e018-0dd1d90e4117}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Name := _Name;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="HasFault" Id="{edf70fe2-4fa9-5197-6d96-85d76eb8762b}">
       <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
       <Get Name="Get" Id="{4015d1af-2b04-9e0f-3841-fb22ec322590}">
@@ -90,18 +68,28 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="FaultText" Id="{33723fb9-01ef-766a-c3a7-c9c40d7f141e}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{42438cfc-5c09-15b2-5e5e-564121238ce8}">
+    <Property Name="Name" Id="{de188139-3682-099b-eff8-ed7d2e8e7aee}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{a9f8965a-23e1-ff09-e018-0dd1d90e4117}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[FaultText := _FaultText;
+          <ST><![CDATA[Name := _Name;
 ]]></ST>
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Reset" Id="{ac1dfe0a-6403-4e47-cb87-e867237ce3a0}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_ResetCalls := _ResetCalls + 1;
+_HasFault := FALSE;
+_FaultText := '';
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="ResetCalls" Id="{e1b16682-2629-d6de-21db-47c57675f7d9}">
       <Declaration><![CDATA[PROPERTY PUBLIC ResetCalls : UINT]]></Declaration>
       <Get Name="Get" Id="{8d8b3e0f-680e-e9b4-ff36-16f63d55cae3}">
@@ -114,5 +102,17 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="SetFault" Id="{882848af-729f-fe94-d7f8-f5ade3a3172d}">
+      <Declaration><![CDATA[METHOD PUBLIC SetFault
+VAR_INPUT
+    FaultText : STRING(80);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_HasFault := TRUE;
+_FaultText := FaultText;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

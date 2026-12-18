@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="Valve" Id="{bf025b5a-f31f-2a76-733f-409843ba2ba7}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK

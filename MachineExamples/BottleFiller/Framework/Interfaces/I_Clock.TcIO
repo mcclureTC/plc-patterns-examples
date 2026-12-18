@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_Clock" Id="{82fe060f-c53c-4bbf-9d7d-8a13a7ae689c}">
     <Declaration><![CDATA[INTERFACE I_Clock EXTENDS __SYSTEM.IQueryInterface
 (*

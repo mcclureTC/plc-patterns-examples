@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="Cia402DriveAdapter" Id="{79aaaf71-cf97-9b23-74a4-4107cd032dba}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -61,69 +61,22 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{5c461e83-4807-b31d-d3ef-3bba02136180}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains   : BOOL;
-    bInCopyCode    : BOOL;
-    Name           : STRING(32);
-    MaxSpeedRpm    : REAL;
-    ControlWord    : REFERENCE TO WORD;
-    StatusWord     : REFERENCE TO WORD;
-    TargetVelocity : REFERENCE TO DINT;
-    ActualVelocity : REFERENCE TO DINT;
+    <Property Name="ActualSpeed" Id="{51bde96e-cde2-c2a3-243b-96fb1b5f4fc2}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ActualSpeed : REAL             // percent]]></Declaration>
+      <Get Name="Get" Id="{4915bf50-16b1-cb02-d86a-8aa9cb3b2f22}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Name := Name;
-_MaxSpeedRpm := MaxSpeedRpm;
-_ControlWord REF= ControlWord;
-_StatusWord REF= StatusWord;
-_TargetVelocity REF= TargetVelocity;
-_ActualVelocity REF= ActualVelocity;
-_IsConfigured := MaxSpeedRpm > 0.0
-             AND __ISVALIDREF(ControlWord) AND __ISVALIDREF(StatusWord)
-             AND __ISVALIDREF(TargetVelocity) AND __ISVALIDREF(ActualVelocity);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Start" Id="{c40d1a53-d1e5-65da-f124-32b28b685dc7}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF NOT HasFault THEN
-    _IsRunRequested := TRUE;
+        <Implementation>
+          <ST><![CDATA[IF _IsConfigured THEN
+    ActualSpeed := DINT_TO_REAL(_ActualVelocity) / _MaxSpeedRpm * 100.0;
+ELSE
+    ActualSpeed := 0.0;
 END_IF
 ]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Stop" Id="{0764146b-ffbf-d9de-7bde-892568fb4fc4}">
-      <Declaration><![CDATA[METHOD PUBLIC Stop
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsRunRequested := FALSE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="SetSpeed" Id="{638e3800-3a9d-c18a-f513-3e99732b0fe5}">
-      <Declaration><![CDATA[METHOD PUBLIC SetSpeed
-VAR_INPUT
-    Speed : REAL;                              // percent
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Speed := LIMIT(0.0, Speed, 100.0);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Reset" Id="{80af139e-3dc8-a099-2fc8-607cd2274060}">
-      <Declaration><![CDATA[METHOD PUBLIC Reset
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsResetRequested := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="CyclicLogic" Id="{6ba4519f-2d0d-0da1-f066-8257bf04e132}">
       <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
 ]]></Declaration>
@@ -163,46 +116,6 @@ _IsResetRequested := FALSE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="IsRunning" Id="{8d163cc9-e745-aa1b-7ea3-3f066e2ce276}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
-      <Get Name="Get" Id="{3b4dcf4b-8d97-42df-aed2-ca3b3085b033}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IsRunning := _IsConfigured AND_THEN (_IsRunRequested AND (_StatusWord AND StateMask) = OperationEnabled);
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="ActualSpeed" Id="{51bde96e-cde2-c2a3-243b-96fb1b5f4fc2}">
-      <Declaration><![CDATA[PROPERTY PUBLIC ActualSpeed : REAL             // percent]]></Declaration>
-      <Get Name="Get" Id="{4915bf50-16b1-cb02-d86a-8aa9cb3b2f22}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IF _IsConfigured THEN
-    ActualSpeed := DINT_TO_REAL(_ActualVelocity) / _MaxSpeedRpm * 100.0;
-ELSE
-    ActualSpeed := 0.0;
-END_IF
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="HasFault" Id="{31808b2a-a350-c7da-8293-2d9422f93c27}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{965b9eb7-d862-a8f3-53bb-efedac3a4957}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasFault := NOT _IsConfigured OR_ELSE (_StatusWord AND FaultMask) = FaultState;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="FaultText" Id="{a30f4b44-6697-317a-f7d4-75a3bb3333dc}">
       <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
       <Get Name="Get" Id="{dfaab15e-a7c4-7c9b-cdb2-3dc53460dc62}">
@@ -221,6 +134,56 @@ END_IF
         </Implementation>
       </Get>
     </Property>
+    <Method Name="FB_init" Id="{5c461e83-4807-b31d-d3ef-3bba02136180}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains   : BOOL;
+    bInCopyCode    : BOOL;
+    Name           : STRING(32);
+    MaxSpeedRpm    : REAL;
+    ControlWord    : REFERENCE TO WORD;
+    StatusWord     : REFERENCE TO WORD;
+    TargetVelocity : REFERENCE TO DINT;
+    ActualVelocity : REFERENCE TO DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+_MaxSpeedRpm := MaxSpeedRpm;
+_ControlWord REF= ControlWord;
+_StatusWord REF= StatusWord;
+_TargetVelocity REF= TargetVelocity;
+_ActualVelocity REF= ActualVelocity;
+_IsConfigured := MaxSpeedRpm > 0.0
+             AND __ISVALIDREF(ControlWord) AND __ISVALIDREF(StatusWord)
+             AND __ISVALIDREF(TargetVelocity) AND __ISVALIDREF(ActualVelocity);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="HasFault" Id="{31808b2a-a350-c7da-8293-2d9422f93c27}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{965b9eb7-d862-a8f3-53bb-efedac3a4957}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsConfigured OR_ELSE (_StatusWord AND FaultMask) = FaultState;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsRunning" Id="{8d163cc9-e745-aa1b-7ea3-3f066e2ce276}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
+      <Get Name="Get" Id="{3b4dcf4b-8d97-42df-aed2-ca3b3085b033}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsRunning := _IsConfigured AND_THEN (_IsRunRequested AND (_StatusWord AND StateMask) = OperationEnabled);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="Name" Id="{f0b258a9-a3c4-d2ca-3438-84f846719863}">
       <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
       <Get Name="Get" Id="{e2999edc-f605-ee3c-4c58-1e7a04151ca3}">
@@ -233,5 +196,42 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Reset" Id="{80af139e-3dc8-a099-2fc8-607cd2274060}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsResetRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetSpeed" Id="{638e3800-3a9d-c18a-f513-3e99732b0fe5}">
+      <Declaration><![CDATA[METHOD PUBLIC SetSpeed
+VAR_INPUT
+    Speed : REAL;                              // percent
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Speed := LIMIT(0.0, Speed, 100.0);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{c40d1a53-d1e5-65da-f124-32b28b685dc7}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT HasFault THEN
+    _IsRunRequested := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{0764146b-ffbf-d9de-7bde-892568fb4fc4}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsRunRequested := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

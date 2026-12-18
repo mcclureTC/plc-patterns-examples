@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FieldbusLevelSensor" Id="{8e7a52d0-208a-6949-b005-34dc873f6946}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK

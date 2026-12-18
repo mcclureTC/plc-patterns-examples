@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <DUT Name="ST_VDrvIo" Id="{aba4b877-4f9f-5383-9050-b9a157947da6}">
     <Declaration><![CDATA[(*
     ABOUT THIS TYPE

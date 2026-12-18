@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="IndexCoordinator" Id="{29454e22-f8d9-d153-dacb-dd7065333fa5}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -48,20 +48,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{b5077e65-cb44-3635-7196-c534426ced47}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    Indexer      : I_Indexer;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Indexer := Indexer;
-_IsConfigured := Indexer <> 0;
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="AddStation" Id="{7e091fff-77d1-8bf1-1783-d565bc226237}">
       <Declaration><![CDATA[METHOD PUBLIC AddStation : BOOL
 VAR_INPUT
@@ -88,6 +74,18 @@ AddStation := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
+    <Property Name="Cycle" Id="{ace5ef36-ddf0-5513-3a74-77cf421f2576}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Cycle : UDINT]]></Declaration>
+      <Get Name="Get" Id="{d6b800c1-ac96-bc9a-4dbe-524e07b8a08d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Cycle := _Cycle;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="CyclicLogic" Id="{dc5f15bb-9020-5d82-c897-73915905c0d8}">
       <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
 ]]></Declaration>
@@ -120,20 +118,17 @@ END_CASE
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="FirstNotDone" Id="{91644dc8-c06f-595e-523c-59c38dc9b821}">
-      <Declaration><![CDATA[METHOD PRIVATE FirstNotDone : DINT
-VAR
-    i : DINT;
+    <Method Name="FB_init" Id="{b5077e65-cb44-3635-7196-c534426ced47}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Indexer      : I_Indexer;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[FOR i := 0 TO _Count - 1 DO
-    IF _Stations[i].DoneCycle <> _Cycle THEN
-        FirstNotDone := i;
-        RETURN;
-    END_IF
-END_FOR
-FirstNotDone := _Count;                       // every station has finished this cycle
+        <ST><![CDATA[_Indexer := Indexer;
+_IsConfigured := Indexer <> 0;
 ]]></ST>
       </Implementation>
     </Method>
@@ -154,31 +149,23 @@ FirstFaulted := _Count;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="StationName" Id="{b4821e0a-85f8-07da-2fce-cf5da86a60ad}">
-      <Declaration><![CDATA[METHOD PRIVATE StationName : STRING
-VAR_INPUT
-    Index : DINT;
+    <Method Name="FirstNotDone" Id="{91644dc8-c06f-595e-523c-59c38dc9b821}">
+      <Declaration><![CDATA[METHOD PRIVATE FirstNotDone : DINT
+VAR
+    i : DINT;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF Index < _Count THEN
-    StationName := _Stations[Index].Name;
-END_IF
+        <ST><![CDATA[FOR i := 0 TO _Count - 1 DO
+    IF _Stations[i].DoneCycle <> _Cycle THEN
+        FirstNotDone := i;
+        RETURN;
+    END_IF
+END_FOR
+FirstNotDone := _Count;                       // every station has finished this cycle
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Cycle" Id="{ace5ef36-ddf0-5513-3a74-77cf421f2576}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Cycle : UDINT]]></Declaration>
-      <Get Name="Get" Id="{d6b800c1-ac96-bc9a-4dbe-524e07b8a08d}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Cycle := _Cycle;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="MayWork" Id="{dea27350-d6a0-85fb-02ee-f55756f8590a}">
       <Declaration><![CDATA[PROPERTY PUBLIC MayWork : BOOL]]></Declaration>
       <Get Name="Get" Id="{1f996e2f-98c0-e12c-7b3a-8d1039f14d8f}">
@@ -203,6 +190,19 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="StationName" Id="{b4821e0a-85f8-07da-2fce-cf5da86a60ad}">
+      <Declaration><![CDATA[METHOD PRIVATE StationName : STRING
+VAR_INPUT
+    Index : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Index < _Count THEN
+    StationName := _Stations[Index].Name;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="WaitingFor" Id="{d2b6b778-f55e-6494-ed04-5a6b409e4f2b}">
       <Declaration><![CDATA[PROPERTY PUBLIC WaitingFor : STRING]]></Declaration>
       <Get Name="Get" Id="{39a7ea30-9973-cd3f-d550-3597c9f920ea}">

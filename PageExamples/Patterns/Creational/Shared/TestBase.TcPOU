@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="TestBase" Id="{185ada57-5246-6ada-c671-3bbc6d03b519}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -42,13 +42,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Run" Id="{24aafca7-b95f-0bc1-4eff-6c33f1dea597}">
-      <Declaration><![CDATA[METHOD PUBLIC ABSTRACT Run
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Check" Id="{2f8cf7c6-b408-4bf8-4212-982817a9da48}">
       <Declaration><![CDATA[METHOD PROTECTED Check
 VAR_INPUT
@@ -65,18 +58,6 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="HasPassed" Id="{072cd72d-3451-a5de-0e10-f67e84bf1c56}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasPassed : BOOL]]></Declaration>
-      <Get Name="Get" Id="{f5798bad-730b-8a14-c458-d1f6ce92c59f}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasPassed := _CheckCount > 0 AND _FailedCount = 0;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="FailedCount" Id="{5572330d-3ccd-4b29-cc78-9bba9db1b94b}">
       <Declaration><![CDATA[PROPERTY PUBLIC FailedCount : INT]]></Declaration>
       <Get Name="Get" Id="{176e430b-a45e-0516-0f09-836b7f4f76bd}">
@@ -85,6 +66,18 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[FailedCount := _FailedCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasPassed" Id="{072cd72d-3451-a5de-0e10-f67e84bf1c56}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasPassed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{f5798bad-730b-8a14-c458-d1f6ce92c59f}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasPassed := _CheckCount > 0 AND _FailedCount = 0;
 ]]></ST>
         </Implementation>
       </Get>
@@ -101,5 +94,12 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Run" Id="{24aafca7-b95f-0bc1-4eff-6c33f1dea597}">
+      <Declaration><![CDATA[METHOD PUBLIC ABSTRACT Run
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

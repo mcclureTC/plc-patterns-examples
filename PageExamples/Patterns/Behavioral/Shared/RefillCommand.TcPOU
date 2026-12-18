@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="RefillCommand" Id="{6ca4b81f-9db8-dd85-8cdb-3815d435c78c}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -38,44 +38,13 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{f5a185ac-9b81-e3b0-4b38-23745cafd683}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    FillValve    : I_FillValve;
-    Level        : I_LevelSensor;
-    Clock        : I_Clock;
-    Target       : REAL;             // percent
-    Timeout      : LTIME;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_FillValve := FillValve;
-_Level := Level;
-_Clock := Clock;
-_Target := Target;
-_Timeout := Timeout;
-_IsConfigured := FillValve <> 0 AND Level <> 0 AND Clock <> 0;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Start" Id="{42c62f2c-ac23-489a-abe3-dbade4342fdc}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
+    <Method Name="Abort" Id="{71388d6c-edcf-28cc-a3cd-9c460905b409}">
+      <Declaration><![CDATA[METHOD PUBLIC Abort
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[IF _State = E_OperationState.Busy THEN
-    RETURN;
+    Finish(Outcome := E_OperationState.Error, Text := 'Aborted');
 END_IF
-IF NOT _IsConfigured THEN
-    _State := E_OperationState.Error;
-    _FaultText := 'Refill command not wired';
-    RETURN;
-END_IF
-_StartedAt := _Clock.Now;
-_FaultText := '';
-_State := E_OperationState.Busy;
-_FillValve.Open();
 ]]></ST>
       </Implementation>
     </Method>
@@ -99,13 +68,37 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Abort" Id="{71388d6c-edcf-28cc-a3cd-9c460905b409}">
-      <Declaration><![CDATA[METHOD PUBLIC Abort
+    <Property Name="FaultText" Id="{ce6afb97-eb62-aa16-e185-6d606a9d2320}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{ec63f365-5ddc-93ab-77c0-1e5fe13112e7}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="FB_init" Id="{f5a185ac-9b81-e3b0-4b38-23745cafd683}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    FillValve    : I_FillValve;
+    Level        : I_LevelSensor;
+    Clock        : I_Clock;
+    Target       : REAL;             // percent
+    Timeout      : LTIME;
+END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF _State = E_OperationState.Busy THEN
-    Finish(Outcome := E_OperationState.Error, Text := 'Aborted');
-END_IF
+        <ST><![CDATA[_FillValve := FillValve;
+_Level := Level;
+_Clock := Clock;
+_Target := Target;
+_Timeout := Timeout;
+_IsConfigured := FillValve <> 0 AND Level <> 0 AND Clock <> 0;
 ]]></ST>
       </Implementation>
     </Method>
@@ -135,6 +128,25 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Start" Id="{42c62f2c-ac23-489a-abe3-dbade4342fdc}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State = E_OperationState.Busy THEN
+    RETURN;
+END_IF
+IF NOT _IsConfigured THEN
+    _State := E_OperationState.Error;
+    _FaultText := 'Refill command not wired';
+    RETURN;
+END_IF
+_StartedAt := _Clock.Now;
+_FaultText := '';
+_State := E_OperationState.Busy;
+_FillValve.Open();
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="State" Id="{c20cc120-10df-d8c9-41f4-3b6dd2c74ad3}">
       <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
       <Get Name="Get" Id="{fab89b13-4cb0-c7b8-8f70-058b2c725ac3}">
@@ -143,18 +155,6 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[State := _State;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{ce6afb97-eb62-aa16-e185-6d606a9d2320}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{ec63f365-5ddc-93ab-77c0-1e5fe13112e7}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[FaultText := _FaultText;
 ]]></ST>
         </Implementation>
       </Get>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="ReturnStack" Id="{d3875067-3cac-1281-06e9-898de04e0d1a}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -29,36 +29,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Push" Id="{9b046987-c889-1427-b103-7191644d237f}">
-      <Declaration><![CDATA[METHOD PUBLIC Push : BOOL
-VAR_INPUT
-    ReturnTo : E_CleanStep;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _Count >= Depth THEN
-    Push := FALSE;
-    RETURN;
-END_IF
-_Steps[_Count] := ReturnTo;
-_Count := _Count + 1;
-Push := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Pop" Id="{b8bb075a-9823-daf3-2a86-227c098ad815}">
-      <Declaration><![CDATA[METHOD PUBLIC Pop : E_CleanStep
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _Count = 0 THEN
-    Pop := E_CleanStep.Undefined;             // nothing to return to: the sequence faults on Undefined
-    RETURN;
-END_IF
-_Count := _Count - 1;
-Pop := _Steps[_Count];
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Clear" Id="{6a27fd18-48ad-8445-d0d8-888dcc2a300e}">
       <Declaration><![CDATA[METHOD PUBLIC Clear
 ]]></Declaration>
@@ -79,5 +49,35 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Pop" Id="{b8bb075a-9823-daf3-2a86-227c098ad815}">
+      <Declaration><![CDATA[METHOD PUBLIC Pop : E_CleanStep
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Count = 0 THEN
+    Pop := E_CleanStep.Undefined;             // nothing to return to: the sequence faults on Undefined
+    RETURN;
+END_IF
+_Count := _Count - 1;
+Pop := _Steps[_Count];
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Push" Id="{9b046987-c889-1427-b103-7191644d237f}">
+      <Declaration><![CDATA[METHOD PUBLIC Push : BOOL
+VAR_INPUT
+    ReturnTo : E_CleanStep;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Count >= Depth THEN
+    Push := FALSE;
+    RETURN;
+END_IF
+_Steps[_Count] := ReturnTo;
+_Count := _Count + 1;
+Push := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

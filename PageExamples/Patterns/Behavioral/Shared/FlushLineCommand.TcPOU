@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FlushLineCommand" Id="{bf77f12e-9ffa-ef92-bc28-5a9b78716936}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -37,43 +37,13 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{d96ebf89-4deb-787f-caa4-17cf5b91c045}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    FillValve    : I_FillValve;
-    DrainValve   : I_FillValve;
-    Clock        : I_Clock;
-    Duration     : LTIME;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_FillValve := FillValve;
-_DrainValve := DrainValve;
-_Clock := Clock;
-_Duration := Duration;
-_IsConfigured := FillValve <> 0 AND DrainValve <> 0 AND Clock <> 0;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Start" Id="{67e41e2f-0891-8882-a203-b491f7e61a33}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
+    <Method Name="Abort" Id="{68066375-be90-4042-f068-265046636b06}">
+      <Declaration><![CDATA[METHOD PUBLIC Abort
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[IF _State = E_OperationState.Busy THEN
-    RETURN;
+    Finish(Outcome := E_OperationState.Error, Text := 'Aborted');
 END_IF
-IF NOT _IsConfigured THEN
-    _State := E_OperationState.Error;
-    _FaultText := 'Flush command not wired';
-    RETURN;
-END_IF
-_StartedAt := _Clock.Now;
-_FaultText := '';
-_State := E_OperationState.Busy;
-_DrainValve.Open();                  // drain first, so the line never fills against a closed drain
-_FillValve.Open();
 ]]></ST>
       </Implementation>
     </Method>
@@ -95,13 +65,35 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Abort" Id="{68066375-be90-4042-f068-265046636b06}">
-      <Declaration><![CDATA[METHOD PUBLIC Abort
+    <Property Name="FaultText" Id="{4d89bc19-9169-4403-82df-7d9a225069d7}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{778a83d9-eb8f-ed39-b5f1-ef9b44afe0af}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="FB_init" Id="{d96ebf89-4deb-787f-caa4-17cf5b91c045}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    FillValve    : I_FillValve;
+    DrainValve   : I_FillValve;
+    Clock        : I_Clock;
+    Duration     : LTIME;
+END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF _State = E_OperationState.Busy THEN
-    Finish(Outcome := E_OperationState.Error, Text := 'Aborted');
-END_IF
+        <ST><![CDATA[_FillValve := FillValve;
+_DrainValve := DrainValve;
+_Clock := Clock;
+_Duration := Duration;
+_IsConfigured := FillValve <> 0 AND DrainValve <> 0 AND Clock <> 0;
 ]]></ST>
       </Implementation>
     </Method>
@@ -132,6 +124,26 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Start" Id="{67e41e2f-0891-8882-a203-b491f7e61a33}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State = E_OperationState.Busy THEN
+    RETURN;
+END_IF
+IF NOT _IsConfigured THEN
+    _State := E_OperationState.Error;
+    _FaultText := 'Flush command not wired';
+    RETURN;
+END_IF
+_StartedAt := _Clock.Now;
+_FaultText := '';
+_State := E_OperationState.Busy;
+_DrainValve.Open();                  // drain first, so the line never fills against a closed drain
+_FillValve.Open();
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="State" Id="{57341d8b-dac6-aa7e-c4c8-9b94b89c79db}">
       <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
       <Get Name="Get" Id="{039b4529-3a6e-6b63-6229-cf2669a6288a}">
@@ -140,18 +152,6 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[State := _State;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{4d89bc19-9169-4403-82df-7d9a225069d7}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{778a83d9-eb8f-ed39-b5f1-ef9b44afe0af}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[FaultText := _FaultText;
 ]]></ST>
         </Implementation>
       </Get>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="RecipeIndex" Id="{28797f92-9b2c-53c1-6cb1-f3f164c1d4c4}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -33,36 +33,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Find" Id="{23009c14-99ed-84d3-b4ec-31349a23d5dc}">
-      <Declaration><![CDATA[METHOD PUBLIC Find : DINT
-VAR_INPUT
-    ProductCode : DINT;
-END_VAR
-VAR
-    Low, High, Middle, Halving : DINT;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[Low := 0;
-High := _Count - 1;
-Find := -1;                                    // not found
-FOR Halving := 1 TO 32 DO                      // a bound, not a guess: 32 halvings cover any DINT count
-    IF Low > High THEN
-        RETURN;
-    END_IF
-    Middle := Low + (High - Low) / 2;
-    IF _Entries[Middle].ProductCode = ProductCode THEN
-        Find := _Entries[Middle].RecipeSlot;
-        RETURN;
-    ELSIF _Entries[Middle].ProductCode < ProductCode THEN
-        Low := Middle + 1;
-    ELSE
-        High := Middle - 1;
-    END_IF
-END_FOR
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="AddEntry" Id="{3a5e2d7d-53a6-a947-8e87-7379c9fb1361}">
       <Declaration><![CDATA[METHOD PUBLIC AddEntry : BOOL
 VAR_INPUT
@@ -109,5 +79,35 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Find" Id="{23009c14-99ed-84d3-b4ec-31349a23d5dc}">
+      <Declaration><![CDATA[METHOD PUBLIC Find : DINT
+VAR_INPUT
+    ProductCode : DINT;
+END_VAR
+VAR
+    Low, High, Middle, Halving : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Low := 0;
+High := _Count - 1;
+Find := -1;                                    // not found
+FOR Halving := 1 TO 32 DO                      // a bound, not a guess: 32 halvings cover any DINT count
+    IF Low > High THEN
+        RETURN;
+    END_IF
+    Middle := Low + (High - Low) / 2;
+    IF _Entries[Middle].ProductCode = ProductCode THEN
+        Find := _Entries[Middle].RecipeSlot;
+        RETURN;
+    ELSIF _Entries[Middle].ProductCode < ProductCode THEN
+        Low := Middle + 1;
+    ELSE
+        High := Middle - 1;
+    END_IF
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

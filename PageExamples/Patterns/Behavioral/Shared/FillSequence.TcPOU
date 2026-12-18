@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FillSequence" Id="{e0ada3f7-4515-c68a-97ee-8a015abe97ed}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -40,22 +40,18 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Start" Id="{83b953e1-70bf-e21a-bb1c-ad3e5610f2a2}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
+    <Property Name="CurrentStep" Id="{7978bb23-7326-af0a-db4b-29fa8deef552}">
+      <Declaration><![CDATA[PROPERTY PUBLIC CurrentStep : E_FillStep]]></Declaration>
+      <Get Name="Get" Id="{bdf89bc8-a201-5778-5742-ab7266c78c21}">
+        <Declaration><![CDATA[VAR
+END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsStartRequested := TRUE;
+        <Implementation>
+          <ST><![CDATA[CurrentStep := _CurrentStep;
 ]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Reset" Id="{4e22708b-3956-1913-8538-9ff02af19e3b}">
-      <Declaration><![CDATA[METHOD PUBLIC Reset
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsResetRequested := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="CyclicLogic" Id="{a0d8f3b0-93f6-3986-dc03-232c07e0a51d}">
       <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
 ]]></Declaration>
@@ -106,35 +102,30 @@ _IsResetRequested := FALSE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="TargetLevel" Id="{2528a58f-515e-8b5e-4189-ccbebfd57b9d}">
-      <Declaration><![CDATA[PROPERTY PUBLIC TargetLevel : REAL]]></Declaration>
-      <Get Name="Get" Id="{83f881bd-111b-8cce-c9df-8df2d69c5cdf}">
-        <Declaration><![CDATA[VAR
+    <Method Name="FB_init" Id="{db0d56d5-1775-f338-f470-c95928618be0}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    LevelSensor  : I_LevelSensor;
+    FillValve    : I_FillValve;
 END_VAR
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[TargetLevel := _TargetLevel;
+      <Implementation>
+        <ST><![CDATA[_LevelSensor := LevelSensor;
+_FillValve := FillValve;
+_IsConfigured := LevelSensor <> 0 AND FillValve <> 0;   // stored: FB_init's return value is ignored
 ]]></ST>
-        </Implementation>
-      </Get>
-      <Set Name="Set" Id="{12b66d3c-df27-ec74-dd76-53758a13909d}">
+      </Implementation>
+    </Method>
+    <Property Name="HasError" Id="{283be249-8e4b-7fe2-0780-d3919c9c5c64}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasError : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c55c39c2-d9a5-855c-7076-b1b2be1cae80}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[_TargetLevel := LIMIT(0.0, TargetLevel, 100.0);
-]]></ST>
-        </Implementation>
-      </Set>
-    </Property>
-    <Property Name="CurrentStep" Id="{7978bb23-7326-af0a-db4b-29fa8deef552}">
-      <Declaration><![CDATA[PROPERTY PUBLIC CurrentStep : E_FillStep]]></Declaration>
-      <Get Name="Get" Id="{bdf89bc8-a201-5778-5742-ab7266c78c21}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[CurrentStep := _CurrentStep;
+          <ST><![CDATA[HasError := _CurrentStep = E_FillStep.Error;
 ]]></ST>
         </Implementation>
       </Get>
@@ -165,33 +156,42 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="HasError" Id="{283be249-8e4b-7fe2-0780-d3919c9c5c64}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasError : BOOL]]></Declaration>
-      <Get Name="Get" Id="{c55c39c2-d9a5-855c-7076-b1b2be1cae80}">
+    <Method Name="Reset" Id="{4e22708b-3956-1913-8538-9ff02af19e3b}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsResetRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{83b953e1-70bf-e21a-bb1c-ad3e5610f2a2}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsStartRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="TargetLevel" Id="{2528a58f-515e-8b5e-4189-ccbebfd57b9d}">
+      <Declaration><![CDATA[PROPERTY PUBLIC TargetLevel : REAL]]></Declaration>
+      <Get Name="Get" Id="{83f881bd-111b-8cce-c9df-8df2d69c5cdf}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[HasError := _CurrentStep = E_FillStep.Error;
+          <ST><![CDATA[TargetLevel := _TargetLevel;
 ]]></ST>
         </Implementation>
       </Get>
-    </Property>
-    <Method Name="FB_init" Id="{db0d56d5-1775-f338-f470-c95928618be0}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    LevelSensor  : I_LevelSensor;
-    FillValve    : I_FillValve;
+      <Set Name="Set" Id="{12b66d3c-df27-ec74-dd76-53758a13909d}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_LevelSensor := LevelSensor;
-_FillValve := FillValve;
-_IsConfigured := LevelSensor <> 0 AND FillValve <> 0;   // stored: FB_init's return value is ignored
+        <Implementation>
+          <ST><![CDATA[_TargetLevel := LIMIT(0.0, TargetLevel, 100.0);
 ]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Set>
+    </Property>
   </POU>
 </TcPlcObject>

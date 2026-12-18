@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_PositioningAxis" Id="{7a2eae0a-ae23-4b9f-54c1-bdb76dbce940}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -29,30 +29,6 @@ INTERFACE I_PositioningAxis EXTENDS I_Diagnosable
       <Declaration><![CDATA[METHOD Home
 ]]></Declaration>
     </Method>
-    <Method Name="MoveTo" Id="{4d45e5c5-569f-8bce-5847-4a15888aa8eb}">
-      <Declaration><![CDATA[METHOD MoveTo
-VAR_INPUT
-    Position : LREAL;     // mm
-    Velocity : LREAL;     // mm/s
-END_VAR
-]]></Declaration>
-    </Method>
-    <Method Name="Stop" Id="{871136ee-7876-b4ce-bab5-7aa30f2c29b4}">
-      <Declaration><![CDATA[METHOD Stop
-]]></Declaration>
-    </Method>
-    <Method Name="Reset" Id="{14fd3cc8-8429-447a-1e9c-e9936279c326}">
-      <Declaration><![CDATA[METHOD Reset
-]]></Declaration>
-    </Method>
-    <Property Name="IsReady" Id="{83314f6f-a26c-02a5-9d24-e9add8477448}">
-      <Declaration><![CDATA[PROPERTY IsReady : BOOL         // GET: enabled, homed, no fault, not moving]]></Declaration>
-      <Get Name="Get" Id="{29d11b3d-af02-05c7-57f0-8a3520c91e2e}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-      </Get>
-    </Property>
     <Property Name="IsBusy" Id="{1005480f-6d0b-9e54-c8ff-d311e1d24754}">
       <Declaration><![CDATA[PROPERTY IsBusy : BOOL          // GET: homing or moving]]></Declaration>
       <Get Name="Get" Id="{a3ddba9f-43f1-5eb8-0683-e117761ef5bd}">
@@ -61,6 +37,22 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Property Name="IsReady" Id="{83314f6f-a26c-02a5-9d24-e9add8477448}">
+      <Declaration><![CDATA[PROPERTY IsReady : BOOL         // GET: enabled, homed, no fault, not moving]]></Declaration>
+      <Get Name="Get" Id="{29d11b3d-af02-05c7-57f0-8a3520c91e2e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="MoveTo" Id="{4d45e5c5-569f-8bce-5847-4a15888aa8eb}">
+      <Declaration><![CDATA[METHOD MoveTo
+VAR_INPUT
+    Position : LREAL;     // mm
+    Velocity : LREAL;     // mm/s
+END_VAR
+]]></Declaration>
+    </Method>
     <Property Name="Position" Id="{5598f07c-1c7e-f4db-1c93-da0e57b1900c}">
       <Declaration><![CDATA[PROPERTY Position : LREAL       // GET: actual position, mm]]></Declaration>
       <Get Name="Get" Id="{ec3b4499-cd04-8810-ea0d-1129ab0bb2b1}">
@@ -69,5 +61,13 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Method Name="Reset" Id="{14fd3cc8-8429-447a-1e9c-e9936279c326}">
+      <Declaration><![CDATA[METHOD Reset
+]]></Declaration>
+    </Method>
+    <Method Name="Stop" Id="{871136ee-7876-b4ce-bab5-7aa30f2c29b4}">
+      <Declaration><![CDATA[METHOD Stop
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

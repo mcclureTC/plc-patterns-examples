@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="DoubleSolenoidCylinder" Id="{ec754a06-232e-7763-4d0c-612103291aa8}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -31,6 +31,27 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="DriveOutputs" Id="{348634ba-eb8c-38c6-daac-4f24940a33af}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveOutputs
+VAR_INPUT
+    Target : E_ActuatorTarget;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_ExtendCoil := Target = E_ActuatorTarget.Extended;
+_RetractCoil := Target = E_ActuatorTarget.Retracted;  // None: both off, so it holds
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DriveSafe" Id="{c844e43b-7a71-ebe7-6fe7-0d5902aebad5}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveSafe
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_ExtendCoil := FALSE;                               // both off: the cylinder stays where it is
+_RetractCoil := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="FB_init" Id="{69b9cf55-9b7f-775c-cdcb-f77fc670eca8}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -53,27 +74,6 @@ Configure(Name := Name, MoveTimeout := MoveTimeout);
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="IsWired" Id="{94d01256-762b-d7c4-affa-157b4bcda995}">
-      <Declaration><![CDATA[METHOD PROTECTED IsWired : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IsWired := __ISVALIDREF(_ExtendCoil) AND __ISVALIDREF(_RetractCoil)
-       AND __ISVALIDREF(_ExtendedSensor) AND __ISVALIDREF(_RetractedSensor);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="DriveOutputs" Id="{348634ba-eb8c-38c6-daac-4f24940a33af}">
-      <Declaration><![CDATA[METHOD PROTECTED DriveOutputs
-VAR_INPUT
-    Target : E_ActuatorTarget;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_ExtendCoil := Target = E_ActuatorTarget.Extended;
-_RetractCoil := Target = E_ActuatorTarget.Retracted;  // None: both off, so it holds
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="IsAtPosition" Id="{7c251cde-efec-97bd-c46e-771df6d9b06b}">
       <Declaration><![CDATA[METHOD PROTECTED IsAtPosition : BOOL
 VAR_INPUT
@@ -92,12 +92,12 @@ END_CASE
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="DriveSafe" Id="{c844e43b-7a71-ebe7-6fe7-0d5902aebad5}">
-      <Declaration><![CDATA[METHOD PROTECTED DriveSafe
+    <Method Name="IsWired" Id="{94d01256-762b-d7c4-affa-157b4bcda995}">
+      <Declaration><![CDATA[METHOD PROTECTED IsWired : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_ExtendCoil := FALSE;                               // both off: the cylinder stays where it is
-_RetractCoil := FALSE;
+        <ST><![CDATA[IsWired := __ISVALIDREF(_ExtendCoil) AND __ISVALIDREF(_RetractCoil)
+       AND __ISVALIDREF(_ExtendedSensor) AND __ISVALIDREF(_RetractedSensor);
 ]]></ST>
       </Implementation>
     </Method>

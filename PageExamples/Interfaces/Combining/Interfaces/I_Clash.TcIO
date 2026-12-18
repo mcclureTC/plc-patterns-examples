@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_Clash" Id="{46430eb2-7c67-ca1b-efae-2b9f00804507}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE

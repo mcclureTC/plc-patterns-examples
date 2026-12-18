@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_WeightSensor" Id="{637c99dc-2cad-c162-071f-38d16dec5839}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -17,17 +17,17 @@
 *)
 INTERFACE I_WeightSensor EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
-    <Property Name="Weight" Id="{123e9ef2-11ed-b2be-b941-ac1d1114e927}">
-      <Declaration><![CDATA[PROPERTY Weight : REAL       // GET: kg]]></Declaration>
-      <Get Name="Get" Id="{af0515ad-cfc9-712d-2a5e-79c44ed0d1ab}">
+    <Property Name="IsValid" Id="{81a30630-8213-f11c-142f-063e135956ab}">
+      <Declaration><![CDATA[PROPERTY IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{2e62c874-1440-336b-d8a3-bf29ae503273}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
       </Get>
     </Property>
-    <Property Name="IsValid" Id="{81a30630-8213-f11c-142f-063e135956ab}">
-      <Declaration><![CDATA[PROPERTY IsValid : BOOL]]></Declaration>
-      <Get Name="Get" Id="{2e62c874-1440-336b-d8a3-bf29ae503273}">
+    <Property Name="Weight" Id="{123e9ef2-11ed-b2be-b941-ac1d1114e927}">
+      <Declaration><![CDATA[PROPERTY Weight : REAL       // GET: kg]]></Declaration>
+      <Get Name="Get" Id="{af0515ad-cfc9-712d-2a5e-79c44ed0d1ab}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

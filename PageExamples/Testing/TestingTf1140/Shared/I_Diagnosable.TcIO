@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_Diagnosable" Id="{e1b2e610-e51e-efd5-2970-7e1c6b319eed}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -25,9 +25,9 @@ INTERFACE I_Diagnosable EXTENDS __SYSTEM.IQueryInterface
     so one fault summary can treat all devices alike.
 *)
 ]]></Declaration>
-    <Property Name="Name" Id="{3186cc58-1fd0-d979-e670-6bb2a2cf7c46}">
-      <Declaration><![CDATA[PROPERTY Name      : STRING]]></Declaration>
-      <Get Name="Get" Id="{616cbad3-1c3a-220d-3616-2d9f443b270b}">
+    <Property Name="FaultText" Id="{4072ba1a-9768-23bb-7b74-7f9a03db5e8d}">
+      <Declaration><![CDATA[PROPERTY FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{3f378f92-c8ae-266c-aed6-9d459c4936ef}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -41,9 +41,9 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
-    <Property Name="FaultText" Id="{4072ba1a-9768-23bb-7b74-7f9a03db5e8d}">
-      <Declaration><![CDATA[PROPERTY FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{3f378f92-c8ae-266c-aed6-9d459c4936ef}">
+    <Property Name="Name" Id="{3186cc58-1fd0-d979-e670-6bb2a2cf7c46}">
+      <Declaration><![CDATA[PROPERTY Name      : STRING]]></Declaration>
+      <Get Name="Get" Id="{616cbad3-1c3a-220d-3616-2d9f443b270b}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

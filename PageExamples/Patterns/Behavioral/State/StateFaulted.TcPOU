@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="StateFaulted" Id="{5503bfd5-d360-8091-b7cf-d5ac8b67c722}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -19,17 +19,6 @@ FUNCTION_BLOCK StateFaulted EXTENDS StateBase
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="OnEnter" Id="{dad2f09a-65bc-6de2-d553-49475fc4c163}">
-      <Declaration><![CDATA[METHOD PUBLIC OnEnter
-VAR_INPUT
-    Context : I_MachineContext;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[Context.Conveyor.Stop();
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Execute" Id="{53664e27-7b2d-c9cb-18af-c0398574a6f6}">
       <Declaration><![CDATA[METHOD PUBLIC Execute
 VAR_INPUT
@@ -55,5 +44,16 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="OnEnter" Id="{dad2f09a-65bc-6de2-d553-49475fc4c163}">
+      <Declaration><![CDATA[METHOD PUBLIC OnEnter
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Context.Conveyor.Stop();
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

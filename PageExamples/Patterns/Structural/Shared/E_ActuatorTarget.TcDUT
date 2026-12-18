@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <DUT Name="E_ActuatorTarget" Id="{9693a48d-d016-9f13-f0a7-d524a06c5585}">
     <Declaration><![CDATA[(*
     ABOUT THIS TYPE

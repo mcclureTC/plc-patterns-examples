@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_PressureSensor" Id="{4e5627f4-fc10-1880-3314-da1eb16e0796}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -21,17 +21,17 @@
 *)
 INTERFACE I_PressureSensor EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
-    <Property Name="Pressure" Id="{b003551e-98a0-3200-b627-804bd56b46ab}">
-      <Declaration><![CDATA[PROPERTY Pressure : REAL    // GET: bar]]></Declaration>
-      <Get Name="Get" Id="{634c8d57-38bd-4422-b0c8-7474963543de}">
+    <Property Name="IsValid" Id="{255de3e2-5fda-546c-6801-d6b1c34c840d}">
+      <Declaration><![CDATA[PROPERTY IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c29a9770-11f6-18bf-9d73-2813bcef529d}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
       </Get>
     </Property>
-    <Property Name="IsValid" Id="{255de3e2-5fda-546c-6801-d6b1c34c840d}">
-      <Declaration><![CDATA[PROPERTY IsValid : BOOL]]></Declaration>
-      <Get Name="Get" Id="{c29a9770-11f6-18bf-9d73-2813bcef529d}">
+    <Property Name="Pressure" Id="{b003551e-98a0-3200-b627-804bd56b46ab}">
+      <Declaration><![CDATA[PROPERTY Pressure : REAL    // GET: bar]]></Declaration>
+      <Get Name="Get" Id="{634c8d57-38bd-4422-b0c8-7474963543de}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="TableStationStub" Id="{4f175ae7-1e86-4c5b-01c0-cb2b67e27a80}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -29,6 +29,30 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Property Name="DoneCycle" Id="{aefa1d5b-b654-bf05-4b19-ae03e2d3d999}">
+      <Declaration><![CDATA[PROPERTY PUBLIC DoneCycle : UDINT]]></Declaration>
+      <Get Name="Get" Id="{737de8b9-608d-c730-441f-841804e382c3}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[DoneCycle := _DoneCycle;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="FaultText" Id="{8dc01c15-254e-025e-daab-beca453df9f0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{aae61f0f-3a85-1cb4-b702-ef0810a507e8}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := _FaultText;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="FB_init" Id="{c62697cf-d3a5-30ec-6b4f-d65f8b607c67}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -42,6 +66,30 @@ END_VAR
 ]]></ST>
       </Implementation>
     </Method>
+    <Property Name="HasFault" Id="{d0255ec0-ee69-c673-abf8-8311ff1597b4}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{47faffca-830a-0c3a-fc2e-bbb2a2dbada1}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := _HasFault;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Name" Id="{ee472cc3-598a-77aa-7b9a-769f08d3bce0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
+      <Get Name="Get" Id="{f2e99f0b-d6a0-7989-a7be-fa6513908701}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="SetDoneCycle" Id="{f130878a-341c-b4ca-d053-83fc793be5fc}">
       <Declaration><![CDATA[METHOD PUBLIC SetDoneCycle
 VAR_INPUT
@@ -65,53 +113,5 @@ _FaultText := FaultText;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="DoneCycle" Id="{aefa1d5b-b654-bf05-4b19-ae03e2d3d999}">
-      <Declaration><![CDATA[PROPERTY PUBLIC DoneCycle : UDINT]]></Declaration>
-      <Get Name="Get" Id="{737de8b9-608d-c730-441f-841804e382c3}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[DoneCycle := _DoneCycle;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="Name" Id="{ee472cc3-598a-77aa-7b9a-769f08d3bce0}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
-      <Get Name="Get" Id="{f2e99f0b-d6a0-7989-a7be-fa6513908701}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Name := _Name;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="HasFault" Id="{d0255ec0-ee69-c673-abf8-8311ff1597b4}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{47faffca-830a-0c3a-fc2e-bbb2a2dbada1}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasFault := _HasFault;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{8dc01c15-254e-025e-daab-beca453df9f0}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{aae61f0f-3a85-1cb4-b702-ef0810a507e8}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[FaultText := _FaultText;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
   </POU>
 </TcPlcObject>

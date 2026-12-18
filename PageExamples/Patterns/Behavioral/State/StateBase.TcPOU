@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="StateBase" Id="{b9cbff91-c4d6-0d92-69f4-9ac20bf71c3c}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -25,30 +25,8 @@ FUNCTION_BLOCK StateBase IMPLEMENTS I_MachineState
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="OnEnter" Id="{c993db19-7cd5-c1e2-db64-f9e5f5c8e6bf}">
-      <Declaration><![CDATA[METHOD PUBLIC OnEnter
-VAR_INPUT
-    Context : I_MachineContext;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[// nothing by default
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Execute" Id="{a963c0c9-3ac6-5fca-34ad-17482181fe2f}">
       <Declaration><![CDATA[METHOD PUBLIC Execute
-VAR_INPUT
-    Context : I_MachineContext;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[// nothing by default
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="OnExit" Id="{6b3fe747-2f08-1189-559d-aff105d0da8a}">
-      <Declaration><![CDATA[METHOD PUBLIC OnExit
 VAR_INPUT
     Context : I_MachineContext;
 END_VAR
@@ -70,5 +48,27 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="OnEnter" Id="{c993db19-7cd5-c1e2-db64-f9e5f5c8e6bf}">
+      <Declaration><![CDATA[METHOD PUBLIC OnEnter
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// nothing by default
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="OnExit" Id="{6b3fe747-2f08-1189-559d-aff105d0da8a}">
+      <Declaration><![CDATA[METHOD PUBLIC OnExit
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// nothing by default
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

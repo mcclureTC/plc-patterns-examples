@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="LevelSensor" Id="{a836bdfa-816f-a86d-588b-94d7c4506c8c}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK

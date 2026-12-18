@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="NoLamp" Id="{756e3c3c-61a9-035a-287d-47d19bf8ff11}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -22,16 +22,6 @@ FUNCTION_BLOCK NoLamp IMPLEMENTS I_Lamp
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Show" Id="{8bba07b3-b1c9-14e5-03ec-f40dc951d840}">
-      <Declaration><![CDATA[METHOD PUBLIC Show
-VAR_INPUT
-    Pattern : E_LampPattern;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="CyclicLogic" Id="{077162b0-d2e1-4ca6-3611-f23bb1a2fd4b}">
       <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
 ]]></Declaration>
@@ -51,5 +41,15 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Show" Id="{8bba07b3-b1c9-14e5-03ec-f40dc951d840}">
+      <Declaration><![CDATA[METHOD PUBLIC Show
+VAR_INPUT
+    Pattern : E_LampPattern;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FakeClock" Id="{003d3a45-4a03-5c86-0fcd-b2d430fb75af}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <DUT Name="E_Station" Id="{08ebc315-3572-fb82-fdc9-a02a0311ae59}">
     <Declaration><![CDATA[(*
     ABOUT THIS TYPE

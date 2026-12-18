@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_LevelSensor" Id="{c048edbf-3576-9f8e-708d-645b936d4e84}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -24,17 +24,17 @@ INTERFACE I_LevelSensor EXTENDS __SYSTEM.IQueryInterface
     and LevelSensorRouter, which forwards to one of them.
 *)
 ]]></Declaration>
-    <Property Name="Level" Id="{9a588357-5b7d-de82-e4e6-70f7326ebc07}">
-      <Declaration><![CDATA[PROPERTY Level : REAL]]></Declaration>
-      <Get Name="Get" Id="{97b14ff2-e038-7046-2ff1-2f2e45e5a84c}">
+    <Property Name="IsValid" Id="{bc378efe-dc9f-a837-9561-341c05a54362}">
+      <Declaration><![CDATA[PROPERTY IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{352c77d7-dda4-f2a5-1d06-2033827eef43}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
       </Get>
     </Property>
-    <Property Name="IsValid" Id="{bc378efe-dc9f-a837-9561-341c05a54362}">
-      <Declaration><![CDATA[PROPERTY IsValid : BOOL]]></Declaration>
-      <Get Name="Get" Id="{352c77d7-dda4-f2a5-1d06-2033827eef43}">
+    <Property Name="Level" Id="{9a588357-5b7d-de82-e4e6-70f7326ebc07}">
+      <Declaration><![CDATA[PROPERTY Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{97b14ff2-e038-7046-2ff1-2f2e45e5a84c}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

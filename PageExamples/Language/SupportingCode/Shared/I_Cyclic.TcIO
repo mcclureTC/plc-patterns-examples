@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_Cyclic" Id="{8b983012-d8bf-a5e8-ee98-67c671990ae7}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE

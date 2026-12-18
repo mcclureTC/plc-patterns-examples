@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <DUT Name="ST_RecipeIndexEntry" Id="{a773701f-7bdb-5415-ad04-2b53a447c817}">
     <Declaration><![CDATA[(*
     ABOUT THIS TYPE

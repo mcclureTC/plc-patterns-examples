@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <DUT Name="E_LineState" Id="{56a82c92-05b6-4f4e-9811-e9a859d97f8b}">
     <Declaration><![CDATA[(*
     E_LineState

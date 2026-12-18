@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FakeReporter" Id="{118d6903-d07b-6f6f-db55-2b356b700305}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -27,34 +27,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="ReportResult" Id="{05459abb-a73b-a81a-4046-9642722fd609}">
-      <Declaration><![CDATA[METHOD PUBLIC ReportResult : BOOL
-VAR_INPUT
-    Result : ST_FillResult;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _IsFull THEN
-    ReportResult := FALSE;
-    RETURN;
-END_IF
-_LastResult := Result;
-_ReportCount := _ReportCount + 1;
-ReportResult := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="SimulateFull" Id="{5b50246a-e5ba-7053-feb1-0b47e9419932}">
-      <Declaration><![CDATA[METHOD PUBLIC SimulateFull
-VAR_INPUT
-    Value : BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsFull := Value;
-]]></ST>
-      </Implementation>
-    </Method>
     <Property Name="IsConnected" Id="{f5c0ad84-5f19-4137-ca5e-448a28299722}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsConnected : BOOL]]></Declaration>
       <Get Name="Get" Id="{40b84823-92ae-ad32-fe06-2642e9993ae2}">
@@ -91,5 +63,33 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="ReportResult" Id="{05459abb-a73b-a81a-4046-9642722fd609}">
+      <Declaration><![CDATA[METHOD PUBLIC ReportResult : BOOL
+VAR_INPUT
+    Result : ST_FillResult;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _IsFull THEN
+    ReportResult := FALSE;
+    RETURN;
+END_IF
+_LastResult := Result;
+_ReportCount := _ReportCount + 1;
+ReportResult := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SimulateFull" Id="{5b50246a-e5ba-7053-feb1-0b47e9419932}">
+      <Declaration><![CDATA[METHOD PUBLIC SimulateFull
+VAR_INPUT
+    Value : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsFull := Value;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

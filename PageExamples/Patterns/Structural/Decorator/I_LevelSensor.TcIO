@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_LevelSensor" Id="{a4d64103-2ff4-b221-cf39-1c103297f497}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -16,17 +16,17 @@
 *)
 INTERFACE I_LevelSensor EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
-    <Property Name="Level" Id="{c000447d-4520-98df-850f-c256deac72c2}">
-      <Declaration><![CDATA[PROPERTY Level : REAL      // GET: percent full, 0..100]]></Declaration>
-      <Get Name="Get" Id="{9240aadc-41d7-0716-1eed-cb4a8d8ff116}">
+    <Property Name="IsValid" Id="{f4f839b6-7351-bb9d-c82a-e2a4145830c8}">
+      <Declaration><![CDATA[PROPERTY IsValid : BOOL    // GET: FALSE on wire break, comms loss or out of range]]></Declaration>
+      <Get Name="Get" Id="{4ba55c6e-1577-6b9c-380d-9c12349d5bb8}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
       </Get>
     </Property>
-    <Property Name="IsValid" Id="{f4f839b6-7351-bb9d-c82a-e2a4145830c8}">
-      <Declaration><![CDATA[PROPERTY IsValid : BOOL    // GET: FALSE on wire break, comms loss or out of range]]></Declaration>
-      <Get Name="Get" Id="{4ba55c6e-1577-6b9c-380d-9c12349d5bb8}">
+    <Property Name="Level" Id="{c000447d-4520-98df-850f-c256deac72c2}">
+      <Declaration><![CDATA[PROPERTY Level : REAL      // GET: percent full, 0..100]]></Declaration>
+      <Get Name="Get" Id="{9240aadc-41d7-0716-1eed-cb4a8d8ff116}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

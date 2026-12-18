@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_FillStrategy" Id="{ba45ce56-1ce4-a7e6-454b-3239630eb0d7}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -17,15 +17,6 @@
 *)
 INTERFACE I_FillStrategy EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
-    <Method Name="Start" Id="{eb01c6c7-5d89-38f1-6c44-486df842857a}">
-      <Declaration><![CDATA[// Prepare a new fill: take the starting measurement (tare, totalizer).
-// Target is in this strategy's own unit; see Unit.
-METHOD Start
-VAR_INPUT
-    Target : REAL;
-END_VAR
-]]></Declaration>
-    </Method>
     <Property Name="IsComplete" Id="{cf875c8e-d5e0-84e6-bb66-a453977d49ef}">
       <Declaration><![CDATA[// TRUE once the target is reached, until the next Start.
 PROPERTY IsComplete : BOOL]]></Declaration>
@@ -44,6 +35,14 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Property Name="Name" Id="{67eb7191-37f0-bea5-8391-e590a60daf51}">
+      <Declaration><![CDATA[PROPERTY Name : STRING(32)]]></Declaration>
+      <Get Name="Get" Id="{dd246052-91a6-aa22-0909-a44eb9494ce7}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
     <Property Name="Progress" Id="{7ae1b0d9-9fe4-22f5-3253-935ee5831ea2}">
       <Declaration><![CDATA[// 0..100 % of the target, for the HMI.
 PROPERTY Progress : REAL]]></Declaration>
@@ -53,18 +52,19 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Method Name="Start" Id="{eb01c6c7-5d89-38f1-6c44-486df842857a}">
+      <Declaration><![CDATA[// Prepare a new fill: take the starting measurement (tare, totalizer).
+// Target is in this strategy's own unit; see Unit.
+METHOD Start
+VAR_INPUT
+    Target : REAL;
+END_VAR
+]]></Declaration>
+    </Method>
     <Property Name="Unit" Id="{4ac63dd8-d32c-f2b5-c3ba-c952057a9241}">
       <Declaration><![CDATA[// Unit of Target, for the HMI: '%', 'kg', 'L'.
 PROPERTY Unit : STRING(8)]]></Declaration>
       <Get Name="Get" Id="{9deb0458-49bf-2231-1464-626966462863}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-      </Get>
-    </Property>
-    <Property Name="Name" Id="{67eb7191-37f0-bea5-8391-e590a60daf51}">
-      <Declaration><![CDATA[PROPERTY Name : STRING(32)]]></Declaration>
-      <Get Name="Get" Id="{dd246052-91a6-aa22-0909-a44eb9494ce7}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

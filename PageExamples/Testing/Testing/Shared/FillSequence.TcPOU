@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FillSequence" Id="{fec6d602-d6f4-c726-56a6-635e7a92c77a}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -33,14 +33,18 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Start" Id="{9a51ee7e-5700-b9a0-eb69-7231bc84e4ff}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
+    <Property Name="CurrentStep" Id="{3f90cdc3-7292-a84b-46e5-4d4845f0f01f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC CurrentStep : E_FillStep]]></Declaration>
+      <Get Name="Get" Id="{84b51a50-ccfe-8db6-a860-5c5c697f58f7}">
+        <Declaration><![CDATA[VAR
+END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsStartRequested := TRUE;
+        <Implementation>
+          <ST><![CDATA[CurrentStep := _CurrentStep;
 ]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="CyclicLogic" Id="{7642cde2-044a-285f-e57a-47a3037c30e0}">
       <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
 ]]></Declaration>
@@ -63,6 +67,18 @@ _IsStartRequested := FALSE;
 ]]></ST>
       </Implementation>
     </Method>
+    <Property Name="IsFillCompleted" Id="{4ae83607-c64f-b3a5-95c9-8aa79228eebc}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsFillCompleted : BOOL   // TRUE for the one cycle a fill completes]]></Declaration>
+      <Get Name="Get" Id="{3a8d7870-f371-0c79-a210-131e3bf23b70}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsFillCompleted := _IsFillCompleted;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="Level" Id="{cfb3be6d-7c5f-f98d-b488-45d03ab7082d}">
       <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL             // SET only: the latest measured level]]></Declaration>
       <Set Name="Set" Id="{380dd844-edf9-b8db-7e95-ae6c9d83b57b}">
@@ -75,6 +91,26 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
+    <Property Name="ShouldOpenValve" Id="{19c96d59-6b8c-3c91-51f9-b698a392f214}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ShouldOpenValve : BOOL]]></Declaration>
+      <Get Name="Get" Id="{0a765cb1-3d3f-77ac-d9e0-7abe58dce925}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ShouldOpenValve := _CurrentStep = E_FillStep.Filling;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="Start" Id="{9a51ee7e-5700-b9a0-eb69-7231bc84e4ff}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsStartRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="TargetLevel" Id="{dd44791f-322d-c566-fc2b-003dac3f108d}">
       <Declaration><![CDATA[PROPERTY PUBLIC TargetLevel : REAL]]></Declaration>
       <Get Name="Get" Id="{aa92b2ce-af95-3123-7ea5-82a112c2e5c4}">
@@ -95,42 +131,6 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Set>
-    </Property>
-    <Property Name="ShouldOpenValve" Id="{19c96d59-6b8c-3c91-51f9-b698a392f214}">
-      <Declaration><![CDATA[PROPERTY PUBLIC ShouldOpenValve : BOOL]]></Declaration>
-      <Get Name="Get" Id="{0a765cb1-3d3f-77ac-d9e0-7abe58dce925}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[ShouldOpenValve := _CurrentStep = E_FillStep.Filling;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="IsFillCompleted" Id="{4ae83607-c64f-b3a5-95c9-8aa79228eebc}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsFillCompleted : BOOL   // TRUE for the one cycle a fill completes]]></Declaration>
-      <Get Name="Get" Id="{3a8d7870-f371-0c79-a210-131e3bf23b70}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IsFillCompleted := _IsFillCompleted;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="CurrentStep" Id="{3f90cdc3-7292-a84b-46e5-4d4845f0f01f}">
-      <Declaration><![CDATA[PROPERTY PUBLIC CurrentStep : E_FillStep]]></Declaration>
-      <Get Name="Get" Id="{84b51a50-ccfe-8db6-a860-5c5c697f58f7}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[CurrentStep := _CurrentStep;
-]]></ST>
-        </Implementation>
-      </Get>
     </Property>
   </POU>
 </TcPlcObject>

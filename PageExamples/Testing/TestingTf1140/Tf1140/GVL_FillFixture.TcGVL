@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <GVL Name="GVL_FillFixture" Id="{33f6b4c9-d291-123e-f546-f2b83b0aff81}">
     <Declaration><![CDATA[(*
     ABOUT THIS VARIABLE LIST

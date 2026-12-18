@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="LineModule" Id="{49cdff51-1b46-8301-50bb-8053656602b4}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -38,42 +38,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{7795fe3a-3faa-a1b4-b2bb-4d5d09921e92}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    Name         : STRING(32);                  // for EquipmentGroup
-    Filler       : I_EquipmentModule;
-    Transfer     : I_EquipmentModule;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Filler := Filler;
-_Transfer := Transfer;
-_IsConfigured := Filler <> 0 AND Transfer <> 0;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Start" Id="{f58b56d6-0ff8-66ea-f922-fe9c52d1fb6a}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsStartRequested := TRUE;
-_IsStopping := FALSE;                           // a start cancels a stop that hasn't been taken yet
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Stop" Id="{bdde3224-3fff-4e51-6833-1901e99612e7}">
-      <Declaration><![CDATA[METHOD PUBLIC Stop
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _State <> E_LineState.Stopped THEN
-    _IsStopping := TRUE;                        // taken when the bottle is out
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="BeforeChildren" Id="{f0cfa222-f057-e884-7ef9-cfd0f4aaf7be}">
       <Declaration><![CDATA[METHOD PROTECTED BeforeChildren
 ]]></Declaration>
@@ -123,18 +87,23 @@ _IsStartRequested := FALSE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="State" Id="{15cbcfc7-a5ac-d3e7-e1b6-03733f050c14}">
-      <Declaration><![CDATA[PROPERTY PUBLIC State : E_LineState]]></Declaration>
-      <Get Name="Get" Id="{71e9fefb-633b-6ad8-1805-c2c55a54d2ca}">
-        <Declaration><![CDATA[VAR
+    <Method Name="FB_init" Id="{7795fe3a-3faa-a1b4-b2bb-4d5d09921e92}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING(32);                  // for EquipmentGroup
+    Filler       : I_EquipmentModule;
+    Transfer     : I_EquipmentModule;
 END_VAR
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[State := _State;
+      <Implementation>
+        <ST><![CDATA[_Filler := Filler;
+_Transfer := Transfer;
+_IsConfigured := Filler <> 0 AND Transfer <> 0;
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
     <Property Name="IsStopping" Id="{67921807-99fc-a82b-3fa3-6b5d47f1973f}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsStopping : BOOL]]></Declaration>
       <Get Name="Get" Id="{ea7201a8-2d2d-fc2a-e91d-591b492bbe53}">
@@ -147,5 +116,36 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Start" Id="{f58b56d6-0ff8-66ea-f922-fe9c52d1fb6a}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsStartRequested := TRUE;
+_IsStopping := FALSE;                           // a start cancels a stop that hasn't been taken yet
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="State" Id="{15cbcfc7-a5ac-d3e7-e1b6-03733f050c14}">
+      <Declaration><![CDATA[PROPERTY PUBLIC State : E_LineState]]></Declaration>
+      <Get Name="Get" Id="{71e9fefb-633b-6ad8-1805-c2c55a54d2ca}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[State := _State;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="Stop" Id="{bdde3224-3fff-4e51-6833-1901e99612e7}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _State <> E_LineState.Stopped THEN
+    _IsStopping := TRUE;                        // taken when the bottle is out
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <DUT Name="ST_ValveStatus" Id="{9ada977c-6302-4d3d-1874-027c565fffef}">
     <Declaration><![CDATA[(*
     ABOUT THIS TYPE

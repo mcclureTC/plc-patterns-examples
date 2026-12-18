@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FillByWeight" Id="{7596ede1-56c0-adbd-7b33-7ae41cb53610}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -49,20 +49,18 @@ _IsConfigured := Scale <> 0;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Start" Id="{6867157f-ffab-a2cb-d2ef-5a87b6e9fbea}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
-VAR_INPUT
-    Target : REAL;
+    <Property Name="IsComplete" Id="{6df2ed26-82ba-7904-7823-7a2d9cce3c6f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsComplete : BOOL]]></Declaration>
+      <Get Name="Get" Id="{1fc4008a-6743-0a5f-45c0-a2ded95d9a99}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Target := MAX(0.0, Target);
-IF IsMeasurementValid THEN
-    _Tare := _Scale.Weight;          // whatever is already in the tank doesn't count
-END_IF
+        <Implementation>
+          <ST><![CDATA[IsComplete := IsMeasurementValid AND_THEN (_Scale.Weight - _Tare >= _Target - _Preact);
 ]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="IsMeasurementValid" Id="{fc97884b-63ea-149e-2813-2c64dac232a0}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsMeasurementValid : BOOL]]></Declaration>
       <Get Name="Get" Id="{c9e01081-417c-395e-c37d-502c1b290c7e}">
@@ -75,14 +73,14 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="IsComplete" Id="{6df2ed26-82ba-7904-7823-7a2d9cce3c6f}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsComplete : BOOL]]></Declaration>
-      <Get Name="Get" Id="{1fc4008a-6743-0a5f-45c0-a2ded95d9a99}">
+    <Property Name="Name" Id="{bc50a44e-9748-e418-c214-af09e4c21f57}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING(32)]]></Declaration>
+      <Get Name="Get" Id="{6b659e67-3ce7-98b0-05a1-02f07a2d9cac}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[IsComplete := IsMeasurementValid AND_THEN (_Scale.Weight - _Tare >= _Target - _Preact);
+          <ST><![CDATA[Name := 'By weight';
 ]]></ST>
         </Implementation>
       </Get>
@@ -103,6 +101,20 @@ END_IF
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Start" Id="{6867157f-ffab-a2cb-d2ef-5a87b6e9fbea}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+VAR_INPUT
+    Target : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Target := MAX(0.0, Target);
+IF IsMeasurementValid THEN
+    _Tare := _Scale.Weight;          // whatever is already in the tank doesn't count
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="Unit" Id="{b473a61a-cbe6-c12c-52af-a7e09550f450}">
       <Declaration><![CDATA[PROPERTY PUBLIC Unit : STRING(8)]]></Declaration>
       <Get Name="Get" Id="{f40bb404-eb28-47d4-6057-989608007e72}">
@@ -111,18 +123,6 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Unit := 'kg';
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="Name" Id="{bc50a44e-9748-e418-c214-af09e4c21f57}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING(32)]]></Declaration>
-      <Get Name="Get" Id="{6b659e67-3ce7-98b0-05a1-02f07a2d9cac}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Name := 'By weight';
 ]]></ST>
         </Implementation>
       </Get>

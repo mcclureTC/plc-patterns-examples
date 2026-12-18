@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="IndexerFake" Id="{4f190845-2e90-6abe-e676-9e8c783da628}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -29,22 +29,35 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Property Name="FaultText" Id="{03cf890b-147e-fc9b-5902-22483e4d9ad5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{1be06864-2df7-0651-7e77-d6aa41604e4b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := '';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="HasFault" Id="{a0deeff8-6c86-7664-4273-127c9be15ebd}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{122111c9-64a0-20d8-67e0-ede8d4e8043c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := FALSE;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="Index" Id="{7a038c4a-3624-825a-3a15-027c7f93796e}">
       <Declaration><![CDATA[METHOD PUBLIC Index
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[_IndexCalls := _IndexCalls + 1;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="SetInPosition" Id="{16f508f5-7815-06d7-d052-3b556b07a166}">
-      <Declaration><![CDATA[METHOD PUBLIC SetInPosition
-VAR_INPUT
-    IsInPosition : BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsInPosition := IsInPosition;
 ]]></ST>
       </Implementation>
     </Method>
@@ -84,29 +97,16 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="HasFault" Id="{a0deeff8-6c86-7664-4273-127c9be15ebd}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{122111c9-64a0-20d8-67e0-ede8d4e8043c}">
-        <Declaration><![CDATA[VAR
+    <Method Name="SetInPosition" Id="{16f508f5-7815-06d7-d052-3b556b07a166}">
+      <Declaration><![CDATA[METHOD PUBLIC SetInPosition
+VAR_INPUT
+    IsInPosition : BOOL;
 END_VAR
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasFault := FALSE;
+      <Implementation>
+        <ST><![CDATA[_IsInPosition := IsInPosition;
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{03cf890b-147e-fc9b-5902-22483e4d9ad5}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{1be06864-2df7-0651-7e77-d6aa41604e4b}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[FaultText := '';
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

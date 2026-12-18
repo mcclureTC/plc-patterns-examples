@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="ConveyorSpy" Id="{9861be27-97d0-fca7-3b0d-a7e24199d400}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -30,24 +30,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Start" Id="{a115ccf9-e1f4-47a8-6ebe-33c8cc60ae9b}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_StartCalls := _StartCalls + 1;
-_IsRunning := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Stop" Id="{ebee90a5-f2bb-d8d9-eb29-15762b192428}">
-      <Declaration><![CDATA[METHOD PUBLIC Stop
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_StopCalls := _StopCalls + 1;
-_IsRunning := FALSE;
-]]></ST>
-      </Implementation>
-    </Method>
     <Property Name="IsRunning" Id="{3a580e60-8ec2-202d-bd69-c17d031bcef6}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
       <Get Name="Get" Id="{0724d4d4-4312-4f83-5054-67d1a8d03aa3}">
@@ -72,6 +54,15 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Start" Id="{a115ccf9-e1f4-47a8-6ebe-33c8cc60ae9b}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_StartCalls := _StartCalls + 1;
+_IsRunning := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="StartCalls" Id="{60336f9b-f69f-91ab-8817-762639b31fc4}">
       <Declaration><![CDATA[PROPERTY PUBLIC StartCalls : UDINT]]></Declaration>
       <Get Name="Get" Id="{066872aa-260d-f3fa-5758-7d354a9dd378}">
@@ -84,6 +75,15 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Stop" Id="{ebee90a5-f2bb-d8d9-eb29-15762b192428}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_StopCalls := _StopCalls + 1;
+_IsRunning := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="StopCalls" Id="{49df82a3-bb37-5b39-9bce-f508b8b6e89e}">
       <Declaration><![CDATA[PROPERTY PUBLIC StopCalls : UDINT]]></Declaration>
       <Get Name="Get" Id="{e15ddb5d-c627-d5b8-2aec-ead980901149}">

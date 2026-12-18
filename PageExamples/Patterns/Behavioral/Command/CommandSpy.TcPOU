@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="CommandSpy" Id="{d1fa5cc7-d11b-0ad1-b85d-42b57c42cda4}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -31,33 +31,29 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{408c5488-4493-e5ad-4c5c-216602a4a607}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    Name         : STRING;
-    Scans        : UINT;
-END_VAR
+    <Method Name="Abort" Id="{ad99be53-94ec-9ad7-5219-931222fbab67}">
+      <Declaration><![CDATA[METHOD PUBLIC Abort
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_Name := Name;
-_Scans := Scans;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Start" Id="{23a7c8bf-ccb8-68b4-e328-3eedbf602387}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_StartCalls := _StartCalls + 1;
-IF _State <> E_OperationState.Busy THEN
-    _ScansLeft := _Scans;
-    _State := E_OperationState.Busy;
+        <ST><![CDATA[_AbortCalls := _AbortCalls + 1;
+IF _State = E_OperationState.Busy THEN
+    _State := E_OperationState.Error;
 END_IF
 ]]></ST>
       </Implementation>
     </Method>
+    <Property Name="AbortCalls" Id="{a7c95224-a3fd-fc4b-8a1c-f64f269dc6ec}">
+      <Declaration><![CDATA[PROPERTY PUBLIC AbortCalls : UDINT]]></Declaration>
+      <Get Name="Get" Id="{bc2f3a49-4945-5610-20c7-bc161e7e4955}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[AbortCalls := _AbortCalls;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="CyclicLogic" Id="{bfec1520-6337-4d6d-8d0b-6186eda8491c}">
       <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
 ]]></Declaration>
@@ -73,14 +69,30 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Abort" Id="{ad99be53-94ec-9ad7-5219-931222fbab67}">
-      <Declaration><![CDATA[METHOD PUBLIC Abort
+    <Property Name="FaultText" Id="{9a7529ce-c8a9-456d-7da6-6bbc8fe28203}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{a8c78e97-5053-eb06-1b0a-5a28786f5fd0}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := '';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="FB_init" Id="{408c5488-4493-e5ad-4c5c-216602a4a607}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING;
+    Scans        : UINT;
+END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_AbortCalls := _AbortCalls + 1;
-IF _State = E_OperationState.Busy THEN
-    _State := E_OperationState.Error;
-END_IF
+        <ST><![CDATA[_Name := Name;
+_Scans := Scans;
 ]]></ST>
       </Implementation>
     </Method>
@@ -96,30 +108,18 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="State" Id="{451ecb19-36bf-ded6-a57a-5905539e4d2c}">
-      <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
-      <Get Name="Get" Id="{3dc30c51-43e2-e372-3676-3ceae4f8b995}">
-        <Declaration><![CDATA[VAR
-END_VAR
+    <Method Name="Start" Id="{23a7c8bf-ccb8-68b4-e328-3eedbf602387}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[State := _State;
+      <Implementation>
+        <ST><![CDATA[_StartCalls := _StartCalls + 1;
+IF _State <> E_OperationState.Busy THEN
+    _ScansLeft := _Scans;
+    _State := E_OperationState.Busy;
+END_IF
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{9a7529ce-c8a9-456d-7da6-6bbc8fe28203}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{a8c78e97-5053-eb06-1b0a-5a28786f5fd0}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[FaultText := '';
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
     <Property Name="StartCalls" Id="{5b1f7454-4460-eea7-63c7-a84de06f2231}">
       <Declaration><![CDATA[PROPERTY PUBLIC StartCalls : UDINT]]></Declaration>
       <Get Name="Get" Id="{278daab1-561d-a895-a184-f4b383df086a}">
@@ -132,14 +132,14 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="AbortCalls" Id="{a7c95224-a3fd-fc4b-8a1c-f64f269dc6ec}">
-      <Declaration><![CDATA[PROPERTY PUBLIC AbortCalls : UDINT]]></Declaration>
-      <Get Name="Get" Id="{bc2f3a49-4945-5610-20c7-bc161e7e4955}">
+    <Property Name="State" Id="{451ecb19-36bf-ded6-a57a-5905539e4d2c}">
+      <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
+      <Get Name="Get" Id="{3dc30c51-43e2-e372-3676-3ceae4f8b995}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[AbortCalls := _AbortCalls;
+          <ST><![CDATA[State := _State;
 ]]></ST>
         </Implementation>
       </Get>

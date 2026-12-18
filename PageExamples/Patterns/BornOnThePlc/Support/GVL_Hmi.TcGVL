@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <GVL Name="GVL_Hmi" Id="{0f7aaf49-a04a-b113-a45f-a0449dc34348}">
     <Declaration><![CDATA[(*
     ABOUT THIS VARIABLE LIST

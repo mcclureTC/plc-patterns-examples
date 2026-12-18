@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="SimulatedActuator" Id="{c0e1622e-506e-4ee6-cc64-e407b891164d}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -34,6 +34,29 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="DriveOutputs" Id="{334fa124-3e15-62e9-893d-ea4c97eb5f42}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveOutputs
+VAR_INPUT
+    Target : E_ActuatorTarget;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Target <> _DrivenTarget THEN
+    _DrivenTarget := Target;
+    _Travel(IN := FALSE);                           // a new move starts from the beginning
+END_IF
+_Travel(IN := Target <> E_ActuatorTarget.None AND NOT _IsStuck, PT := _TravelTime);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DriveSafe" Id="{e4f5613d-1868-983f-3e79-8eb7599a5f02}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveSafe
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Travel(IN := FALSE);
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="FB_init" Id="{6764e7ad-9dbc-3576-e590-74c15ea340df}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -50,40 +73,6 @@ Configure(Name := Name, MoveTimeout := MoveTimeout);
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="SetStuck" Id="{0e692c56-82f8-df8c-3663-3e2d773f24a1}">
-      <Declaration><![CDATA[METHOD PUBLIC SetStuck
-VAR_INPUT
-    IsStuck : BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsStuck := IsStuck;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="IsWired" Id="{fb79c935-c200-6e1c-cd8d-3fecc3b15a43}">
-      <Declaration><![CDATA[METHOD PROTECTED IsWired : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IsWired := TRUE;                                    // nothing to wire
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="DriveOutputs" Id="{334fa124-3e15-62e9-893d-ea4c97eb5f42}">
-      <Declaration><![CDATA[METHOD PROTECTED DriveOutputs
-VAR_INPUT
-    Target : E_ActuatorTarget;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF Target <> _DrivenTarget THEN
-    _DrivenTarget := Target;
-    _Travel(IN := FALSE);                           // a new move starts from the beginning
-END_IF
-_Travel(IN := Target <> E_ActuatorTarget.None AND NOT _IsStuck, PT := _TravelTime);
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="IsAtPosition" Id="{4f2f96d8-77fe-0a81-c5ff-401902b4c014}">
       <Declaration><![CDATA[METHOD PROTECTED IsAtPosition : BOOL
 VAR_INPUT
@@ -95,11 +84,22 @@ END_VAR
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="DriveSafe" Id="{e4f5613d-1868-983f-3e79-8eb7599a5f02}">
-      <Declaration><![CDATA[METHOD PROTECTED DriveSafe
+    <Method Name="IsWired" Id="{fb79c935-c200-6e1c-cd8d-3fecc3b15a43}">
+      <Declaration><![CDATA[METHOD PROTECTED IsWired : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_Travel(IN := FALSE);
+        <ST><![CDATA[IsWired := TRUE;                                    // nothing to wire
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetStuck" Id="{0e692c56-82f8-df8c-3663-3e2d773f24a1}">
+      <Declaration><![CDATA[METHOD PUBLIC SetStuck
+VAR_INPUT
+    IsStuck : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsStuck := IsStuck;
 ]]></ST>
       </Implementation>
     </Method>

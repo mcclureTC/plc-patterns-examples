@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="SolenoidValve" Id="{8496331b-6dc5-bd3b-8318-20ebf2265205}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -39,32 +39,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{737f007b-4ec0-570d-1580-9103fe643177}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    Output       : REFERENCE TO BOOL;
-    OpenFeedback : REFERENCE TO BOOL;
-    FaultDelay   : TIME;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Output REF= Output;
-_OpenFeedback REF= OpenFeedback;
-_FaultDelay := FaultDelay;
-_IsConfigured := __ISVALIDREF(Output) AND __ISVALIDREF(OpenFeedback);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Open" Id="{3f9a8895-3b4a-7ff0-2d85-1a43e123ac6b}">
-      <Declaration><![CDATA[METHOD PUBLIC Open
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Command := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Close" Id="{b9e9b3cf-e560-223a-dc04-622fb74985bd}">
       <Declaration><![CDATA[METHOD PUBLIC Close
 ]]></Declaration>
@@ -85,22 +59,50 @@ _MismatchTimer(IN := _Command XOR _OpenFeedback, PT := _FaultDelay);
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Reset" Id="{d8bae708-87e1-5424-efdb-2d992e9d9eac}">
-      <Declaration><![CDATA[METHOD PUBLIC Reset
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_MismatchTimer(IN := FALSE);                        // supervise again from now
-]]></ST>
-      </Implementation>
-    </Method>
-    <Property Name="IsOpen" Id="{1f836990-5879-7b9f-cdcc-f330db16b34a}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
-      <Get Name="Get" Id="{42baa326-0b10-fb44-5298-44ac719f7a03}">
+    <Property Name="FaultText" Id="{6b14e66e-84f4-4d05-12f9-b94c6ecaa194}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{a1cf2cd9-8113-2423-4ac8-e9888273aad3}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[IsOpen := _IsConfigured AND_THEN (_Command AND _OpenFeedback);
+          <ST><![CDATA[IF NOT _IsConfigured THEN
+    FaultText := 'I/O not wired';
+ELSIF _MismatchTimer.Q THEN
+    FaultText := 'No feedback';
+ELSE
+    FaultText := '';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="FB_init" Id="{737f007b-4ec0-570d-1580-9103fe643177}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Output       : REFERENCE TO BOOL;
+    OpenFeedback : REFERENCE TO BOOL;
+    FaultDelay   : TIME;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Output REF= Output;
+_OpenFeedback REF= OpenFeedback;
+_FaultDelay := FaultDelay;
+_IsConfigured := __ISVALIDREF(Output) AND __ISVALIDREF(OpenFeedback);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="HasFault" Id="{4326fd59-ab61-8508-dd94-c27f1181f5dd}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{34f8361e-16c9-af5a-e924-47b6c1584518}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsConfigured OR _MismatchTimer.Q;
 ]]></ST>
         </Implementation>
       </Get>
@@ -117,32 +119,14 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="HasFault" Id="{4326fd59-ab61-8508-dd94-c27f1181f5dd}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{34f8361e-16c9-af5a-e924-47b6c1584518}">
+    <Property Name="IsOpen" Id="{1f836990-5879-7b9f-cdcc-f330db16b34a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{42baa326-0b10-fb44-5298-44ac719f7a03}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[HasFault := NOT _IsConfigured OR _MismatchTimer.Q;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{6b14e66e-84f4-4d05-12f9-b94c6ecaa194}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{a1cf2cd9-8113-2423-4ac8-e9888273aad3}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IF NOT _IsConfigured THEN
-    FaultText := 'I/O not wired';
-ELSIF _MismatchTimer.Q THEN
-    FaultText := 'No feedback';
-ELSE
-    FaultText := '';
-END_IF
+          <ST><![CDATA[IsOpen := _IsConfigured AND_THEN (_Command AND _OpenFeedback);
 ]]></ST>
         </Implementation>
       </Get>
@@ -168,5 +152,21 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
+    <Method Name="Open" Id="{3f9a8895-3b4a-7ff0-2d85-1a43e123ac6b}">
+      <Declaration><![CDATA[METHOD PUBLIC Open
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Command := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{d8bae708-87e1-5424-efdb-2d992e9d9eac}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_MismatchTimer(IN := FALSE);                        // supervise again from now
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

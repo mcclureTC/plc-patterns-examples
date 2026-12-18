@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_Actuator" Id="{69fab984-467f-6269-00c8-2895757771bd}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -28,10 +28,6 @@ INTERFACE I_Actuator EXTENDS I_Diagnosable, I_Resettable
       <Declaration><![CDATA[METHOD Extend
 ]]></Declaration>
     </Method>
-    <Method Name="Retract" Id="{96e5103c-5278-eade-bac7-043f9920fdd8}">
-      <Declaration><![CDATA[METHOD Retract
-]]></Declaration>
-    </Method>
     <Property Name="IsExtended" Id="{b49627a4-7189-78f6-171e-a4a5b184bfe1}">
       <Declaration><![CDATA[PROPERTY IsExtended : BOOL]]></Declaration>
       <Get Name="Get" Id="{a1867606-ee1f-84b5-aa01-ad68f0733862}">
@@ -48,5 +44,9 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Method Name="Retract" Id="{96e5103c-5278-eade-bac7-043f9920fdd8}">
+      <Declaration><![CDATA[METHOD Retract
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_Command" Id="{395d1a5a-e4eb-7d0b-bcd9-c20cfc2a5476}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -21,6 +21,22 @@
 *)
 INTERFACE I_Command EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
+    <Method Name="Abort" Id="{cef681fb-a8b2-c47b-8953-faccf0f43288}">
+      <Declaration><![CDATA[METHOD Abort                        // stop now and leave everything safe; ends in Error
+]]></Declaration>
+    </Method>
+    <Method Name="CyclicLogic" Id="{af6732c8-eb03-d064-700e-cf6dca42673c}">
+      <Declaration><![CDATA[METHOD CyclicLogic                  // one scan of work; called by the invoker while Busy
+]]></Declaration>
+    </Method>
+    <Property Name="FaultText" Id="{23184579-a275-0532-3da5-eea385014d74}">
+      <Declaration><![CDATA[PROPERTY FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{bd18b965-9c09-8c17-2769-c9f483b3c23d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
     <Property Name="Name" Id="{5d64ab04-d03d-bf20-5f3a-34740fe89765}">
       <Declaration><![CDATA[PROPERTY Name : STRING]]></Declaration>
       <Get Name="Get" Id="{dff1c730-0cee-8e3c-e962-c36bb469e126}">
@@ -33,25 +49,9 @@ END_VAR
       <Declaration><![CDATA[METHOD Start                        // begin; ignored while Busy
 ]]></Declaration>
     </Method>
-    <Method Name="CyclicLogic" Id="{af6732c8-eb03-d064-700e-cf6dca42673c}">
-      <Declaration><![CDATA[METHOD CyclicLogic                  // one scan of work; called by the invoker while Busy
-]]></Declaration>
-    </Method>
-    <Method Name="Abort" Id="{cef681fb-a8b2-c47b-8953-faccf0f43288}">
-      <Declaration><![CDATA[METHOD Abort                        // stop now and leave everything safe; ends in Error
-]]></Declaration>
-    </Method>
     <Property Name="State" Id="{8323e454-db3c-a56a-e0c3-89be45c4c938}">
       <Declaration><![CDATA[PROPERTY State : E_OperationState]]></Declaration>
       <Get Name="Get" Id="{2458d87f-cc5e-16ae-1c8b-cdc8229d2db9}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{23184579-a275-0532-3da5-eea385014d74}">
-      <Declaration><![CDATA[PROPERTY FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{bd18b965-9c09-8c17-2769-c9f483b3c23d}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

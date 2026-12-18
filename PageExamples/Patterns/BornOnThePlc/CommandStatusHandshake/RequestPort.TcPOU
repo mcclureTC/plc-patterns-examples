@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="RequestPort" Id="{c52d00fa-5b80-2d39-77f0-61adba1004be}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -40,19 +40,37 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{2ad967b5-3a0f-06e7-f46a-e56f13f09698}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
+    <Method Name="Accept" Id="{83cf84b9-1890-dfd9-ea22-7738d7de9260}">
+      <Declaration><![CDATA[METHOD PUBLIC Accept
 VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    Request      : REFERENCE TO ST_Request;
-    Response     : REFERENCE TO ST_Response;
+    Command : I_Command;                       // followed until it ends
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_Request REF= Request;
-_Response REF= Response;
-_IsConfigured := __ISVALIDREF(Request) AND __ISVALIDREF(Response);
+        <ST><![CDATA[Answer(State := E_RequestState.Accepted, Reason := '');
+_Tracked := Command;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="AcceptDone" Id="{435b8555-52de-8a7d-f3b4-9aa772034db6}">
+      <Declaration><![CDATA[METHOD PUBLIC AcceptDone                        // for requests carried out at once
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Answer(State := E_RequestState.Done, Reason := '');
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Answer" Id="{398bbb07-8964-ff98-1cae-e0d990cecb94}">
+      <Declaration><![CDATA[METHOD PRIVATE Answer
+VAR_INPUT
+    State  : E_RequestState;
+    Reason : STRING(80);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Response.AnsweringId := _Pending.Id;
+_Response.State := State;
+_Response.Reason := Reason;
 ]]></ST>
       </Implementation>
     </Method>
@@ -98,48 +116,19 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Accept" Id="{83cf84b9-1890-dfd9-ea22-7738d7de9260}">
-      <Declaration><![CDATA[METHOD PUBLIC Accept
+    <Method Name="FB_init" Id="{2ad967b5-3a0f-06e7-f46a-e56f13f09698}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
-    Command : I_Command;                       // followed until it ends
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Request      : REFERENCE TO ST_Request;
+    Response     : REFERENCE TO ST_Response;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Answer(State := E_RequestState.Accepted, Reason := '');
-_Tracked := Command;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="AcceptDone" Id="{435b8555-52de-8a7d-f3b4-9aa772034db6}">
-      <Declaration><![CDATA[METHOD PUBLIC AcceptDone                        // for requests carried out at once
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[Answer(State := E_RequestState.Done, Reason := '');
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Refuse" Id="{47985c36-0fb5-a3a4-b811-dc611851d0f4}">
-      <Declaration><![CDATA[METHOD PUBLIC Refuse
-VAR_INPUT
-    Reason : STRING(80);
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[Answer(State := E_RequestState.Refused, Reason := Reason);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Answer" Id="{398bbb07-8964-ff98-1cae-e0d990cecb94}">
-      <Declaration><![CDATA[METHOD PRIVATE Answer
-VAR_INPUT
-    State  : E_RequestState;
-    Reason : STRING(80);
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Response.AnsweringId := _Pending.Id;
-_Response.State := State;
-_Response.Reason := Reason;
+        <ST><![CDATA[_Request REF= Request;
+_Response REF= Response;
+_IsConfigured := __ISVALIDREF(Request) AND __ISVALIDREF(Response);
 ]]></ST>
       </Implementation>
     </Method>
@@ -151,18 +140,6 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[HasNew := _HasNew;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="Pending" Id="{7314b630-40dd-73a3-bb67-bb69332f2c37}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Pending : ST_Request]]></Declaration>
-      <Get Name="Get" Id="{76ccbe6b-4eff-75bf-e25c-1a8baa9b1355}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Pending := _Pending;
 ]]></ST>
         </Implementation>
       </Get>
@@ -179,5 +156,28 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Property Name="Pending" Id="{7314b630-40dd-73a3-bb67-bb69332f2c37}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Pending : ST_Request]]></Declaration>
+      <Get Name="Get" Id="{76ccbe6b-4eff-75bf-e25c-1a8baa9b1355}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Pending := _Pending;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="Refuse" Id="{47985c36-0fb5-a3a4-b811-dc611851d0f4}">
+      <Declaration><![CDATA[METHOD PUBLIC Refuse
+VAR_INPUT
+    Reason : STRING(80);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Answer(State := E_RequestState.Refused, Reason := Reason);
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

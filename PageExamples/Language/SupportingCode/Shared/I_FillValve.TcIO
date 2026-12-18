@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_FillValve" Id="{fdfd72b0-65f9-94d1-91df-58e109bce83b}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -29,22 +29,10 @@ INTERFACE I_FillValve EXTENDS I_Diagnosable
     FillValveRouter, which forwards to one of them.
 *)
 ]]></Declaration>
-    <Method Name="Open" Id="{e6c34d6e-ceab-8490-c527-6a868a34da58}">
-      <Declaration><![CDATA[METHOD Open
-]]></Declaration>
-    </Method>
     <Method Name="Close" Id="{ce8be280-8c1c-6765-cf03-b02d0843f751}">
       <Declaration><![CDATA[METHOD Close
 ]]></Declaration>
     </Method>
-    <Property Name="IsOpen" Id="{53c5be7c-b6c8-fc4e-17ef-4b1b626d2b64}">
-      <Declaration><![CDATA[PROPERTY IsOpen : BOOL]]></Declaration>
-      <Get Name="Get" Id="{e3736494-af48-8cce-57e3-c83dfa8c9da9}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-      </Get>
-    </Property>
     <Property Name="IsClosed" Id="{38d31e2a-6ea2-f565-dcdc-e493311c4d8e}">
       <Declaration><![CDATA[PROPERTY IsClosed : BOOL]]></Declaration>
       <Get Name="Get" Id="{11dbbacf-b99f-1cad-4b72-cef9a727ecf3}">
@@ -53,5 +41,17 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Property Name="IsOpen" Id="{53c5be7c-b6c8-fc4e-17ef-4b1b626d2b64}">
+      <Declaration><![CDATA[PROPERTY IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{e3736494-af48-8cce-57e3-c83dfa8c9da9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="Open" Id="{e6c34d6e-ceab-8490-c527-6a868a34da58}">
+      <Declaration><![CDATA[METHOD Open
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="StateStarting" Id="{c112b623-1b09-b3c4-30d4-6166c26b6ace}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -26,18 +26,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="OnEnter" Id="{81ef11bf-ca45-b1b3-e002-c9f202774ab0}">
-      <Declaration><![CDATA[METHOD PUBLIC OnEnter
-VAR_INPUT
-    Context : I_MachineContext;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_TimeoutTimer(IN := FALSE);          // instances live forever: reset on every entry
-Context.Conveyor.Start();
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Execute" Id="{e05169ed-0b14-15f8-d794-139250f429c2}">
       <Declaration><![CDATA[METHOD PUBLIC Execute
 VAR_INPUT
@@ -69,5 +57,17 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="OnEnter" Id="{81ef11bf-ca45-b1b3-e002-c9f202774ab0}">
+      <Declaration><![CDATA[METHOD PUBLIC OnEnter
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_TimeoutTimer(IN := FALSE);          // instances live forever: reset on every entry
+Context.Conveyor.Start();
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="Gripper" Id="{20dc8eb9-9225-4de5-a77d-3bf4e45ca98b}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK Gripper EXTENDS SingleSolenoidCylinder
 (*

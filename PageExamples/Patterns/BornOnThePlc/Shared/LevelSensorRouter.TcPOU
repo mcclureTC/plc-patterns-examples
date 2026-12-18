@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="LevelSensorRouter" Id="{3f164e14-81cc-4614-237a-584b9f644ab8}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -29,6 +29,19 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="CyclicLogic" Id="{6d2f7bc4-86a5-868f-f3bc-6928324c1c97}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+VAR
+    Cyclic : I_Cyclic;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 AND_THEN __QUERYINTERFACE(_Chosen, Cyclic) THEN
+    Cyclic.CyclicLogic();              // only the chosen candidate runs
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="FB_init" Id="{72223c6e-ca0f-d801-5f87-9c392c7de089}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -54,19 +67,18 @@ END_CASE
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="CyclicLogic" Id="{6d2f7bc4-86a5-868f-f3bc-6928324c1c97}">
-      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
-VAR
-    Cyclic : I_Cyclic;
+    <Property Name="IsValid" Id="{3e3fc033-df54-dd68-f04d-1c54cdc320e2}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c00e55ca-cdc8-3a96-cde9-9fd6e269bd8a}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _Chosen <> 0 AND_THEN __QUERYINTERFACE(_Chosen, Cyclic) THEN
-    Cyclic.CyclicLogic();              // only the chosen candidate runs
-END_IF
+        <Implementation>
+          <ST><![CDATA[IsValid := _Chosen <> 0 AND_THEN _Chosen.IsValid;
 ]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="Level" Id="{1625f7b0-9756-1e30-e1bd-9229372fdd17}">
       <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
       <Get Name="Get" Id="{cd75be89-4d9e-11e5-b9aa-e2784335328f}">
@@ -79,18 +91,6 @@ END_VAR
 ELSE
     Level := 0.0;
 END_IF
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="IsValid" Id="{3e3fc033-df54-dd68-f04d-1c54cdc320e2}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
-      <Get Name="Get" Id="{c00e55ca-cdc8-3a96-cde9-9fd6e269bd8a}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IsValid := _Chosen <> 0 AND_THEN _Chosen.IsValid;
 ]]></ST>
         </Implementation>
       </Get>

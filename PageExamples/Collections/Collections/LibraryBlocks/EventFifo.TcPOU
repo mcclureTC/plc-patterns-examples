@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="EventFifo" Id="{8e1cc553-8231-7060-63b4-a12312686a70}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -30,23 +30,18 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Enqueue" Id="{6c865df2-1d26-8add-d2e8-cbca7f820863}">
-      <Declaration><![CDATA[METHOD PUBLIC Enqueue : BOOL
-VAR_INPUT
-    Event : ST_AlarmEvent;
-END_VAR
-VAR
-    Ok : BOOL;
+    <Property Name="Count" Id="{d6dd7ef2-9205-ac93-c1c0-5874520caba5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
+      <Get Name="Get" Id="{ddecefea-8bf4-80fb-06d9-52e4c70bff84}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Fifo.A_AddTail(pWrite := ADR(Event), cbWrite := SIZEOF(Event),
-                pBuffer := ADR(_Memory), cbBuffer := SIZEOF(_Memory),
-                bOk => Ok);
-Enqueue := Ok;
+        <Implementation>
+          <ST><![CDATA[Count := UDINT_TO_DINT(_Fifo.nCount);
 ]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="Dequeue" Id="{f6271bcd-7751-6d52-bd70-2bb9dad738fe}">
       <Declaration><![CDATA[METHOD PUBLIC Dequeue : ST_AlarmEvent
 VAR
@@ -64,17 +59,22 @@ END_IF                                         // empty: an all-zero event
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Count" Id="{d6dd7ef2-9205-ac93-c1c0-5874520caba5}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
-      <Get Name="Get" Id="{ddecefea-8bf4-80fb-06d9-52e4c70bff84}">
-        <Declaration><![CDATA[VAR
+    <Method Name="Enqueue" Id="{6c865df2-1d26-8add-d2e8-cbca7f820863}">
+      <Declaration><![CDATA[METHOD PUBLIC Enqueue : BOOL
+VAR_INPUT
+    Event : ST_AlarmEvent;
+END_VAR
+VAR
+    Ok : BOOL;
 END_VAR
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Count := UDINT_TO_DINT(_Fifo.nCount);
+      <Implementation>
+        <ST><![CDATA[_Fifo.A_AddTail(pWrite := ADR(Event), cbWrite := SIZEOF(Event),
+                pBuffer := ADR(_Memory), cbBuffer := SIZEOF(_Memory),
+                bOk => Ok);
+Enqueue := Ok;
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

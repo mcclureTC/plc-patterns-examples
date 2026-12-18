@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_SlaveConfiguration" Id="{6e6f87a1-c50d-dd60-cac9-33237e194cb2}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -16,10 +16,6 @@
 *)
 INTERFACE I_SlaveConfiguration EXTENDS I_Diagnosable
 ]]></Declaration>
-    <Method Name="StartVerification" Id="{c79d397c-45b2-8d0c-8806-a44b2ead5ca5}">
-      <Declaration><![CDATA[METHOD StartVerification            // read the CoE parameters back and compare; takes many cycles
-]]></Declaration>
-    </Method>
     <Property Name="IsBusy" Id="{d57f377f-86f5-19f0-4516-986f9929c076}">
       <Declaration><![CDATA[PROPERTY IsBusy : BOOL              // GET: a verification is running]]></Declaration>
       <Get Name="Get" Id="{bb81b61f-9d8b-899e-9280-a53d1ae1f24c}">
@@ -36,5 +32,9 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Method Name="StartVerification" Id="{c79d397c-45b2-8d0c-8806-a44b2ead5ca5}">
+      <Declaration><![CDATA[METHOD StartVerification            // read the CoE parameters back and compare; takes many cycles
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

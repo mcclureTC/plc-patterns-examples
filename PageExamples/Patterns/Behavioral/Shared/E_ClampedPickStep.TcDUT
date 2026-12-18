@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <DUT Name="E_ClampedPickStep" Id="{de490ec4-c79e-858d-d11e-517e4d22176a}">
     <Declaration><![CDATA[(*
     ABOUT THIS TYPE

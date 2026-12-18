@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="DecoratorMain" Id="{a1d1a1e5-0867-7c68-f46a-af5f0af7315d}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS PROGRAM

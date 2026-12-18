@@ -10,7 +10,7 @@
 		</System>
 		<Plc>
 			<Project GUID="{F48BC889-2946-4E87-AAF4-B76730A4CA07}" Name="BottleFiller" PrjFilePath="BottleFiller\BottleFiller.plcproj" TmcFilePath="BottleFiller\BottleFiller.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{C2D399EF-A614-62E5-791B-305B10B15B04}" TmcPath="BottleFiller\BottleFiller.tmc">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{A9FDE548-770E-DF7E-E7C0-EEC60DD23F33}" TmcPath="BottleFiller\BottleFiller.tmc">
 					<Name>BottleFiller Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">

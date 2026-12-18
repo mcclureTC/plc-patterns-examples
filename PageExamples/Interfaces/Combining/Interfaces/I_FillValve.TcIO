@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_FillValve" Id="{59781762-a770-b94a-f3a6-d745aaa32b09}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -15,10 +15,6 @@
 *)
 INTERFACE I_FillValve EXTENDS I_Diagnosable
 ]]></Declaration>
-    <Method Name="Open" Id="{ae19eec2-5fb5-53f5-34d4-bae2137beb43}">
-      <Declaration><![CDATA[METHOD Open
-]]></Declaration>
-    </Method>
     <Method Name="Close" Id="{16e64911-1425-717c-c565-81a8178da99c}">
       <Declaration><![CDATA[METHOD Close
 ]]></Declaration>
@@ -32,5 +28,9 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Method Name="Open" Id="{ae19eec2-5fb5-53f5-34d4-bae2137beb43}">
+      <Declaration><![CDATA[METHOD Open
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

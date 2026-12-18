@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="ConveyorDouble" Id="{bdc07058-e485-aa00-30c4-66273119d18a}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -32,42 +32,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Start" Id="{0c41d046-a7a0-3eb4-953b-42b8911ee577}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_StartCalls := _StartCalls + 1;
-IF NOT _IsRefusingStart THEN
-    _IsRunning := TRUE;
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Stop" Id="{368bb9af-21ea-0cac-050f-ddd6ca1cd2fd}">
-      <Declaration><![CDATA[METHOD PUBLIC Stop
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_StopCalls := _StopCalls + 1;
-_IsRunning := FALSE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="RefuseStart" Id="{c07c3fe3-c03a-981d-5a41-aca5b1139a5f}">
-      <Declaration><![CDATA[METHOD PUBLIC RefuseStart                // from now on, Start() has no effect
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsRefusingStart := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Trip" Id="{56879c7e-5963-bb7f-b462-5d7a8dfee3c1}">
-      <Declaration><![CDATA[METHOD PUBLIC Trip                       // a running conveyor stops on its own
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsRunning := FALSE;
-]]></ST>
-      </Implementation>
-    </Method>
     <Property Name="IsRunning" Id="{4a36ba88-ec98-944f-3678-dd5f80f307b5}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
       <Get Name="Get" Id="{0606f13c-1883-6bc7-c52f-eaa90772f134}">
@@ -92,6 +56,25 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="RefuseStart" Id="{c07c3fe3-c03a-981d-5a41-aca5b1139a5f}">
+      <Declaration><![CDATA[METHOD PUBLIC RefuseStart                // from now on, Start() has no effect
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsRefusingStart := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{0c41d046-a7a0-3eb4-953b-42b8911ee577}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_StartCalls := _StartCalls + 1;
+IF NOT _IsRefusingStart THEN
+    _IsRunning := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="StartCalls" Id="{7b1ceb2e-48d0-33ce-6b92-4194309b7448}">
       <Declaration><![CDATA[PROPERTY PUBLIC StartCalls : UDINT]]></Declaration>
       <Get Name="Get" Id="{d9091261-7b06-a95e-cc65-45c1ae20004d}">
@@ -104,6 +87,15 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Stop" Id="{368bb9af-21ea-0cac-050f-ddd6ca1cd2fd}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_StopCalls := _StopCalls + 1;
+_IsRunning := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="StopCalls" Id="{eaa9bcdc-0537-1402-b54c-0e2a011b4e59}">
       <Declaration><![CDATA[PROPERTY PUBLIC StopCalls : UDINT]]></Declaration>
       <Get Name="Get" Id="{f9562dab-23b9-8308-493a-245230b69cdc}">
@@ -116,5 +108,13 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Trip" Id="{56879c7e-5963-bb7f-b462-5d7a8dfee3c1}">
+      <Declaration><![CDATA[METHOD PUBLIC Trip                       // a running conveyor stops on its own
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsRunning := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

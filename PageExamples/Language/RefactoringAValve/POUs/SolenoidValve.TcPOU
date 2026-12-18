@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="SolenoidValve" Id="{47de62dd-eb1f-bf21-69b0-afb5ae39cee5}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -39,6 +39,28 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="Close" Id="{8a9dfb12-038a-6eb3-01b9-1b007b026b5c}">
+      <Declaration><![CDATA[METHOD PUBLIC Close
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetCommand(ShouldOpen := FALSE);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{3d80913e-28f8-2bac-62b0-4488236b8460}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    RETURN;
+END_IF
+_Output := _CommandedOpen;
+IF NOT IsInPosition() AND (_Clock.Now - _CommandedAt) >= _FaultDelay THEN
+    _HasFault := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="FB_init" Id="{ede8ceff-1304-a288-b674-c07ab2e1cb4c}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -57,61 +79,30 @@ _IsConfigured := __ISVALIDREF(Output) AND Position <> 0 AND Clock <> 0;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Open" Id="{1470619e-db63-988f-9277-ac542602d8d4}">
-      <Declaration><![CDATA[METHOD PUBLIC Open
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[SetCommand(ShouldOpen := TRUE);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Close" Id="{8a9dfb12-038a-6eb3-01b9-1b007b026b5c}">
-      <Declaration><![CDATA[METHOD PUBLIC Close
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[SetCommand(ShouldOpen := FALSE);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Reset" Id="{5b254f69-ffed-b092-172f-4a6cc8784689}">
-      <Declaration><![CDATA[METHOD PUBLIC Reset
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _IsConfigured THEN
-    _HasFault := FALSE;
-    _CommandedAt := _Clock.Now;    // the position check gets the full delay again
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="CyclicLogic" Id="{3d80913e-28f8-2bac-62b0-4488236b8460}">
-      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF NOT _IsConfigured THEN
-    RETURN;
-END_IF
-_Output := _CommandedOpen;
-IF NOT IsInPosition() AND (_Clock.Now - _CommandedAt) >= _FaultDelay THEN
-    _HasFault := TRUE;
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="SetCommand" Id="{14156c56-143d-43ea-174c-a14905289040}">
-      <Declaration><![CDATA[METHOD PRIVATE SetCommand
-VAR_INPUT
-    ShouldOpen : BOOL;
+    <Property Name="HasFault" Id="{6a12cba9-233f-c6b5-5765-52b923ccddaf}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{78768a45-6b12-c7e4-5b00-14b7b45cf798}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _IsConfigured AND ShouldOpen <> _CommandedOpen THEN
-    _CommandedOpen := ShouldOpen;
-    _CommandedAt := _Clock.Now;
-END_IF
+        <Implementation>
+          <ST><![CDATA[HasFault := _HasFault;
 ]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsClosed" Id="{d6ac7424-cad9-f890-84e4-83b617312765}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsClosed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{d7a64cc0-fbbf-832f-464c-7319275d2e44}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsClosed := _IsConfigured AND_THEN NOT _CommandedOpen AND_THEN IsInPosition();
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="IsInPosition" Id="{b75f4a7e-8a10-9d43-59af-5c3c6eeadc21}">
       <Declaration><![CDATA[METHOD PRIVATE IsInPosition : BOOL
 ]]></Declaration>
@@ -132,29 +123,38 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="IsClosed" Id="{d6ac7424-cad9-f890-84e4-83b617312765}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsClosed : BOOL]]></Declaration>
-      <Get Name="Get" Id="{d7a64cc0-fbbf-832f-464c-7319275d2e44}">
-        <Declaration><![CDATA[VAR
+    <Method Name="Open" Id="{1470619e-db63-988f-9277-ac542602d8d4}">
+      <Declaration><![CDATA[METHOD PUBLIC Open
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetCommand(ShouldOpen := TRUE);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{5b254f69-ffed-b092-172f-4a6cc8784689}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _IsConfigured THEN
+    _HasFault := FALSE;
+    _CommandedAt := _Clock.Now;    // the position check gets the full delay again
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetCommand" Id="{14156c56-143d-43ea-174c-a14905289040}">
+      <Declaration><![CDATA[METHOD PRIVATE SetCommand
+VAR_INPUT
+    ShouldOpen : BOOL;
 END_VAR
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IsClosed := _IsConfigured AND_THEN NOT _CommandedOpen AND_THEN IsInPosition();
+      <Implementation>
+        <ST><![CDATA[IF _IsConfigured AND ShouldOpen <> _CommandedOpen THEN
+    _CommandedOpen := ShouldOpen;
+    _CommandedAt := _Clock.Now;
+END_IF
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="HasFault" Id="{6a12cba9-233f-c6b5-5765-52b923ccddaf}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{78768a45-6b12-c7e4-5b00-14b7b45cf798}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasFault := _HasFault;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

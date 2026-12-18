@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="ValveClosedPermissive" Id="{ed8d515a-a81b-f6f0-37c6-27eb18206014}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -30,6 +30,20 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="Check" Id="{578ec053-5e35-fbbe-7287-065d9532e870}">
+      <Declaration><![CDATA[METHOD PROTECTED Check : ST_Permission
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured THEN
+    Check := Refuse(Reason := 'Permissive not configured');
+ELSIF NOT _Valve.IsClosed THEN
+    Check := Refuse(Reason := CONCAT(_Valve.Name, ' is not closed'));
+ELSE
+    Check := Allow();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="FB_init" Id="{71d45e34-a136-6fc8-c8f8-af624bdff8bf}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -42,20 +56,6 @@ END_VAR
       <Implementation>
         <ST><![CDATA[_Valve := Valve;
 _IsConfigured := Valve <> 0;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Check" Id="{578ec053-5e35-fbbe-7287-065d9532e870}">
-      <Declaration><![CDATA[METHOD PROTECTED Check : ST_Permission
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF NOT _IsConfigured THEN
-    Check := Refuse(Reason := 'Permissive not configured');
-ELSIF NOT _Valve.IsClosed THEN
-    Check := Refuse(Reason := CONCAT(_Valve.Name, ' is not closed'));
-ELSE
-    Check := Allow();
-END_IF
 ]]></ST>
       </Implementation>
     </Method>

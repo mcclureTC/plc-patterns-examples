@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="AnalogInputChannel" Id="{88ec2ee1-109d-3511-e53c-01feb5089c14}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -41,6 +41,30 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Property Name="FaultText" Id="{38e46cd2-9699-3c69-39af-70d67ed3ba99}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{87ff6623-7850-46cd-1e0f-eaa75967175b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF NOT _IsConfigured THEN
+    FaultText := 'Channel not configured';
+ELSIF NOT _Health.IsCommunicating THEN
+    FaultText := 'No communication';    // the cause, not the frozen value it leaves behind
+ELSIF _Error THEN
+    FaultText := 'Channel error';
+ELSIF _Underrange THEN
+    FaultText := 'Underrange';
+ELSIF _Overrange THEN
+    FaultText := 'Overrange';
+ELSE
+    FaultText := '';
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="FB_init" Id="{7fd375ae-f6ef-f7ba-80a0-318e50385a78}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -84,6 +108,18 @@ END_IF
         </Implementation>
       </Get>
     </Property>
+    <Property Name="HasFault" Id="{0d0879db-2bbc-d494-93c0-9720b158eaf0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c065babc-ae6b-876d-8cf2-c29a477d7c4b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsConfigured OR_ELSE (NOT _Health.IsCommunicating OR _Error OR _Underrange OR _Overrange);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="IsValid" Id="{ad3aa28a-fade-e5f6-e9dd-2440106467cf}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
       <Get Name="Get" Id="{0b8b7295-7e52-b47e-4338-1818c8917c10}">
@@ -104,42 +140,6 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Name := _Name;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="HasFault" Id="{0d0879db-2bbc-d494-93c0-9720b158eaf0}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{c065babc-ae6b-876d-8cf2-c29a477d7c4b}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasFault := NOT _IsConfigured OR_ELSE (NOT _Health.IsCommunicating OR _Error OR _Underrange OR _Overrange);
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{38e46cd2-9699-3c69-39af-70d67ed3ba99}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{87ff6623-7850-46cd-1e0f-eaa75967175b}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IF NOT _IsConfigured THEN
-    FaultText := 'Channel not configured';
-ELSIF NOT _Health.IsCommunicating THEN
-    FaultText := 'No communication';    // the cause, not the frozen value it leaves behind
-ELSIF _Error THEN
-    FaultText := 'Channel error';
-ELSIF _Underrange THEN
-    FaultText := 'Underrange';
-ELSIF _Overrange THEN
-    FaultText := 'Overrange';
-ELSE
-    FaultText := '';
-END_IF
 ]]></ST>
         </Implementation>
       </Get>

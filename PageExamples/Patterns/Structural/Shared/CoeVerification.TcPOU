@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="CoeVerification" Id="{b704bcf3-2adf-fdd7-6060-e5b9131643e2}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -41,40 +41,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{bac03673-c437-d0a2-f9a8-35168862b262}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    Name         : STRING;
-    Sdo          : I_SdoAccess;
-    Parameters   : REFERENCE TO ARRAY[0..MaxParameters - 1] OF ST_CoeParameter;
-    Count        : UINT;          // how many entries of Parameters are used
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Name := Name;
-_Sdo := Sdo;
-_Parameters REF= Parameters;
-_Count := MIN(Count, MaxParameters);
-_IsConfigured := Sdo <> 0 AND __ISVALIDREF(Parameters) AND Count > 0;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="StartVerification" Id="{d00f6e93-ba3b-ae9a-7458-7e6992ed1dd6}">
-      <Declaration><![CDATA[METHOD PUBLIC StartVerification
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF NOT _IsConfigured OR _State = E_OperationState.Busy THEN
-    RETURN;
-END_IF
-_Next := 0;
-_FaultText := '';
-_State := E_OperationState.Busy;
-_Sdo.StartRead(Index := _Parameters[0].Index, SubIndex := _Parameters[0].SubIndex);
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="CyclicLogic" Id="{40e80b75-a4e6-6cd7-64df-60f7de594475}">
       <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
 ]]></Declaration>
@@ -109,14 +75,50 @@ END_CASE
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="State" Id="{f7cede43-3e21-8325-322d-a914784d4005}">
-      <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
-      <Get Name="Get" Id="{477daf89-0a8f-6c46-dfbb-e02ccb19a4eb}">
+    <Property Name="FaultText" Id="{5e224a6f-1f5c-b490-bb4b-78aaff2e7851}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{c52fd47b-4f45-cdf9-f6a2-3f9008885196}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[State := _State;
+          <ST><![CDATA[IF NOT _IsConfigured THEN
+    FaultText := 'SDO access or parameter list missing';
+ELSE
+    FaultText := _FaultText;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="FB_init" Id="{bac03673-c437-d0a2-f9a8-35168862b262}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Name         : STRING;
+    Sdo          : I_SdoAccess;
+    Parameters   : REFERENCE TO ARRAY[0..MaxParameters - 1] OF ST_CoeParameter;
+    Count        : UINT;          // how many entries of Parameters are used
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Name := Name;
+_Sdo := Sdo;
+_Parameters REF= Parameters;
+_Count := MIN(Count, MaxParameters);
+_IsConfigured := Sdo <> 0 AND __ISVALIDREF(Parameters) AND Count > 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="HasFault" Id="{5fe1bdee-2b33-35a2-038e-25c7cef7dd3c}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{cc422bf3-ffad-50d3-c7ed-1f47aeeb5064}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := NOT _IsConfigured OR _State = E_OperationState.Error;
 ]]></ST>
         </Implementation>
       </Get>
@@ -145,34 +147,6 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="HasFault" Id="{5fe1bdee-2b33-35a2-038e-25c7cef7dd3c}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{cc422bf3-ffad-50d3-c7ed-1f47aeeb5064}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasFault := NOT _IsConfigured OR _State = E_OperationState.Error;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{5e224a6f-1f5c-b490-bb4b-78aaff2e7851}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{c52fd47b-4f45-cdf9-f6a2-3f9008885196}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IF NOT _IsConfigured THEN
-    FaultText := 'SDO access or parameter list missing';
-ELSE
-    FaultText := _FaultText;
-END_IF
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="Name" Id="{2995a626-b788-b515-dad9-35d91f37770f}">
       <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
       <Get Name="Get" Id="{ef7da24c-ab4a-e14b-6b4b-73357adbd618}">
@@ -181,6 +155,32 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Name := _Name;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="StartVerification" Id="{d00f6e93-ba3b-ae9a-7458-7e6992ed1dd6}">
+      <Declaration><![CDATA[METHOD PUBLIC StartVerification
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _IsConfigured OR _State = E_OperationState.Busy THEN
+    RETURN;
+END_IF
+_Next := 0;
+_FaultText := '';
+_State := E_OperationState.Busy;
+_Sdo.StartRead(Index := _Parameters[0].Index, SubIndex := _Parameters[0].SubIndex);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="State" Id="{f7cede43-3e21-8325-322d-a914784d4005}">
+      <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
+      <Get Name="Get" Id="{477daf89-0a8f-6c46-dfbb-e02ccb19a4eb}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[State := _State;
 ]]></ST>
         </Implementation>
       </Get>

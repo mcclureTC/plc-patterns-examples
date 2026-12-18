@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <DUT Name="ST_CoeParameter" Id="{3ec7a691-beae-c282-49c0-b37e93288477}">
     <Declaration><![CDATA[(*
     ABOUT THIS TYPE

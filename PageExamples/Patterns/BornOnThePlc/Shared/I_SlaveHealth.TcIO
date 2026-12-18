@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_SlaveHealth" Id="{37dfd81f-b5db-82b7-6d62-b5419837d46a}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE

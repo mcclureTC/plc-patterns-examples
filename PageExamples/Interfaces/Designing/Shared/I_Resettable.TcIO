@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_Resettable" Id="{b8effd9c-dae3-8384-07d8-b7100fc769dd}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FakeValve" Id="{c151b783-1fdb-667e-a829-8df46d834a5a}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -28,14 +28,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Open" Id="{90251dd6-c667-871c-c35d-be707e36df39}">
-      <Declaration><![CDATA[METHOD PUBLIC Open
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_WasOpenCalled := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Close" Id="{da7d42f0-53ca-aa45-75e0-2ddfc4aebcd8}">
       <Declaration><![CDATA[METHOD PUBLIC Close
 ]]></Declaration>
@@ -44,48 +36,14 @@ END_VAR
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="SimulatePosition" Id="{1e49685b-d0e4-1dfb-7752-29516934f4e4}">
-      <Declaration><![CDATA[METHOD PUBLIC SimulatePosition
-VAR_INPUT
-    IsAtOpen : BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsAtOpen := IsAtOpen;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="SimulateFault" Id="{60c67dbc-4873-4842-d4f0-e4cdc37cfee3}">
-      <Declaration><![CDATA[METHOD PUBLIC SimulateFault
-VAR_INPUT
-    HasFault : BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_HasFault := HasFault;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Property Name="IsOpen" Id="{884ea028-0cd3-b5e3-08a0-e21cab38da7b}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
-      <Get Name="Get" Id="{5202710b-4724-c9be-313b-0bbca5a86e0e}">
+    <Property Name="FaultText" Id="{440838c0-22fa-ea41-9f6f-0e3a3f692dc6}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{f339d524-55c5-27af-7bdf-91e532e0dda9}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[IsOpen := _IsAtOpen;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="IsClosed" Id="{578b15c9-830b-54a0-00f9-f29c3d00d16b}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsClosed : BOOL]]></Declaration>
-      <Get Name="Get" Id="{4b3b9069-80c1-ca06-72ef-16c81cc3eae1}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IsClosed := NOT _IsAtOpen;
+          <ST><![CDATA[FaultText := '';
 ]]></ST>
         </Implementation>
       </Get>
@@ -102,6 +60,30 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Property Name="IsClosed" Id="{578b15c9-830b-54a0-00f9-f29c3d00d16b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsClosed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{4b3b9069-80c1-ca06-72ef-16c81cc3eae1}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsClosed := NOT _IsAtOpen;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsOpen" Id="{884ea028-0cd3-b5e3-08a0-e21cab38da7b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{5202710b-4724-c9be-313b-0bbca5a86e0e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsOpen := _IsAtOpen;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="Name" Id="{f7188f1f-82a8-3bcc-5209-f268ec413ceb}">
       <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
       <Get Name="Get" Id="{cd2c8613-6c46-e01c-1913-bb518082bad8}">
@@ -114,14 +96,44 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="FaultText" Id="{440838c0-22fa-ea41-9f6f-0e3a3f692dc6}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{f339d524-55c5-27af-7bdf-91e532e0dda9}">
+    <Method Name="Open" Id="{90251dd6-c667-871c-c35d-be707e36df39}">
+      <Declaration><![CDATA[METHOD PUBLIC Open
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_WasOpenCalled := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SimulateFault" Id="{60c67dbc-4873-4842-d4f0-e4cdc37cfee3}">
+      <Declaration><![CDATA[METHOD PUBLIC SimulateFault
+VAR_INPUT
+    HasFault : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_HasFault := HasFault;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SimulatePosition" Id="{1e49685b-d0e4-1dfb-7752-29516934f4e4}">
+      <Declaration><![CDATA[METHOD PUBLIC SimulatePosition
+VAR_INPUT
+    IsAtOpen : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsAtOpen := IsAtOpen;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="WasCloseCalled" Id="{3d1d3509-c45b-27b5-a598-87fef7e1e66f}">
+      <Declaration><![CDATA[PROPERTY PUBLIC WasCloseCalled : BOOL]]></Declaration>
+      <Get Name="Get" Id="{4af55c52-f96e-7491-4cac-ac29db3bbddf}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[FaultText := '';
+          <ST><![CDATA[WasCloseCalled := _WasCloseCalled;
 ]]></ST>
         </Implementation>
       </Get>
@@ -134,18 +146,6 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[WasOpenCalled := _WasOpenCalled;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="WasCloseCalled" Id="{3d1d3509-c45b-27b5-a598-87fef7e1e66f}">
-      <Declaration><![CDATA[PROPERTY PUBLIC WasCloseCalled : BOOL]]></Declaration>
-      <Get Name="Get" Id="{4af55c52-f96e-7491-4cac-ac29db3bbddf}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[WasCloseCalled := _WasCloseCalled;
 ]]></ST>
         </Implementation>
       </Get>

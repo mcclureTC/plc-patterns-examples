@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="SingleSolenoidCylinder" Id="{c3bd42a9-893d-827c-6778-ae3cea18db8e}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -30,6 +30,25 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="DriveOutputs" Id="{5b704663-a26a-8d8c-361d-d0ff77bec526}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveOutputs
+VAR_INPUT
+    Target : E_ActuatorTarget;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Solenoid := Target = E_ActuatorTarget.Extended;   // anything else: the spring retracts it
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DriveSafe" Id="{acc924b5-0191-3f87-7967-7ab50455c9c6}">
+      <Declaration><![CDATA[METHOD PROTECTED DriveSafe
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Solenoid := FALSE;                                 // the spring takes it to the retracted end
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="FB_init" Id="{cbe93fc1-88ad-58e1-a3f6-ddb967ec36bc}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -47,25 +66,6 @@ END_VAR
 _ExtendedSensor REF= ExtendedSensor;
 _RetractedSensor REF= RetractedSensor;
 Configure(Name := Name, MoveTimeout := MoveTimeout);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="IsWired" Id="{16100835-b422-41a8-1ad6-8d4c2e5ac500}">
-      <Declaration><![CDATA[METHOD PROTECTED IsWired : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IsWired := __ISVALIDREF(_Solenoid) AND __ISVALIDREF(_ExtendedSensor) AND __ISVALIDREF(_RetractedSensor);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="DriveOutputs" Id="{5b704663-a26a-8d8c-361d-d0ff77bec526}">
-      <Declaration><![CDATA[METHOD PROTECTED DriveOutputs
-VAR_INPUT
-    Target : E_ActuatorTarget;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Solenoid := Target = E_ActuatorTarget.Extended;   // anything else: the spring retracts it
 ]]></ST>
       </Implementation>
     </Method>
@@ -87,11 +87,11 @@ END_CASE
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="DriveSafe" Id="{acc924b5-0191-3f87-7967-7ab50455c9c6}">
-      <Declaration><![CDATA[METHOD PROTECTED DriveSafe
+    <Method Name="IsWired" Id="{16100835-b422-41a8-1ad6-8d4c2e5ac500}">
+      <Declaration><![CDATA[METHOD PROTECTED IsWired : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_Solenoid := FALSE;                                 // the spring takes it to the retracted end
+        <ST><![CDATA[IsWired := __ISVALIDREF(_Solenoid) AND __ISVALIDREF(_ExtendedSensor) AND __ISVALIDREF(_RetractedSensor);
 ]]></ST>
       </Implementation>
     </Method>

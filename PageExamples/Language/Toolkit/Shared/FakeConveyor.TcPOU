@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FakeConveyor" Id="{99f95810-0583-b3aa-c166-b659119604f0}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -31,33 +31,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Start" Id="{a18bc59a-ad2c-fb2b-c4b5-5a9c7151222d}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_WasStartCalled := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Stop" Id="{13c07fae-e6b6-ab7e-2799-6cafeaa2cb4d}">
-      <Declaration><![CDATA[METHOD PUBLIC Stop
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_WasStopCalled := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="SimulateRunning" Id="{1b756ca3-d16b-11e8-42f0-70ff08bcc11d}">
-      <Declaration><![CDATA[METHOD PUBLIC SimulateRunning
-VAR_INPUT
-    Value : BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsRunning := Value;
-]]></ST>
-      </Implementation>
-    </Method>
     <Property Name="IsRunning" Id="{1be09dd3-ad63-2390-6219-dc73fd87a260}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
       <Get Name="Get" Id="{384915f5-35b4-dc40-9a6d-57374b88d975}">
@@ -82,6 +55,33 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="SimulateRunning" Id="{1b756ca3-d16b-11e8-42f0-70ff08bcc11d}">
+      <Declaration><![CDATA[METHOD PUBLIC SimulateRunning
+VAR_INPUT
+    Value : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsRunning := Value;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{a18bc59a-ad2c-fb2b-c4b5-5a9c7151222d}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_WasStartCalled := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{13c07fae-e6b6-ab7e-2799-6cafeaa2cb4d}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_WasStopCalled := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="WasStartCalled" Id="{d25c05f1-476d-d380-6f11-ee49a1b0f417}">
       <Declaration><![CDATA[PROPERTY PUBLIC WasStartCalled : BOOL]]></Declaration>
       <Get Name="Get" Id="{8192bf55-e6c2-050a-ca15-f9c2ba7197fd}">

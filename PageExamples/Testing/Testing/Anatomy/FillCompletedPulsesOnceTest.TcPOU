@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FillCompletedPulsesOnceTest" Id="{bd70d825-879d-d2a5-20bf-d2eb678c0eca}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK

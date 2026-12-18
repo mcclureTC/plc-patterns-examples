@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="SimulatedScale" Id="{fb396b55-82f0-336b-e4cd-e84ee0e3b192}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -27,17 +27,18 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="SetWeight" Id="{1e0efaf6-d7a2-be15-8347-f39f2c5382f1}">
-      <Declaration><![CDATA[METHOD PUBLIC SetWeight
-VAR_INPUT
-    Value : REAL;                    // kg
+    <Property Name="IsValid" Id="{a45a0455-ce9a-883f-7ec5-0b7c83d8b755}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{2824f1ff-3809-3700-248d-05e48c67063a}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Weight := Value;
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsValid;
 ]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="SetValid" Id="{98e52dcd-890e-a4e2-07ef-e9ee846b4818}">
       <Declaration><![CDATA[METHOD PUBLIC SetValid
 VAR_INPUT
@@ -49,6 +50,17 @@ END_VAR
 ]]></ST>
       </Implementation>
     </Method>
+    <Method Name="SetWeight" Id="{1e0efaf6-d7a2-be15-8347-f39f2c5382f1}">
+      <Declaration><![CDATA[METHOD PUBLIC SetWeight
+VAR_INPUT
+    Value : REAL;                    // kg
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Weight := Value;
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="Weight" Id="{5c864f29-4086-71a2-803d-551d742ac7c5}">
       <Declaration><![CDATA[PROPERTY PUBLIC Weight : REAL]]></Declaration>
       <Get Name="Get" Id="{a7860f8a-b7be-e7e7-cba7-132df04e3883}">
@@ -57,18 +69,6 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Weight := _Weight;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="IsValid" Id="{a45a0455-ce9a-883f-7ec5-0b7c83d8b755}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
-      <Get Name="Get" Id="{2824f1ff-3809-3700-248d-05e48c67063a}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IsValid := _IsValid;
 ]]></ST>
         </Implementation>
       </Get>

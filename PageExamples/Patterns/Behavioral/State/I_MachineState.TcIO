@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_MachineState" Id="{a22f0183-0808-22b8-fa74-5022e9f8e0ef}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -16,22 +16,8 @@
 *)
 INTERFACE I_MachineState EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
-    <Method Name="OnEnter" Id="{2e6b0319-945b-a13d-6d12-9513195eab04}">
-      <Declaration><![CDATA[METHOD OnEnter
-VAR_INPUT
-    Context : I_MachineContext;
-END_VAR
-]]></Declaration>
-    </Method>
     <Method Name="Execute" Id="{1bba5058-5701-256c-d1b6-284ab883e3d9}">
       <Declaration><![CDATA[METHOD Execute
-VAR_INPUT
-    Context : I_MachineContext;
-END_VAR
-]]></Declaration>
-    </Method>
-    <Method Name="OnExit" Id="{655059bd-b39d-ddeb-e8f2-c435a2dc753d}">
-      <Declaration><![CDATA[METHOD OnExit
 VAR_INPUT
     Context : I_MachineContext;
 END_VAR
@@ -45,5 +31,19 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Method Name="OnEnter" Id="{2e6b0319-945b-a13d-6d12-9513195eab04}">
+      <Declaration><![CDATA[METHOD OnEnter
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="OnExit" Id="{655059bd-b39d-ddeb-e8f2-c435a2dc753d}">
+      <Declaration><![CDATA[METHOD OnExit
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

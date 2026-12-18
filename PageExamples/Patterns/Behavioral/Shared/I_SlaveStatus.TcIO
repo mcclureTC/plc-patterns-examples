@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_SlaveStatus" Id="{937d41db-a0d2-7ebe-a814-933d27d9589c}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -18,17 +18,17 @@
 *)
 INTERFACE I_SlaveStatus EXTENDS I_Diagnosable
 ]]></Declaration>
-    <Property Name="IsReady" Id="{a1c7aef6-8f78-b76d-f606-32e2ff3f17f5}">
-      <Declaration><![CDATA[PROPERTY IsReady : BOOL                     // GET: communicating, verified, no channel faults]]></Declaration>
-      <Get Name="Get" Id="{b590b825-fce9-9c03-fa48-45cbb2c81f03}">
+    <Property Name="Condition" Id="{e9660075-b2c9-139b-7116-1c4e20349363}">
+      <Declaration><![CDATA[PROPERTY Condition : E_SlaveCondition       // GET: the first layer that isn't ready]]></Declaration>
+      <Get Name="Get" Id="{acf56167-abf9-d156-f6dd-55b353056aa3}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
       </Get>
     </Property>
-    <Property Name="Condition" Id="{e9660075-b2c9-139b-7116-1c4e20349363}">
-      <Declaration><![CDATA[PROPERTY Condition : E_SlaveCondition       // GET: the first layer that isn't ready]]></Declaration>
-      <Get Name="Get" Id="{acf56167-abf9-d156-f6dd-55b353056aa3}">
+    <Property Name="IsReady" Id="{a1c7aef6-8f78-b76d-f606-32e2ff3f17f5}">
+      <Declaration><![CDATA[PROPERTY IsReady : BOOL                     // GET: communicating, verified, no channel faults]]></Declaration>
+      <Get Name="Get" Id="{b590b825-fce9-9c03-fa48-45cbb2c81f03}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

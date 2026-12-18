@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="PermissiveSpy" Id="{e1a61bc6-3fd5-6128-2e0d-b082b58673a6}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -27,6 +27,18 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Property Name="Calls" Id="{dd8b35ca-35c4-d99c-a8a0-38400f89494b}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Calls : UINT]]></Declaration>
+      <Get Name="Get" Id="{f51037b9-ee46-cb28-31a3-eea5e19b6ee6}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Calls := _Calls;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="Evaluate" Id="{cf1504e5-fdbb-d2a4-ff9a-df1ffbf55146}">
       <Declaration><![CDATA[METHOD PUBLIC Evaluate : ST_Permission
 ]]></Declaration>
@@ -48,17 +60,5 @@ _Answer.Reason := Reason;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Calls" Id="{dd8b35ca-35c4-d99c-a8a0-38400f89494b}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Calls : UINT]]></Declaration>
-      <Get Name="Get" Id="{f51037b9-ee46-cb28-31a3-eea5e19b6ee6}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Calls := _Calls;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
   </POU>
 </TcPlcObject>

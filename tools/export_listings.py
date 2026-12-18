@@ -25,6 +25,7 @@ Needs only the Python standard library.
 import glob
 import json
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -73,7 +74,23 @@ def member(el, in_interface):
     return decl + accessor("GET", el.find("Get")) + accessor("SET", el.find("Set"))
 
 
-def listing(path):
+MEMBER_LINE = re.compile(r"^(?:METHOD|PROPERTY)\s+(?:(?:PUBLIC|PRIVATE|PROTECTED|INTERNAL|ABSTRACT|FINAL)\s+)*(\w+)", re.M)
+
+
+def reading_order(previous):
+    """The order of the members in the listing that is already there."""
+    return {name: position for position, name in enumerate(MEMBER_LINE.findall(previous or ""))}
+
+
+def listing(path, previous=None):
+    """One object as a listing.
+
+    XAE keeps the members of a file in alphabetical order. A listing is meant
+    to be read: FB_init first, then the methods in the order they are used.
+    So the members keep the order they have in the existing listing, and a
+    new member goes after them. To change the reading order, reorder the
+    members in the .st file and run this script again.
+    """
     root = ET.parse(path).getroot()
     obj = root[0]
     name = obj.get("Name")
@@ -83,6 +100,8 @@ def listing(path):
         if body:
             out += [""] + body
     members = [m for m in obj if m.tag in ("Method", "Property")]
+    order = reading_order(previous)
+    members.sort(key=lambda m: order.get(m.get("Name"), len(order)))
     for m in members:
         out += [""] + member(m, obj.tag == "Itf")
     return name, "\n".join(out).rstrip() + "\n"
@@ -111,7 +130,10 @@ def export(check):
         out_dir = os.path.join(ROOT, "listings", proj)
         index, wanted = {}, {}
         for f in sorted(files):
-            name, body = listing(f)
+            name = ET.parse(f).getroot()[0].get("Name")
+            st = os.path.join(out_dir, name + ".st")
+            previous = open(st, encoding="utf-8").read() if os.path.exists(st) else None
+            name, body = listing(f, previous)
             index[name] = os.path.relpath(f, ROOT).replace(os.sep, "/")
             wanted[os.path.join(out_dir, name + ".st")] = body
         wanted[os.path.join(out_dir, "index.json")] = json.dumps(index, indent=2, sort_keys=True) + "\n"

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="StateStopping" Id="{56daf14e-a02b-14b2-2b7a-a856cbf4e596}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -26,18 +26,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="OnEnter" Id="{af3c7d17-a0db-1940-6813-30ae1320031d}">
-      <Declaration><![CDATA[METHOD PUBLIC OnEnter
-VAR_INPUT
-    Context : I_MachineContext;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_TimeoutTimer(IN := FALSE);
-Context.Conveyor.Stop();
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Execute" Id="{76f78b53-fd51-a51b-fb6a-a1b5d1ee467a}">
       <Declaration><![CDATA[METHOD PUBLIC Execute
 VAR_INPUT
@@ -67,5 +55,17 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="OnEnter" Id="{af3c7d17-a0db-1940-6813-30ae1320031d}">
+      <Declaration><![CDATA[METHOD PUBLIC OnEnter
+VAR_INPUT
+    Context : I_MachineContext;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_TimeoutTimer(IN := FALSE);
+Context.Conveyor.Stop();
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_StationDevice" Id="{e948dc2f-e51f-1342-dc74-dd367a6104d8}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE

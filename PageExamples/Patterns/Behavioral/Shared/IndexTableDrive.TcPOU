@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="IndexTableDrive" Id="{f9827c9e-0b0b-6d92-d802-fd6a11e8bfef}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -37,39 +37,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{1dcc083e-94d2-6760-9ad2-497c21858ca5}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    Motor        : REFERENCE TO BOOL;
-    InPosition   : REFERENCE TO BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Motor REF= Motor;
-_InPosition REF= InPosition;
-_IsConfigured := __ISVALIDREF(Motor) AND __ISVALIDREF(InPosition);
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Index" Id="{27829eb0-6a58-47fc-7d1f-f8ea7fb2f2a5}">
-      <Declaration><![CDATA[METHOD PUBLIC Index
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsRequested := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Reset" Id="{36ee9afb-fc47-e923-8dd5-e67ad08e0a37}">
-      <Declaration><![CDATA[METHOD PUBLIC Reset
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_HasFault := FALSE;
-_FaultText := '';
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="CyclicLogic" Id="{1bf8e90a-b2b5-6bc6-d53e-772c180e16fa}">
       <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
 VAR CONSTANT
@@ -105,6 +72,58 @@ _Motor := _IsTurning;
 ]]></ST>
       </Implementation>
     </Method>
+    <Property Name="FaultText" Id="{9bc697b5-9869-7bd3-22ec-c1b114115462}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{5a03fca6-cb8d-3bf0-8eeb-875939ca7e73}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF NOT _IsConfigured THEN
+    FaultText := 'Index table not wired';
+ELSE
+    FaultText := _FaultText;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="FB_init" Id="{1dcc083e-94d2-6760-9ad2-497c21858ca5}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Motor        : REFERENCE TO BOOL;
+    InPosition   : REFERENCE TO BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Motor REF= Motor;
+_InPosition REF= InPosition;
+_IsConfigured := __ISVALIDREF(Motor) AND __ISVALIDREF(InPosition);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="HasFault" Id="{14760690-a394-d4b8-c5e6-cd2918477924}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{ef8a7df6-636c-92c8-5405-6d6fa21b5b70}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[HasFault := _HasFault OR NOT _IsConfigured;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="Index" Id="{27829eb0-6a58-47fc-7d1f-f8ea7fb2f2a5}">
+      <Declaration><![CDATA[METHOD PUBLIC Index
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsRequested := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="IsInPosition" Id="{1821e7ec-3609-838d-9ff6-41a095cfd608}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsInPosition : BOOL]]></Declaration>
       <Get Name="Get" Id="{4b53f754-7059-da88-ad41-b01ad780586d}">
@@ -129,33 +148,14 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="HasFault" Id="{14760690-a394-d4b8-c5e6-cd2918477924}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{ef8a7df6-636c-92c8-5405-6d6fa21b5b70}">
-        <Declaration><![CDATA[VAR
-END_VAR
+    <Method Name="Reset" Id="{36ee9afb-fc47-e923-8dd5-e67ad08e0a37}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasFault := _HasFault OR NOT _IsConfigured;
+      <Implementation>
+        <ST><![CDATA[_HasFault := FALSE;
+_FaultText := '';
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{9bc697b5-9869-7bd3-22ec-c1b114115462}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{5a03fca6-cb8d-3bf0-8eeb-875939ca7e73}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IF NOT _IsConfigured THEN
-    FaultText := 'Index table not wired';
-ELSE
-    FaultText := _FaultText;
-END_IF
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

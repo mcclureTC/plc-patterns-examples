@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_OperationCounter" Id="{c8d52f38-c627-ace8-d822-e721a872c649}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE

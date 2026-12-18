@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_Runnable" Id="{1b4f8619-8504-afa5-3549-1f96497124b4}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -22,14 +22,6 @@
 *)
 INTERFACE I_Runnable EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
-    <Method Name="Start" Id="{ef1d1e7d-d226-9f77-5eb6-4cc8e39f2b42}">
-      <Declaration><![CDATA[METHOD Start
-]]></Declaration>
-    </Method>
-    <Method Name="Stop" Id="{b7fa810b-9f05-e36c-2f9d-ebe59f0df5b1}">
-      <Declaration><![CDATA[METHOD Stop
-]]></Declaration>
-    </Method>
     <Property Name="IsRunning" Id="{ea7bc41b-487c-c51d-28e0-2297ddab9e8e}">
       <Declaration><![CDATA[PROPERTY IsRunning : BOOL]]></Declaration>
       <Get Name="Get" Id="{bb85ab41-68ca-4879-d7fc-4114b061591e}">
@@ -38,5 +30,13 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Method Name="Start" Id="{ef1d1e7d-d226-9f77-5eb6-4cc8e39f2b42}">
+      <Declaration><![CDATA[METHOD Start
+]]></Declaration>
+    </Method>
+    <Method Name="Stop" Id="{b7fa810b-9f05-e36c-2f9d-ebe59f0df5b1}">
+      <Declaration><![CDATA[METHOD Stop
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

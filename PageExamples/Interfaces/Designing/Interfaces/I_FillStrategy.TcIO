@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_FillStrategy" Id="{19e09b98-3aaa-7823-61cc-2f71f1ec7135}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -15,15 +15,6 @@
 *)
 INTERFACE I_FillStrategy EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
-    <Method Name="Start" Id="{b43fd039-cfe7-a4c6-3c52-4ea3d8ba61c9}">
-      <Declaration><![CDATA[// Prepare a new fill: take the starting measurement (tare, totalizer).
-// Target is in this strategy's own unit; see Unit.
-METHOD Start
-VAR_INPUT
-    Target : REAL;
-END_VAR
-]]></Declaration>
-    </Method>
     <Property Name="IsComplete" Id="{68f6e348-3993-9ad3-0b22-82597a364cdb}">
       <Declaration><![CDATA[// TRUE once the target is reached, until the next Start.
 PROPERTY IsComplete : BOOL]]></Declaration>
@@ -33,5 +24,14 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Method Name="Start" Id="{b43fd039-cfe7-a4c6-3c52-4ea3d8ba61c9}">
+      <Declaration><![CDATA[// Prepare a new fill: take the starting measurement (tare, totalizer).
+// Target is in this strategy's own unit; see Unit.
+METHOD Start
+VAR_INPUT
+    Target : REAL;
+END_VAR
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

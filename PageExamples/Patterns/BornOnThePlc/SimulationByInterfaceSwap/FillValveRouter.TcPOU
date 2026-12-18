@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FillValveRouter" Id="{a94ff553-a452-f06b-ac73-d348e01d7403}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -36,6 +36,45 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="Close" Id="{8f066146-f230-d1a2-5994-c87263bbdb30}">
+      <Declaration><![CDATA[METHOD PUBLIC Close
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 THEN
+    _Chosen.Close();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicLogic" Id="{e6e36c42-3c22-0fe4-0726-31b475da741a}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+VAR
+    Cyclic : I_Cyclic;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 AND_THEN __QUERYINTERFACE(_Chosen, Cyclic) THEN
+    Cyclic.CyclicLogic();              // only the chosen candidate runs
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="FaultText" Id="{c42f11c7-c700-95aa-2f70-689a3e8457ff}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{98ab3c87-4a81-0111-c8ee-f8b7b397ab41}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _Chosen = 0 THEN
+    FaultText := 'No device for this source';
+ELSE
+    FaultText := _Chosen.FaultText;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="FB_init" Id="{6e858c66-941a-5a39-f086-115b1b10775c}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -61,47 +100,14 @@ END_CASE
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="CyclicLogic" Id="{e6e36c42-3c22-0fe4-0726-31b475da741a}">
-      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
-VAR
-    Cyclic : I_Cyclic;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _Chosen <> 0 AND_THEN __QUERYINTERFACE(_Chosen, Cyclic) THEN
-    Cyclic.CyclicLogic();              // only the chosen candidate runs
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Open" Id="{daa839a0-b97a-ea02-827a-181e90f744b2}">
-      <Declaration><![CDATA[METHOD PUBLIC Open
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _Chosen <> 0 THEN
-    _Chosen.Open();
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Close" Id="{8f066146-f230-d1a2-5994-c87263bbdb30}">
-      <Declaration><![CDATA[METHOD PUBLIC Close
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF _Chosen <> 0 THEN
-    _Chosen.Close();
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Property Name="IsOpen" Id="{62745e3f-3296-21c2-9de5-01a8979928a8}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
-      <Get Name="Get" Id="{510ca04b-9a40-a189-b1fc-881fccdf00d5}">
+    <Property Name="HasFault" Id="{507f3a5a-0874-c816-3fe5-f04e208cdcbd}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{4cd83c60-3f85-fe16-3364-03db5dfdec52}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[IsOpen := _Chosen <> 0 AND_THEN _Chosen.IsOpen;
+          <ST><![CDATA[HasFault := _Chosen = 0 OR_ELSE _Chosen.HasFault;
 ]]></ST>
         </Implementation>
       </Get>
@@ -118,6 +124,18 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Property Name="IsOpen" Id="{62745e3f-3296-21c2-9de5-01a8979928a8}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{510ca04b-9a40-a189-b1fc-881fccdf00d5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsOpen := _Chosen <> 0 AND_THEN _Chosen.IsOpen;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="Name" Id="{9bb743a3-0990-097f-8b44-18807d0c98f2}">
       <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
       <Get Name="Get" Id="{21b6a8f4-a588-299d-a3cd-b13d52d5adfd}">
@@ -130,34 +148,16 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="HasFault" Id="{507f3a5a-0874-c816-3fe5-f04e208cdcbd}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{4cd83c60-3f85-fe16-3364-03db5dfdec52}">
-        <Declaration><![CDATA[VAR
-END_VAR
+    <Method Name="Open" Id="{daa839a0-b97a-ea02-827a-181e90f744b2}">
+      <Declaration><![CDATA[METHOD PUBLIC Open
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasFault := _Chosen = 0 OR_ELSE _Chosen.HasFault;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{c42f11c7-c700-95aa-2f70-689a3e8457ff}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{98ab3c87-4a81-0111-c8ee-f8b7b397ab41}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IF _Chosen = 0 THEN
-    FaultText := 'No device for this source';
-ELSE
-    FaultText := _Chosen.FaultText;
+      <Implementation>
+        <ST><![CDATA[IF _Chosen <> 0 THEN
+    _Chosen.Open();
 END_IF
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
     <Property Name="Source" Id="{846571ec-d3fa-51ec-2465-06a39dc9f131}">
       <Declaration><![CDATA[PROPERTY PUBLIC Source : E_DeviceSource]]></Declaration>
       <Get Name="Get" Id="{862c2800-aef0-f643-3085-28e351460b35}">

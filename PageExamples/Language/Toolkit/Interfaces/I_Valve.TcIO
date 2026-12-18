@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_Valve" Id="{02c35311-0b08-77f9-122f-b0744a7ae331}">
     <Declaration><![CDATA[(*
     ABOUT THIS INTERFACE
@@ -15,22 +15,10 @@
 *)
 INTERFACE I_Valve EXTENDS __SYSTEM.IQueryInterface
 ]]></Declaration>
-    <Method Name="Open" Id="{3178aff4-9adb-d533-ff48-17c19df8d4a2}">
-      <Declaration><![CDATA[METHOD Open
-]]></Declaration>
-    </Method>
     <Method Name="Close" Id="{b02a30fd-3331-dd5f-367c-cc5eb9225c88}">
       <Declaration><![CDATA[METHOD Close
 ]]></Declaration>
     </Method>
-    <Property Name="IsOpen" Id="{03d12c78-81ba-e4aa-9115-23486230cd12}">
-      <Declaration><![CDATA[PROPERTY IsOpen : BOOL]]></Declaration>
-      <Get Name="Get" Id="{4161cdd9-901a-f5d5-2e8e-478f71d94f84}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-      </Get>
-    </Property>
     <Property Name="HasFault" Id="{af99beb1-e4a0-bff4-f1ca-fe4b5e8850e8}">
       <Declaration><![CDATA[PROPERTY HasFault : BOOL]]></Declaration>
       <Get Name="Get" Id="{31c9a481-0bf5-f97f-a985-26d3a2f9d0be}">
@@ -39,5 +27,17 @@ END_VAR
 ]]></Declaration>
       </Get>
     </Property>
+    <Property Name="IsOpen" Id="{03d12c78-81ba-e4aa-9115-23486230cd12}">
+      <Declaration><![CDATA[PROPERTY IsOpen : BOOL]]></Declaration>
+      <Get Name="Get" Id="{4161cdd9-901a-f5d5-2e8e-478f71d94f84}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="Open" Id="{3178aff4-9adb-d533-ff48-17c19df8d4a2}">
+      <Declaration><![CDATA[METHOD Open
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

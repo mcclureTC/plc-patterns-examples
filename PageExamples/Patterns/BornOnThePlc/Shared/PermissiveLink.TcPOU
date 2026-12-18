@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="PermissiveLink" Id="{28808c93-acbb-8379-d14b-554622288bd9}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -33,17 +33,19 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{826ccca9-fc33-410f-e9f5-d67f3541bf90}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    Next         : I_Permissive;      // 0 at the end of the chain
-END_VAR
+    <Method Name="Allow" Id="{609d0aea-5439-cba7-88af-fe58a782279e}">
+      <Declaration><![CDATA[METHOD PROTECTED Allow : ST_Permission
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_Next := Next;
+        <ST><![CDATA[Allow.IsAllowed := TRUE;
 ]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Check" Id="{52e9884e-e2ad-b201-401b-5aeb53ab35d0}">
+      <Declaration><![CDATA[METHOD PROTECTED ABSTRACT Check : ST_Permission
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
       </Implementation>
     </Method>
     <Method Name="Evaluate" Id="{524bcdd2-b31b-2988-32ec-85fdbe9f065b}">
@@ -64,18 +66,16 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Check" Id="{52e9884e-e2ad-b201-401b-5aeb53ab35d0}">
-      <Declaration><![CDATA[METHOD PROTECTED ABSTRACT Check : ST_Permission
+    <Method Name="FB_init" Id="{826ccca9-fc33-410f-e9f5-d67f3541bf90}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Next         : I_Permissive;      // 0 at the end of the chain
+END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Allow" Id="{609d0aea-5439-cba7-88af-fe58a782279e}">
-      <Declaration><![CDATA[METHOD PROTECTED Allow : ST_Permission
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[Allow.IsAllowed := TRUE;
+        <ST><![CDATA[_Next := Next;
 ]]></ST>
       </Implementation>
     </Method>

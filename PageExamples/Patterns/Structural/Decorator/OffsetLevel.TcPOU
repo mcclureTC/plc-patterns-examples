@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="OffsetLevel" Id="{77a8c44b-828d-ccd7-5dd5-2398dfd67c01}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -45,6 +45,34 @@ _IsConfigured := Inner <> 0;
 ]]></ST>
       </Implementation>
     </Method>
+    <Property Name="IsValid" Id="{577b15ac-bfb0-1f51-095e-0709cae6505a}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
+      <Get Name="Get" Id="{2c00d7cd-71d6-d0d3-e752-6c076a401749}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsValid := _IsConfigured AND_THEN _Inner.IsValid;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Level" Id="{b212c826-f017-6630-d5c3-592cd227bf46}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{6f4a1748-7295-b0dd-16b5-1030a5919963}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IF _IsConfigured THEN
+    Level := LIMIT(0.0, _Inner.Level + _Offset, 100.0);
+ELSE
+    Level := 0.0;
+END_IF
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="Offset" Id="{ac49baf7-522a-d530-bb87-0150dc8b6214}">
       <Declaration><![CDATA[PROPERTY PUBLIC Offset : REAL           // set from the HMI]]></Declaration>
       <Get Name="Get" Id="{3216aa83-e00c-332f-42b4-b17b129c74f0}">
@@ -65,34 +93,6 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Set>
-    </Property>
-    <Property Name="Level" Id="{b212c826-f017-6630-d5c3-592cd227bf46}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
-      <Get Name="Get" Id="{6f4a1748-7295-b0dd-16b5-1030a5919963}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IF _IsConfigured THEN
-    Level := LIMIT(0.0, _Inner.Level + _Offset, 100.0);
-ELSE
-    Level := 0.0;
-END_IF
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="IsValid" Id="{577b15ac-bfb0-1f51-095e-0709cae6505a}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
-      <Get Name="Get" Id="{2c00d7cd-71d6-d0d3-e752-6c076a401749}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IsValid := _IsConfigured AND_THEN _Inner.IsValid;
-]]></ST>
-        </Implementation>
-      </Get>
     </Property>
   </POU>
 </TcPlcObject>

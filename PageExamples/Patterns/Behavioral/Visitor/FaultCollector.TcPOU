@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FaultCollector" Id="{583f4e06-7e4b-5ba2-1ebc-91483442606c}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -45,41 +45,6 @@ _Dropped := 0;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Visit" Id="{7ee9491e-c02f-276f-1ea5-1a54a21eb657}">
-      <Declaration><![CDATA[METHOD PUBLIC Visit
-VAR_INPUT
-    Device : I_Diagnosable;
-    Path   : STRING(255);
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF Device = 0 OR_ELSE NOT Device.HasFault THEN
-    RETURN;
-END_IF
-IF _Count >= Capacity THEN
-    _Dropped := _Dropped + 1;
-    RETURN;
-END_IF
-_Entries[_Count].Path := Path;
-_Entries[_Count].Name := Device.Name;
-_Entries[_Count].Text := Device.FaultText;
-_Count := _Count + 1;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Entry" Id="{edd90875-3861-0179-64fe-6a8d056e2ff5}">
-      <Declaration><![CDATA[METHOD PUBLIC Entry : ST_FaultEntry
-VAR_INPUT
-    Index : DINT;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF Index >= 0 AND Index < _Count THEN
-    Entry := _Entries[Index];
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
     <Property Name="Count" Id="{4def2a62-81e9-2698-2953-b12a7a0d4c64}">
       <Declaration><![CDATA[PROPERTY PUBLIC Count : DINT]]></Declaration>
       <Get Name="Get" Id="{619d9e25-b8c3-84ff-0efc-de6415f8a56b}">
@@ -104,5 +69,40 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Entry" Id="{edd90875-3861-0179-64fe-6a8d056e2ff5}">
+      <Declaration><![CDATA[METHOD PUBLIC Entry : ST_FaultEntry
+VAR_INPUT
+    Index : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Index >= 0 AND Index < _Count THEN
+    Entry := _Entries[Index];
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Visit" Id="{7ee9491e-c02f-276f-1ea5-1a54a21eb657}">
+      <Declaration><![CDATA[METHOD PUBLIC Visit
+VAR_INPUT
+    Device : I_Diagnosable;
+    Path   : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Device = 0 OR_ELSE NOT Device.HasFault THEN
+    RETURN;
+END_IF
+IF _Count >= Capacity THEN
+    _Dropped := _Dropped + 1;
+    RETURN;
+END_IF
+_Entries[_Count].Path := Path;
+_Entries[_Count].Name := Device.Name;
+_Entries[_Count].Text := Device.FaultText;
+_Count := _Count + 1;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

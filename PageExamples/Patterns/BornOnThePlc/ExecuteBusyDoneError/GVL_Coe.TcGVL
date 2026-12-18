@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <GVL Name="GVL_Coe" Id="{84529ca6-5576-70b9-0cf8-4aa1c91564e9}">
     <Declaration><![CDATA[(*
     ABOUT THIS VARIABLE LIST

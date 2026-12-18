@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="ModuleGroup" Id="{fa52b04a-1597-41b2-964c-82819b8d2af8}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK ModuleGroup EXTENDS EquipmentGroup IMPLEMENTS I_Cyclic
 VAR
@@ -39,6 +39,20 @@ AddChild := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
+    <Method Name="AfterChildren" Id="{e391214e-3bed-4ff4-89c6-2cd45ab234cb}">
+      <Declaration><![CDATA[METHOD PROTECTED AfterChildren       // read what they reported this scan
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="BeforeChildren" Id="{bc68d170-c847-43f8-9471-5a2b7826c648}">
+      <Declaration><![CDATA[METHOD PROTECTED BeforeChildren      // decide what the children should do this scan
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="CyclicLogic" Id="{8835ee07-d9e4-4a29-a321-5187496f430d}" FolderPath="I_Cyclic\">
       <Declaration><![CDATA[METHOD PUBLIC FINAL CyclicLogic
 VAR
@@ -54,20 +68,6 @@ FOR i := 0 TO _Count - 1 DO
 END_FOR
 AfterChildren();
 ]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="BeforeChildren" Id="{bc68d170-c847-43f8-9471-5a2b7826c648}">
-      <Declaration><![CDATA[METHOD PROTECTED BeforeChildren      // decide what the children should do this scan
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="AfterChildren" Id="{e391214e-3bed-4ff4-89c6-2cd45ab234cb}">
-      <Declaration><![CDATA[METHOD PROTECTED AfterChildren       // read what they reported this scan
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[]]></ST>
       </Implementation>
     </Method>
   </POU>

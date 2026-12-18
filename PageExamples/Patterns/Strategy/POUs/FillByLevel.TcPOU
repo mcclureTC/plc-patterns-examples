@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FillByLevel" Id="{aad766db-2eb2-dc0a-912c-8f0d1d825a67}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -43,17 +43,18 @@ _IsConfigured := LevelSensor <> 0;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Start" Id="{158dce66-886a-a828-ab4c-867efd1d9a7b}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
-VAR_INPUT
-    Target : REAL;
+    <Property Name="IsComplete" Id="{6aeb85e0-efd5-f219-ce2c-07a1a66288c0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsComplete : BOOL]]></Declaration>
+      <Get Name="Get" Id="{44d3a5aa-cb63-bc4c-5748-3ee68f268191}">
+        <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Target := LIMIT(0.0, Target, 100.0);
+        <Implementation>
+          <ST><![CDATA[IsComplete := IsMeasurementValid AND_THEN _LevelSensor.Level >= _Target;
 ]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="IsMeasurementValid" Id="{45c2152f-d4d9-d062-5533-2fa92bcea906}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsMeasurementValid : BOOL]]></Declaration>
       <Get Name="Get" Id="{23b6771b-f32c-37e2-aa3e-c505407dd04d}">
@@ -66,14 +67,14 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="IsComplete" Id="{6aeb85e0-efd5-f219-ce2c-07a1a66288c0}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsComplete : BOOL]]></Declaration>
-      <Get Name="Get" Id="{44d3a5aa-cb63-bc4c-5748-3ee68f268191}">
+    <Property Name="Name" Id="{2d0c3ccd-6bd4-8e9c-0045-1677e4b76670}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING(32)]]></Declaration>
+      <Get Name="Get" Id="{16f2af7b-7d5f-edec-37bf-aee2254f4116}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[IsComplete := IsMeasurementValid AND_THEN _LevelSensor.Level >= _Target;
+          <ST><![CDATA[Name := 'By level';
 ]]></ST>
         </Implementation>
       </Get>
@@ -94,6 +95,17 @@ END_IF
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Start" Id="{158dce66-886a-a828-ab4c-867efd1d9a7b}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+VAR_INPUT
+    Target : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Target := LIMIT(0.0, Target, 100.0);
+]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="Unit" Id="{eee364d6-df2a-6903-d949-456e4c68ef5d}">
       <Declaration><![CDATA[PROPERTY PUBLIC Unit : STRING(8)]]></Declaration>
       <Get Name="Get" Id="{66d89b8a-96ca-3abd-ca5a-8716d702be43}">
@@ -102,18 +114,6 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Unit := '%';
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="Name" Id="{2d0c3ccd-6bd4-8e9c-0045-1677e4b76670}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING(32)]]></Declaration>
-      <Get Name="Get" Id="{16f2af7b-7d5f-edec-37bf-aee2254f4116}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Name := 'By level';
 ]]></ST>
         </Implementation>
       </Get>

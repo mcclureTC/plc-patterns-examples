@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="ConveyorStub" Id="{69c46916-5d24-32c7-24e6-3632c80fe15d}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -24,31 +24,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Start" Id="{b3f06415-b6d4-b591-24f6-a992654d8718}">
-      <Declaration><![CDATA[METHOD PUBLIC Start
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Stop" Id="{788f4489-246f-6e2b-46b9-b3d8de7c63ec}">
-      <Declaration><![CDATA[METHOD PUBLIC Stop
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="SetRunning" Id="{fac06637-0b07-dbe9-706a-442722dc71f7}">
-      <Declaration><![CDATA[METHOD PUBLIC SetRunning
-VAR_INPUT
-    IsRunning : BOOL;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsRunning := IsRunning;
-]]></ST>
-      </Implementation>
-    </Method>
     <Property Name="IsRunning" Id="{de6a7422-bea7-741f-11a5-36f8aefd96bb}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsRunning : BOOL]]></Declaration>
       <Get Name="Get" Id="{6a83641d-07d9-51f1-ca73-8d982aa58eca}">
@@ -73,5 +48,30 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="SetRunning" Id="{fac06637-0b07-dbe9-706a-442722dc71f7}">
+      <Declaration><![CDATA[METHOD PUBLIC SetRunning
+VAR_INPUT
+    IsRunning : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsRunning := IsRunning;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{b3f06415-b6d4-b591-24f6-a992654d8718}">
+      <Declaration><![CDATA[METHOD PUBLIC Start
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{788f4489-246f-6e2b-46b9-b3d8de7c63ec}">
+      <Declaration><![CDATA[METHOD PUBLIC Stop
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

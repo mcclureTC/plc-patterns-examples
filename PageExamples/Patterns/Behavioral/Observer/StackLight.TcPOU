@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="StackLight" Id="{8005c55b-18bd-17af-4dd5-8f5e95ab5ec8}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -46,6 +46,30 @@ _IsConfigured := __ISVALIDREF(Red) AND __ISVALIDREF(Amber);
 ]]></ST>
       </Implementation>
     </Method>
+    <Property Name="IsAmber" Id="{8dee97ce-236a-5904-b71b-be18b960a69c}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsAmber : BOOL]]></Declaration>
+      <Get Name="Get" Id="{7a6a4bef-17c5-2f75-d131-47927ecf588a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsAmber := _WarningCount > 0;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="IsRed" Id="{2f59e452-c2fd-4b6a-78f7-c6680b1097d5}">
+      <Declaration><![CDATA[PROPERTY PUBLIC IsRed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{122a7ffb-04d8-b02b-612b-7c3cd6160161}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[IsRed := _ErrorCount > 0;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="OnAlarm" Id="{e0628728-ce31-f4a0-71cc-95e66db5904b}">
       <Declaration><![CDATA[METHOD PUBLIC OnAlarm
 VAR_INPUT
@@ -70,29 +94,5 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="IsRed" Id="{2f59e452-c2fd-4b6a-78f7-c6680b1097d5}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsRed : BOOL]]></Declaration>
-      <Get Name="Get" Id="{122a7ffb-04d8-b02b-612b-7c3cd6160161}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IsRed := _ErrorCount > 0;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="IsAmber" Id="{8dee97ce-236a-5904-b71b-be18b960a69c}">
-      <Declaration><![CDATA[PROPERTY PUBLIC IsAmber : BOOL]]></Declaration>
-      <Get Name="Get" Id="{7a6a4bef-17c5-2f75-d131-47927ecf588a}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[IsAmber := _WarningCount > 0;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
   </POU>
 </TcPlcObject>

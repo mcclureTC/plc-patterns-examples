@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="AlarmListenerSpy" Id="{2194b8bf-c4b4-100d-64d9-eaeae747f94e}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -26,18 +26,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="OnAlarm" Id="{5e6c0811-fe37-de19-7c54-e4009b5ad524}">
-      <Declaration><![CDATA[METHOD PUBLIC OnAlarm
-VAR_INPUT
-    Event : ST_AlarmEvent;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Calls := _Calls + 1;
-_Last := Event;
-]]></ST>
-      </Implementation>
-    </Method>
     <Property Name="Calls" Id="{0fe0b82a-7964-0819-dd57-67e4c9ac7c17}">
       <Declaration><![CDATA[PROPERTY PUBLIC Calls : UINT]]></Declaration>
       <Get Name="Get" Id="{01179814-e1e1-6b78-38e9-52d2db7d3192}">
@@ -62,5 +50,17 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="OnAlarm" Id="{5e6c0811-fe37-de19-7c54-e4009b5ad524}">
+      <Declaration><![CDATA[METHOD PUBLIC OnAlarm
+VAR_INPUT
+    Event : ST_AlarmEvent;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Calls := _Calls + 1;
+_Last := Event;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

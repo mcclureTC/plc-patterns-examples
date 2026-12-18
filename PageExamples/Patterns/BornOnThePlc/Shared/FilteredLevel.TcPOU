@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="FilteredLevel" Id="{a9b0a3c5-0fc5-e871-2a0f-3ffa2c8b8c91}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -40,22 +40,6 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="FB_init" Id="{7f6d3143-d63b-99c4-7733-6cbc446d2152}">
-      <Declaration><![CDATA[METHOD FB_init : BOOL
-VAR_INPUT
-    bInitRetains : BOOL;
-    bInCopyCode  : BOOL;
-    Inner        : I_LevelSensor;
-    FilterGain   : REAL;          // 0..1, smaller is smoother
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Inner := Inner;
-_FilterGain := LIMIT(0.0, FilterGain, 1.0);
-_IsConfigured := Inner <> 0;
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="CyclicLogic" Id="{39b68d68-6570-a7ca-8402-559a475157d6}">
       <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
 ]]></Declaration>
@@ -78,18 +62,22 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Level" Id="{6c602fd3-a7b4-2ed1-3874-c2f3c992b135}">
-      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
-      <Get Name="Get" Id="{dd689fc3-8af2-9597-e8d7-db9a3f359bb2}">
-        <Declaration><![CDATA[VAR
+    <Method Name="FB_init" Id="{7f6d3143-d63b-99c4-7733-6cbc446d2152}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL;
+    bInCopyCode  : BOOL;
+    Inner        : I_LevelSensor;
+    FilterGain   : REAL;          // 0..1, smaller is smoother
 END_VAR
 ]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[Level := _Level;
+      <Implementation>
+        <ST><![CDATA[_Inner := Inner;
+_FilterGain := LIMIT(0.0, FilterGain, 1.0);
+_IsConfigured := Inner <> 0;
 ]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
+      </Implementation>
+    </Method>
     <Property Name="IsValid" Id="{818d1be9-c38a-1264-189c-465b695514ab}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsValid : BOOL]]></Declaration>
       <Get Name="Get" Id="{9a3868f2-a943-eefd-c447-b5d3a6ef7588}">
@@ -98,6 +86,18 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[IsValid := _IsConfigured AND_THEN (_Inner.IsValid AND _IsSeeded);
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Level" Id="{6c602fd3-a7b4-2ed1-3874-c2f3c992b135}">
+      <Declaration><![CDATA[PROPERTY PUBLIC Level : REAL]]></Declaration>
+      <Get Name="Get" Id="{dd689fc3-8af2-9597-e8d7-db9a3f359bb2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Level := _Level;
 ]]></ST>
         </Implementation>
       </Get>

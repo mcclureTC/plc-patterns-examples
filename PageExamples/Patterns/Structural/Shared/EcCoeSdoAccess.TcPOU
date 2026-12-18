@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="EcCoeSdoAccess" Id="{ec8b28e7-7578-fc3a-6696-c9847f45ee43}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -37,6 +37,48 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="CyclicLogic" Id="{dd639651-98ed-9fc9-59b6-69c19df45d5d}">
+      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Read(sNetId     := _NetId,
+      nSlaveAddr := _SlaveAddr,
+      nSubIndex  := _SubIndex,
+      nIndex     := _Index,
+      pDstBuf    := ADR(_Buffer),
+      cbBufLen   := SIZEOF(_Buffer),
+      bExecute   := _State = E_OperationState.Busy,
+      tTimeout   := T#2S);
+
+IF _State <> E_OperationState.Busy THEN
+    RETURN;
+END_IF
+
+IF _Read.bBusy THEN
+    _HasSeenBusy := TRUE;
+ELSIF _HasSeenBusy OR _Read.bError THEN   // bBusy has reset, or the read was refused at once
+    IF _Read.bError THEN
+        _ErrorId := _Read.nErrId;
+        _State := E_OperationState.Error;
+    ELSE
+        _State := E_OperationState.Done;
+    END_IF
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="ErrorId" Id="{29632baf-d4a9-0296-506e-b3cab40dbfb0}">
+      <Declaration><![CDATA[PROPERTY PUBLIC ErrorId : UDINT]]></Declaration>
+      <Get Name="Get" Id="{e8ceaafe-920c-8629-3c92-83249233c720}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ErrorId := _ErrorId;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="FB_init" Id="{e61d687e-397c-9000-57f2-8efcded6c641}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -72,36 +114,6 @@ _State := E_OperationState.Busy;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="CyclicLogic" Id="{dd639651-98ed-9fc9-59b6-69c19df45d5d}">
-      <Declaration><![CDATA[METHOD PUBLIC CyclicLogic
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_Read(sNetId     := _NetId,
-      nSlaveAddr := _SlaveAddr,
-      nSubIndex  := _SubIndex,
-      nIndex     := _Index,
-      pDstBuf    := ADR(_Buffer),
-      cbBufLen   := SIZEOF(_Buffer),
-      bExecute   := _State = E_OperationState.Busy,
-      tTimeout   := T#2S);
-
-IF _State <> E_OperationState.Busy THEN
-    RETURN;
-END_IF
-
-IF _Read.bBusy THEN
-    _HasSeenBusy := TRUE;
-ELSIF _HasSeenBusy OR _Read.bError THEN   // bBusy has reset, or the read was refused at once
-    IF _Read.bError THEN
-        _ErrorId := _Read.nErrId;
-        _State := E_OperationState.Error;
-    ELSE
-        _State := E_OperationState.Done;
-    END_IF
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
     <Property Name="State" Id="{b8a0fd81-7059-6db4-2ccc-f67cc6b6d597}">
       <Declaration><![CDATA[PROPERTY PUBLIC State : E_OperationState]]></Declaration>
       <Get Name="Get" Id="{bf6ba990-69dd-8b89-e26b-eae4cf2096c8}">
@@ -122,18 +134,6 @@ END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Value := _Buffer;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="ErrorId" Id="{29632baf-d4a9-0296-506e-b3cab40dbfb0}">
-      <Declaration><![CDATA[PROPERTY PUBLIC ErrorId : UDINT]]></Declaration>
-      <Get Name="Get" Id="{e8ceaafe-920c-8629-3c92-83249233c720}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[ErrorId := _ErrorId;
 ]]></ST>
         </Implementation>
       </Get>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.0">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="NullActuator" Id="{5faf1760-8d86-4fbc-b3dc-844e5942e28c}" SpecialFunc="None">
     <Declaration><![CDATA[(*
     ABOUT THIS BLOCK
@@ -39,6 +39,26 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
+    <Method Name="Extend" Id="{a232e31d-b329-2590-b728-ca2eedeed4ff}">
+      <Declaration><![CDATA[METHOD PUBLIC Extend
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsExtended := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="FaultText" Id="{f98c7d2b-079e-37d7-7b95-33ba7c036018}">
+      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
+      <Get Name="Get" Id="{abc69117-d88b-8f33-7b6c-1f28f0c59a00}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[FaultText := '';
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
     <Method Name="FB_init" Id="{f20ec6ee-010f-0494-7713-080a556ace41}">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
@@ -52,30 +72,18 @@ END_VAR
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Extend" Id="{a232e31d-b329-2590-b728-ca2eedeed4ff}">
-      <Declaration><![CDATA[METHOD PUBLIC Extend
+    <Property Name="HasFault" Id="{08a91047-d815-1e09-63b4-cafd2adc3f46}">
+      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
+      <Get Name="Get" Id="{ff568b1a-df07-0621-efb8-d398f23a9534}">
+        <Declaration><![CDATA[VAR
+END_VAR
 ]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsExtended := TRUE;
+        <Implementation>
+          <ST><![CDATA[HasFault := FALSE;
 ]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Retract" Id="{122a4070-136f-0b0b-26f4-c157d93fdb62}">
-      <Declaration><![CDATA[METHOD PUBLIC Retract
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[_IsExtended := FALSE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Reset" Id="{311393ea-b769-3e08-c4c8-2d7f10853972}">
-      <Declaration><![CDATA[METHOD PUBLIC Reset
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[// nothing to reset: a null actuator never faults
-]]></ST>
-      </Implementation>
-    </Method>
+        </Implementation>
+      </Get>
+    </Property>
     <Property Name="IsExtended" Id="{e5c5cf77-f0e4-88e7-4d11-9fb8770eb78a}">
       <Declaration><![CDATA[PROPERTY PUBLIC IsExtended : BOOL]]></Declaration>
       <Get Name="Get" Id="{1b7d2b59-983b-52d0-9da9-b8f2b0afd63e}">
@@ -100,30 +108,6 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="HasFault" Id="{08a91047-d815-1e09-63b4-cafd2adc3f46}">
-      <Declaration><![CDATA[PROPERTY PUBLIC HasFault : BOOL]]></Declaration>
-      <Get Name="Get" Id="{ff568b1a-df07-0621-efb8-d398f23a9534}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[HasFault := FALSE;
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
-    <Property Name="FaultText" Id="{f98c7d2b-079e-37d7-7b95-33ba7c036018}">
-      <Declaration><![CDATA[PROPERTY PUBLIC FaultText : STRING]]></Declaration>
-      <Get Name="Get" Id="{abc69117-d88b-8f33-7b6c-1f28f0c59a00}">
-        <Declaration><![CDATA[VAR
-END_VAR
-]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[FaultText := '';
-]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Property Name="Name" Id="{e233a34c-f354-f172-f7e2-141f47baddf5}">
       <Declaration><![CDATA[PROPERTY PUBLIC Name : STRING]]></Declaration>
       <Get Name="Get" Id="{9babb6e4-20fc-5d21-28ae-bf29becb6c20}">
@@ -136,5 +120,21 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
+    <Method Name="Reset" Id="{311393ea-b769-3e08-c4c8-2d7f10853972}">
+      <Declaration><![CDATA[METHOD PUBLIC Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// nothing to reset: a null actuator never faults
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Retract" Id="{122a4070-136f-0b0b-26f4-c157d93fdb62}">
+      <Declaration><![CDATA[METHOD PUBLIC Retract
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_IsExtended := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>
